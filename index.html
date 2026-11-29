@@ -645,7 +645,7 @@ table.s-t tr[data-act]{cursor:pointer}
 .vs-scale .sc span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .vs-chip{display:inline-block;font-size:.6rem;font-weight:900;border-radius:5px;padding:1px 5px;margin-right:3px;vertical-align:1px}
 .vs-chip.pull{background:#d0ebff;color:#1864ab} .vs-chip.early{background:#d3f9d8;color:#2b8a3e} .vs-chip.ok{background:#f1f3f5;color:#495057}
-.vs-chip.late,.vs-chip.nostart{background:#ffe3e3;color:#c92a2a} .vs-chip.future{background:#fff;color:#adb5bd;border:1px solid #dee2e6} .vs-chip.done{background:#e9ecef;color:#495057} .vs-chip.before{background:#f8f9fa;color:#adb5bd}
+.vs-chip.late,.vs-chip.nostart{background:#ffe3e3;color:#c92a2a} .vs-chip.future{background:#fff;color:#adb5bd;border:1px solid #dee2e6} .vs-chip.done{background:#d3f9d8;color:#2b8a3e} .vs-chip.implied{background:#ebfbee;color:#5c940d} .vs-chip.before{background:#f8f9fa;color:#adb5bd}
 .vs-det{grid-column:1/-1;background:#fff;border:1px solid #d0ebff;border-radius:10px;padding:9px 11px;margin-top:4px;font-size:.74rem;line-height:1.5;cursor:default}
 .vs-det h5{margin:8px 0 3px;font-size:.72rem;color:var(--steel)}
 .vs-det h5:first-child{margin-top:0}
@@ -1735,7 +1735,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.29.1',
+  version : '6.30.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4638,6 +4638,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.30.0',d:'11/29',items:[
+    ['🤖','실적비교 자동 판정','일일작업의 금일 작업을 그날 실적으로 보고 공정마다 착수·완료를 자동으로 판정합니다(처음 나온 날 = 착수, 더 이상 안 나오면 = 완료). 연결하지 않아도 바로 결과가 나옵니다'],
+    ['🔥','예상 화입 재계산','판정한 실적을 크리티컬 패스에 넣어 예상 화입일을 다시 계산합니다. 판정이 틀린 작업은 공정을 눌러 제외하거나 직접 연결할 수 있습니다(관리자)']]},
   {v:'6.29.1',d:'11/29',items:[
     ['🗂','지난 일일작업 전부 보기','공사 기간(11/11~화입) 내내 올린 일일작업 날짜가 칩에 모두 나오고, 오래된 날짜도 누르면 내용을 불러옵니다(전엔 최근 40~60일만). 삭제한 일일작업은 기한 없이 보관되어 언제든 되돌릴 수 있습니다']]},
   {v:'6.29.0',d:'11/27',items:[
@@ -5494,31 +5497,102 @@ function vsTasks(){ const m=new Map();
     if(!v){ v={co:x.company||'',task:x.task,days:[]}; m.set(k,v); } v.days.push(d); v.last=x; }));
   return [...m.values()]; }
 const vsLinks=id=>((sPlan.dlink||{})[id])||[];
+const vsNots=id=>((sPlan.dnot||{})[id])||[]; // v6.30: 자동 판정에서 관리자가 뺀 작업
 const vsHit=(x,L)=>dCo(x.company)===dCo(L.co)&&(x.task===L.task||dSim(x.task,L.task)>=0.6); // 날마다 작업명이 조금 바뀌어도 같은 작업으로
-function vsEvid(id){ const Ls=vsLinks(id); if(!Ls.length) return null; const ev=[];
-  vsDays.forEach(d=>(vsRecs[d].today||[]).forEach(x=>{ if(x&&x.task&&Ls.some(L=>vsHit(x,L))) ev.push({d,x}); }));
+/* v6.30: 일일작업의 '금일' 작업 = 그날 실적 — 기준 공정마다 작업명 판정 규칙으로 자동 연결
+   [포함 규칙, 제외 규칙, 준비 작업도 실적으로 볼지] · '…준비'(발파 준비 등)는 기본적으로 실적에서 뺌 · 틀리면 공정을 눌러 제외/직접 연결 */
+const VS_RULES={
+  C01:[/출선(?!통|구)/],
+  C02:[/주수\s*냉각(?!.*(배관|Line|Nozzle|노즐|배수))/,/Cable|계장|결선|전장/],
+  C03:[/송풍지관.*철거|주수\s*냉각.*(배관|Line).*철거/],
+  C04:[/환상관\s*하부|백족관\s*주변\s*배관\s*철거|풍구상\s*하부.*Tundish.*철거/],
+  C05:[/환상관\s*상부|환상관상부/],
+  C06:[/풍구상\s*(180|0)\s*도.*철거/],
+  C07:[/풍구.*제트\s*란싱|풍구\s*철피.*(Jet\s*Lance|절단)|풍구.*개구.*발파/,/배관|Deck|데크/],
+  C08:[/코크스.*소출/],
+  C09:[/철피\s*#\s*[\d,\s]+.*Block.*철거|본체\s*\d+\s*상\s*철거|본체\s*철거/,/철거품|Scrap|준비/],
+  C10:[/발파\s*안전\s*(데크|Deck).*설치/,/조립/],
+  C11:[/Ring\s*Carbon.*소출/,/Bottom/],
+  C12:[/Metal.*(해체|평탄)/],
+  C13:[/잔선.*천공/],
+  C14:[/잔선.*발파/],
+  C15:[/T1\s*~\s*H4|T1.*H4.*철피/],
+  C16:[/소출용\s*(Deck|데크)/],
+  C17:[/잔선.*소출/,/Deck|데크/],
+  C18:[/Bottom.*Carbon/],
+  C19:[/잔여\s*철피/],
+  C20:[/기초.*(Leveling|레벨링)/],
+  C21:[/본체\s*1\s*단/],C22:[/본체\s*2\s*단/],C23:[/본체\s*3\s*단/],C24:[/본체\s*4\s*단/],
+  C25:[/B1.*B2.*Stave|B[12]\s*Stave.*설치/],
+  C26:[/안전\s*(Deck|데크)\s*설치/,/조립|발파|하부|상부|장출|Stave|안착/],
+  C27:[/Leveling\s*Castable|노내\s*가설(?!.*(해체|반출))/],
+  C28:[/Carbon\s*[A-M]\s*~|Carbon.*(보호벽|축조)/,/풍구\s*하단/],
+  C29:[/Bosh.*(Deck|데크)/],
+  C30:[/풍구\s*하단/],
+  C31:[/풍구\s*Block/],
+  C32:[/반입구.*복구/],
+  C33:[/냉각반|Stave\s*연와/],
+  C34:[/노내\s*가설.*(해체|반출)/],
+  C35:[/안착|건조\s*배관/],
+  C36:[/^노체\s*배관\s*설치/],
+  C37:[/도압관/],
+  C38:[/Leak\s*Test|누설\s*시험/],
+  C39:[/침목/],
+  C40:[/충진|화입\s*준비/,null,true],
+  A500:[/철피.*(이송|반출)(?!용)/,/대차|가설/],
+  A510:[/TA\s*Stave.*발파/,/현장\s*정리/],
+  A520:[/환상관.*발파/],
+  A530:[/풍구.*개구.*발파|풍구.*발파/],
+  A540:[/노저\s*개구.*발파|노저개구.*발파/],
+  A550:[/잔선.*발파/],
+};
+const vsPrep=t=>/준비/.test(t)&&!/및\s*발파|발파,|발파$/.test(t);
+function vsAuto(a,x){ const t=String(x.task||''); if(!t) return false; const R=VS_RULES[a.id];
+  if(R){ if(!R[0].test(t)||(R[1]&&R[1].test(t))) return false; return !!R[2]||!vsPrep(t); }
+  return !vsPrep(t)&&vsNz(a.name).length>=3&&vsScore(a.name,t)>=0.8; } // 규칙이 없는(직접 추가한) 공정: 공정명이 거의 그대로 들어간 작업만
+function vsEvid(id){ const a=sA(id); if(!a) return null; const Ls=vsLinks(id), Ns=vsNots(id), ev=[];
+  vsDays.forEach(d=>(vsRecs[d].today||[]).forEach(x=>{ if(!x||!x.task) return;
+    if(Ls.some(L=>vsHit(x,L))) ev.push({d,x,src:'link'});
+    else if(vsAuto(a,x)&&!Ns.some(L=>dCo(x.company)===dCo(L.co)&&x.task===L.task)) ev.push({d,x,src:'auto'}); })); // 제외는 그 작업명 그대로만
+  if(!ev.length) return null;
   const days=[...new Set(ev.map(e=>e.d))].sort(); let p=null; for(let i=ev.length-1;i>=0;i--){ const v=vsPct(ev[i].x.progress); if(v!=null){ p=v; break; } }
-  return {n:days.length,days,first:days[0]||null,last:days[days.length-1]||null,p,ev}; }
-// 판정: pull 기준 착수 전인데 이미 진행(당겨짐) · early 일찍 착수 · ok 기준대로 · late 늦게 착수 · nostart 기준상 착수했어야 하나 근거 없음 · future 예정 · done 완료(실적)
-const VS_K={before:'기록 이전',pull:'⏩ 당겨서 진행',early:'▼ 일찍 착수',ok:'기준대로',late:'▲ 늦게 착수',nostart:'⚠ 근거 없음',future:'예정',done:'완료'};
+  return {n:days.length,days,first:days[0],last:days[days.length-1],p,ev,nAuto:ev.filter(e=>e.src==='auto').length}; }
+// 판정: pull 기준 착수 전인데 이미 진행(당겨짐) · early 일찍 착수 · ok 기준대로 · late 늦게 착수 · nostart 착수했어야 하나 근거 없음 · future 예정
+//       done 완료(공정표 실적 또는 일일작업에서 끝남) · implied 근거는 없지만 뒤 공정이 시작돼 끝난 것으로 봄
+const VS_K={before:'기록 이전',pull:'⏩ 당겨서 진행',early:'▼ 일찍 착수',ok:'기준대로 착수',late:'▲ 늦게 착수',nostart:'⚠ 근거 없음',future:'예정',done:'✓ 완료',implied:'✓ 완료(추정)'};
 function vsJudge(a){
   const b=sPlan.base&&sPlan.base.dates&&sPlan.base.dates[a.id]; if(!b) return null;
   const t=rToday(), E=vsEvid(a.id), ac=sAct[a.id], dur=+a.dur||1, o={a,b,E,ac,dur,cp:!!a.cp};
   const s0=(ac&&ac.s&&String(ac.s).slice(0,10))||(E&&E.first)||null; o.s0=s0; o.src=ac&&ac.s?'공정표 실적':E&&E.first?'일일작업':'';
-  if(ac&&ac.f){ o.k='done'; o.df=sDiff(b[1],String(ac.f).slice(0,10)); }
+  const last2=vsDays[Math.max(0,vsDays.length-2)];
+  if(ac&&ac.f){ o.k='done'; o.f0=String(ac.f).slice(0,10); o.fsrc='공정표 실적'; }
+  else if(!ac&&E&&E.last<last2){ o.k='done'; o.f0=E.last; o.fsrc='그 뒤 금일 작업에 안 나옴'; } // 금일 작업에서 빠지면 마지막으로 나온 날 끝난 것으로(작업 항목 공정률 100%는 그 항목만의 값이라 완료 판정에 안 씀)
   else if(s0){ o.ds=sDiff(b[0],s0); o.k=o.ds<0?(b[0]>t?'pull':'early'):o.ds>1?'late':'ok'; }
-  else o.k=vsDays.length&&b[1]<vsDays[0]?'before':b[0]<=t?'nostart':'future'; // 일일작업을 올리기 전에 끝난 기준 공정은 비교할 근거 자체가 없음
-  if(E&&E.n&&E.first<b[0]&&o.k!=='done'){ // 기준 착수 전에 해 둔 작업량(일) — 공정률이 있으면 기간×공정률, 없으면 근거 일수의 절반으로 추정
+  else o.k=vsDays.length&&b[1]<vsDays[0]?'before':b[0]<=t?'nostart':'future';
+  if(o.k==='done'){ o.df=sDiff(b[1],o.f0); if(s0) o.ds=sDiff(b[0],s0); }
+  if(E&&E.first<b[0]&&o.k!=='done'){ // 기준 착수 전에 해 둔 작업량(일)
     o.pre=E.days.filter(d=>d<b[0]).length;
     // 보수적으로: 근거 일수×0.5와 (공정률이 있으면) 기간×공정률 중 작은 값 — 일일작업 공정률은 그 작업 항목의 공정률이지 기준 공정 전체가 아니라서
     const byDays=o.pre*0.5, byPct=E.p!=null?dur*E.p/100:Infinity; o.ahead=Math.min(byDays,byPct); o.aheadBy=byPct<byDays?'pct':'days';
     o.ahead=Math.min(Math.round(o.ahead*2)/2,dur);
     const man=sPlan.dahead&&sPlan.dahead[a.id]; if(man!=null&&man!==''){ o.ahead=Math.min(+man,dur); o.aheadBy='man'; } // 관리자가 인정한 작업량
     o.aheadSim=Math.max(0,Math.min(Math.floor(o.ahead),dur-1)); }
-  if(E&&E.n&&o.k!=='done'&&b[1]<t&&sDiff(E.last,t)>3) o.endGuess=E.last; // 일일작업에서 사라짐 → 끝난 것으로 보임
   return o; }
-function vsSim(J){ const delay={}; J.forEach(o=>{ if(o.aheadSim>0) delay[o.a.id]=-o.aheadSim; }); if(!Object.keys(delay).length) return null;
-  const r=sRun(sPlan,sAct,{delay}); return {fin:r.fin,now:sCalc.fin,gain:sDiff(r.fin,sCalc.fin),n:Object.keys(delay).length}; }
+function vsJudgeAll(){
+  const J=sPlan.acts.map(vsJudge).filter(Boolean), by={}; J.forEach(o=>by[o.a.id]=o);
+  const succ={}; sPlan.acts.forEach(a=>(a.preds||[]).forEach(p=>(succ[p.id]=succ[p.id]||[]).push(a.id)));
+  const startedAfter=id=>{ const seen=new Set(), st=[...(succ[id]||[])];
+    while(st.length){ const s=st.shift(); if(seen.has(s)) continue; seen.add(s); const o=by[s]; if(o&&o.s0) return o; (succ[s]||[]).forEach(z=>st.push(z)); } return null; };
+  J.forEach(o=>{ if(o.k==='nostart'||o.k==='before'){ const w=startedAfter(o.a.id); if(w){ o.k='implied'; o.by=w; } } });
+  return J.sort((x,y)=>x.b[0]<y.b[0]?-1:x.b[0]>y.b[0]?1:0); }
+// 일일작업 판정을 공정표 실적 형식으로 — 공정표에 직접 넣은 실적이 우선. 당겨서 진행 중인 공정은 실적 대신 '미리 한 작업량'으로만 반영(vsSim)
+function vsActual(J){ const m={...sAct};
+  J.forEach(o=>{ const id=o.a.id; if(sAct[id]) return;
+    if(o.k==='done'&&o.f0) m[id]={s:o.s0&&o.s0<=o.f0?o.s0:o.f0,f:o.f0};
+    else if(o.s0&&(o.k==='early'||o.k==='ok'||o.k==='late')) m[id]={s:o.s0}; });
+  return m; }
+function vsSim(J,DA,now){ const delay={}; J.forEach(o=>{ if(o.k==='pull'&&o.aheadSim>0) delay[o.a.id]=-o.aheadSim; }); if(!Object.keys(delay).length) return null;
+  const r=sRun(sPlan,DA,{delay}); return {fin:r.fin,now,gain:sDiff(r.fin,now),n:Object.keys(delay).length}; }
 function vsCurve(){ return vsDays.map(d=>{ const o=vsRecs[d].overall||{}, a=parseFloat(o.actual), p=parseFloat(o.plan); return isFinite(a)&&isFinite(p)?{d,a,p}:null; }).filter(Boolean); }
 // Earned Schedule: 지금 실적 진도가 계획 곡선에서 며칠째 값인지 → 그 날과 오늘의 차이 = 일정 앞섬(+)/늦음(-)
 function vsES(S){ if(!S.length) return null; const L=S[S.length-1], at=sDiff(SD_DAY1,L.d)+1; let es=null;
@@ -5550,38 +5624,39 @@ async function vsView(){
 }
 function vsRender(){
   const box=$('gvVs'), t=rToday(), C=sCalc, ed=isEditor();
-  const J=sPlan.acts.map(vsJudge).filter(Boolean).sort((x,y)=>x.b[0]<y.b[0]?-1:x.b[0]>y.b[0]?1:0);
-  const S=vsCurve(), L=S[S.length-1], E=vsES(S), sim=vsSim(J), fireD=sDiff(sPlan.base.fire||S_FIRE,C.fin);
-  const nLink=J.filter(o=>vsLinks(o.a.id).length).length, pulls=J.filter(o=>o.pre>0), need=J.filter(o=>o.k==='nostart'||o.k==='late');
+  const J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA), fin=FC.fin;
+  const S=vsCurve(), L=S[S.length-1], E=vsES(S), sim=vsSim(J,DA,fin), fireD=sDiff(sPlan.base.fire||S_FIRE,fin);
+  const nEv=J.filter(o=>o.E).length, nDone=J.filter(o=>o.k==='done'||o.k==='implied').length, nRun=J.filter(o=>['pull','early','ok','late'].includes(o.k)).length;
+  const pulls=J.filter(o=>o.k==='pull'), need=J.filter(o=>o.k==='nostart'||o.k==='late');
   const kpi=(cls,l,v,s)=>`<div class="vs-k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const sv=L?Math.round((L.a-L.p)*100)/100:null;
-  let h=`<div class="paste-hint" style="margin-top:8px">크리티컬 패스는 처음 정한 <b>기준선(고정)</b> 그대로 두고, 일일작업에 올라온 <b>금일 작업 = 실적</b>을 쌓아 비교합니다. 일정이 앞서는지·늦는지, 그리고 뒤 공정을 미리 당겨서 한 작업 때문에 <b>화입을 앞당길 여지</b>가 있는지 봅니다. ${vsDays.length?`일일작업 ${vsDays.length}일치 (${sMD(vsDays[0])}~${sMD(vsDays[vsDays.length-1])})`:'아직 올린 일일작업이 없습니다'}</div>`;
+  let h=`<div class="paste-hint" style="margin-top:8px">크리티컬 패스는 처음 정한 <b>기준선(고정)</b> 그대로 두고, 일일작업에 올라온 <b>금일 작업 = 그날 실적</b>으로 보고 공정마다 <b>자동으로 착수·완료를 판정</b>합니다(금일 작업에 처음 나온 날 = 착수, 더 이상 안 나오면 = 완료). 일정이 앞서는지·늦는지, 뒤 공정을 미리 당겨서 한 작업 때문에 <b>화입을 앞당길 여지</b>가 있는지 봅니다. ${vsDays.length?`일일작업 ${vsDays.length}일치 (${sMD(vsDays[0])}~${sMD(vsDays[vsDays.length-1])})`:'아직 올린 일일작업이 없습니다'}</div>`;
   h+=`<div class="vs-kpi">`
     +(L?kpi(sv>=0?'good':'bad','공사진도 실적 / 계획',`${L.a}<small>% / ${L.p}%</small>`,`SV ${sv>=0?'+':''}${sv}%p · SPI ${(L.a/L.p).toFixed(3)} · ${sMD(L.d)} ${dPlus(L.d)}`):kpi('','공사진도','—','일일작업 표에 공사진도가 없습니다'))
     +(E?kpi(E.off>=0?'good':'bad','일정 성과 (Earned Schedule)',`${E.off>=0?'약 '+E.off+'일':'약 '+(-E.off)+'일'}<small> ${E.off>=0?'앞섬':'늦음'}</small>`,`지금 진도 ${E.L.a}%는 계획상 ${E.off>=0?E.off+'일 뒤':(-E.off)+'일 전'}에 도달할 값 ${E.est?' · 계획 곡선을 최근 추세로 늘려 추정':''}`):kpi('','일정 성과','—','공사진도 기록이 더 필요합니다'))
-    +kpi(fireD>0?'bad':'good','화입 (기준 → 예상)',`${sMD(sPlan.base.fire||S_FIRE)}<small> → ${sMD(C.fin)}</small>`,fireD>0?`${fireD}일 늦어짐 — 공정표 실적 기준`:fireD<0?`${-fireD}일 빨라짐 — 공정표 실적 기준`:'기준대로 — 공정표 실적 기준')
-    +kpi(pulls.length?'good':'','기준 공정 근거',`${nLink}<small> / ${J.length} 연결</small>`,`⏩ 당겨짐 ${pulls.length} · ⚠ 확인 필요 ${need.length}${sim&&sim.gain>0?` · 단축 여지 ${sim.gain}일`:''}`)
+    +kpi(fireD>0?'bad':'good','화입 (기준 → 예상)',`${sMD(sPlan.base.fire||S_FIRE)}<small> → ${sMD(fin)}</small>`,`${fireD>0?fireD+'일 늦어짐':fireD<0?(-fireD)+'일 빨라짐':'기준대로'} — 일일작업 실적을 반영해 크리티컬 패스 재계산${sim&&sim.gain>0?` · 당긴 작업 인정 시 ${sMD(sim.fin)}`:''}`)
+    +kpi(pulls.length?'good':need.length?'bad':'','기준 공정 실적 판정',`${nEv}<small> / ${J.length} 공정 실적 있음</small>`,`✓ 완료 ${nDone} · 진행 ${nRun} · ⏩ 당겨짐 ${pulls.length} · ⚠ 확인 필요 ${need.length}`)
     +`</div>`;
   h+=vsChart(S);
   // ⏩ 단축 가능성
   h+=`<div class="vs-h">⏩ 크리티컬 패스 단축 가능성 <small>기준 착수일보다 먼저 일일작업에 나온 공정 = 뒤 공정을 당겨서 한 작업</small></div>`;
-  if(!pulls.length) h+=`<div class="paste-hint">아직 확인된 당겨진 공정이 없습니다. 아래 표에서 공정을 눌러 관련 일일작업을 <b>연결</b>하면 계산됩니다${nLink?'':' (현재 연결 0개)'}.</div>`;
+  if(!pulls.length) h+=`<div class="paste-hint">지금은 기준 착수일보다 먼저 시작해 진행 중인 공정이 없습니다. 자동 판정에서 빠진 작업이 있으면 아래 표에서 공정을 눌러 직접 연결할 수 있습니다.</div>`;
   else {
     h+=pulls.map(o=>{ const pre=o.E.ev.filter(e=>e.d<o.b[0]), cos=[...new Set(pre.map(e=>e.x.company).filter(Boolean))];
       return `<div class="vs-pull"><div class="t">${o.cp?'<span class="s-pill crit">CP</span>':''}${esc(o.a.name)} <span class="vs-chip pull">${o.b[0]>t?`기준 착수 ${sDiff(t,o.b[0])}일 전`:`${-o.ds}일 일찍 착수`}</span></div>
-        <div class="r">기준 ${sMD(o.b[0])}~${sMD(o.b[1])} (${o.dur}일) · 일일작업에 ${sMD(o.E.first)}부터 ${o.pre}일 보임${cos.length?` (${esc(cos.join(', '))})`:''}${o.E.p!=null?` · 최근 공정률 ${o.E.p}%`:''}
+        <div class="r">기준 ${sMD(o.b[0])}~${sMD(o.b[1])} (${o.dur}일) · 일일작업에 ${sMD(o.E.first)}부터 ${o.pre}일 보임${cos.length?` (${esc(cos.join(', '))})`:''}${o.E.p!=null?` · 최근 작업 항목 공정률 ${o.E.p}%`:''}
         <br>→ 미리 해 둔 작업량 <b>약 ${o.ahead}일분</b> <small style="color:var(--steel)">(${o.aheadBy==='man'?'관리자 인정값':o.aheadBy==='pct'?`보수 추정: 기간 ${o.dur}일 × 공정률 ${o.E.p}%`:`보수 추정: 기준 착수 전 ${o.pre}일 × 0.5`})</small>
         ${isEditor()?`<span style="white-space:nowrap">· 인정 <input type="number" min="0" max="${o.dur}" step="0.5" data-vsa="${o.a.id}" value="${o.aheadBy==='man'?o.ahead:''}" placeholder="${o.ahead}" style="width:56px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:1px 4px">일</span>`:''}
         <ul>${[...new Map(pre.map(e=>[e.x.task,e])).values()].slice(0,3).map(e=>`<li>${esc(e.x.task)} <small style="color:var(--steel)">${esc(e.x.company||'')} · ${sMD(e.d)}${e.x.progress?' · '+esc(e.x.progress):''}</small></li>`).join('')}</ul>
-        ${o.endGuess?`<div style="color:var(--steel)">※ ${sMD(o.endGuess)} 이후 일일작업에 안 보임 — 끝났다면 공정표에 실적(완료)을 넣어 주세요</div>`:''}</div></div>`; }).join('');
+</div></div>`; }).join('');
     if(sim) h+=`<div class="vs-sim">${sim.gain>0?`당겨 둔 작업량이 그대로 인정되면 예상 화입 ${sMD(sim.now)} → <span style="font-size:1rem">${sMD(sim.fin)}</span> · <b>${sim.gain}일 단축 가능</b>`:`당겨 둔 작업량을 반영해도 예상 화입은 ${sMD(sim.now)} 그대로입니다`}
       <small>${sim.n}개 공정의 기간을 미리 한 작업량(정수 일)만큼 줄여 크리티컬 패스를 다시 계산한 값입니다. 앞 공정이 기준대로 끝나고, 당겨서 한 작업이 품질·순서상 그대로 인정될 때의 '여지'이며 확정 일정이 아닙니다(공정표 기준선은 바꾸지 않음).</small></div>`;
   }
-  if(need.length) h+=`<div class="vs-warn">⚠ <b>확인 필요 ${need.length}건</b> — ${need.slice(0,6).map(o=>`${esc(o.a.name)}(${o.k==='late'?`${o.ds}일 늦게 착수`:`기준 착수 ${sMD(o.b[0])}, 근거 없음`})`).join(' · ')}${need.length>6?' …':''}<br><small>근거 없음은 실제로 늦은 것일 수도, 아직 일일작업을 연결하지 않은 것일 수도 있습니다 — 공정을 눌러 연결하거나 공정표에 실적을 넣어 주세요.</small></div>`;
+  if(need.length) h+=`<div class="vs-warn">⚠ <b>확인 필요 ${need.length}건</b> — ${need.slice(0,6).map(o=>`${esc(o.a.name)}(${o.k==='late'?`${o.ds}일 늦게 착수`:`기준 착수 ${sMD(o.b[0])}, 근거 없음`})`).join(' · ')}${need.length>6?' …':''}<br><small>근거 없음은 실제로 늦은 것일 수도, 일일작업 작업명이 달라 자동 판정에서 빠진 것일 수도 있습니다 — 공정을 눌러 해당 작업을 직접 연결하거나 공정표에 실적을 넣어 주세요.</small></div>`;
   // 공정별 기준 vs 실적
   const W0=sDN(t)-21, W1=sDN(t)+42, span=W1-W0+1, P=d=>((sDN(d)-W0)/span*100);
   const inWin=o=>sDN(o.b[1])>=W0&&sDN(o.b[0])<=W1||(o.E&&o.E.n);
-  const F={now:['지금 구간',J.filter(inWin)],pull:['⏩ 당겨짐',pulls],need:['⚠ 확인 필요',need],nolink:['🔗 미연결',J.filter(o=>!vsLinks(o.a.id).length&&inWin(o))],all:['전체',J]};
+  const F={now:['지금 구간',J.filter(inWin)],pull:['⏩ 당겨짐',pulls],need:['⚠ 확인 필요',need],done:['✓ 완료',J.filter(o=>o.k==='done'||o.k==='implied')],all:['전체',J]};
   if(!F[vsFlt]) vsFlt='now';
   h+=`<div class="vs-h">공정별 기준 vs 실적 <small>회색 막대 = 기준(고정) · 초록 = 일일작업에 나온 날 · 파랑 = 기준 착수 전에 한 날 · 공정을 누르면 근거${ed?'를 연결·해제':''}</small></div>
     <div class="vs-flt">${Object.entries(F).map(([k,[n,l]])=>`<button class="dchip ${vsFlt===k?'on':''}" data-vsf="${k}">${n} <span class="dc-cnt">${l.length}</span></button>`).join('')}</div>`;
@@ -5590,43 +5665,55 @@ function vsRender(){
   h+=rows.length?rows.map(o=>{ const bs=Math.max(sDN(o.b[0]),W0), bf=Math.min(sDN(o.b[1]),W1), vis=bf>=bs;
     const bar=vis?`<div class="bl ${o.cp?'cp':''}" style="left:${(bs-W0)/span*100}%;width:${Math.max(.8,(bf-bs+1)/span*100)}%"></div>`:`<div class="out" style="${sDN(o.b[0])>W1?'right:0':'left:0'}">기준 ${sMD(o.b[0])}~${sMD(o.b[1])} ${sDN(o.b[0])>W1?'▶':'◀'}</div>`;
     const ev=o.E?o.E.days.filter(d=>sDN(d)>=W0&&sDN(d)<=W1).map(d=>`<div class="ev ${d<o.b[0]?'pre':''}" style="left:${P(d)}%;width:${100/span}%" title="${sMD(d)}"></div>`).join(''):'';
-    const chip=`<span class="vs-chip ${o.k}">${VS_K[o.k]}${o.k==='late'?' '+o.ds+'일':o.k==='early'||o.k==='pull'?' '+(-o.ds)+'일':''}</span>`;
+    const chip=`<span class="vs-chip ${o.k}">${VS_K[o.k]}${o.k==='late'?' '+o.ds+'일':o.k==='early'||o.k==='pull'?' '+(-o.ds)+'일':o.k==='done'&&o.df?(o.df>0?' ▲'+o.df+'일':' ▼'+(-o.df)+'일'):''}</span>`;
     const nl=vsLinks(o.a.id).length;
-    return `<div class="vs-row ${vsOpen===o.a.id?'open':''}" data-vso="${o.a.id}"><div class="vs-nm">${chip}${esc(o.a.name)}<small>${o.a.id} · 기준 ${sMD(o.b[0])}~${sMD(o.b[1])}${o.s0?` · 실제 착수 ${sMD(o.s0)}(${o.src})`:''}${o.E&&o.E.n?` · 근거 ${o.E.n}일${o.E.p!=null?' · '+o.E.p+'%':''}`:''} · 🔗${nl}</small></div>
+    return `<div class="vs-row ${vsOpen===o.a.id?'open':''}" data-vso="${o.a.id}"><div class="vs-nm">${chip}${esc(o.a.name)}<small>${o.a.id} · 기준 ${sMD(o.b[0])}~${sMD(o.b[1])}${o.s0?` · 실제 ${sMD(o.s0)}${o.k==='done'?'~'+sMD(o.f0):'~'}`:''}${o.E?` · 근거 ${o.E.n}일${o.E.p!=null?' · '+o.E.p+'%':''}${o.E.nAuto?' · 🤖자동':''}`:''}${nl?' · 🔗'+nl:''}</small></div>
       <div class="vs-st">${bar}${ev}<div class="td" style="left:${P(t)}%"></div></div>${vsOpen===o.a.id?vsDet(o):''}</div>`; }).join('')
     :'<div class="k-empty" style="margin:10px">해당하는 공정이 없습니다</div>';
-  h+=`</div><div class="paste-hint" style="margin-top:8px">📘 지표: <b>SV·SPI</b>는 획득가치관리(EVM)의 일정 지표(실적÷계획, 1보다 크면 앞섬), <b>Earned Schedule</b>은 진도%를 '며칠 앞섬/늦음'으로 바꾼 값입니다. 기준선은 바꾸지 않고(Baseline 고정) 실적과의 차이·추세로 관리합니다. 크리티컬 패스 공정과 일일작업은 이름이 달라 <b>관리자가 연결</b>해야 정확합니다 — 자동 매칭은 후보로만 보여 줍니다.</div>`;
+  h+=`</div><div class="paste-hint" style="margin-top:8px">📘 지표: <b>SV·SPI</b>는 획득가치관리(EVM)의 일정 지표(실적÷계획, 1보다 크면 앞섬), <b>Earned Schedule</b>은 진도%를 '며칠 앞섬/늦음'으로 바꾼 값입니다. 기준선은 바꾸지 않고(Baseline 고정) 실적과의 차이·추세로 관리합니다. 일일작업의 <b>금일 작업</b>을 공정별 판정 규칙(작업명 낱말)으로 자동 연결해 실적으로 씁니다 — 처음 나온 날 = 착수, 최근 2일치에 안 나오면 마지막 날 = 완료, 근거가 없어도 뒤 공정이 시작됐으면 완료(추정). 공정표에 직접 넣은 실적이 있으면 그게 우선이고, 판정이 틀리면 공정을 눌러 작업을 <b>제외</b>하거나 직접 <b>연결</b>하세요(관리자).</div>`;
   box.innerHTML=h;
   box.querySelectorAll('[data-vsf]').forEach(b=>b.onclick=()=>{ vsFlt=b.dataset.vsf; vsRender(); });
   box.querySelectorAll('[data-vsa]').forEach(inp=>inp.onchange=async()=>{ if(!isEditor()) return; const id=inp.dataset.vsa, v=inp.value.trim();
     sPlan.dahead=sPlan.dahead||{}; if(v==='') delete sPlan.dahead[id]; else sPlan.dahead[id]=Math.max(0,+v||0);
     if(await sSavePlan()) toast(v===''?'자동 추정으로 되돌렸습니다':`인정 작업량 ${v}일로 저장했습니다`); vsRender(); });
   box.querySelectorAll('[data-vso]').forEach(b=>b.onclick=e=>{ if(e.target.closest('.vs-det')) return; vsOpen=vsOpen===b.dataset.vso?null:b.dataset.vso; vsQ=''; vsRender(); });
-  box.querySelectorAll('[data-vsl]').forEach(b=>b.onclick=()=>{ const c=vsCand[+b.dataset.vsl]; if(c) vsLink(vsOpen,c.co,c.task,b.dataset.on==='1'); });
+  box.querySelectorAll('[data-vsl]').forEach(b=>b.onclick=()=>{ const c=vsCand[+b.dataset.vsl]; if(c) vsLink(vsOpen,c.co,c.task,b.dataset.m); });
   const q=$('vsQ'); if(q){ const go=()=>{ vsQ=q.value; const p=q.selectionStart; vsRender(); const n=$('vsQ'); if(n){ n.focus(); n.setSelectionRange(p,p); } };
     q.oninput=e=>{ if(e.isComposing) return; go(); }; q.addEventListener('compositionend',go); } // 한글 입력 중(조합 중)에는 다시 그리지 않음
 }
 function vsDet(o){
-  const ed=isEditor(), Ls=vsLinks(o.a.id), all=vsTasks(); vsCand=[];
-  const add=(c,on)=>{ vsCand.push(c); return ed?`<button class="mini-btn" data-vsl="${vsCand.length-1}" data-on="${on?1:0}">${on?'＋ 연결':'✕ 해제'}</button>`:''; };
+  const ed=isEditor(), Ls=vsLinks(o.a.id), Ns=vsNots(o.a.id), all=vsTasks(); vsCand=[];
+  const LB={link:'＋ 연결',unlink:'✕ 해제',not:'✕ 제외',unnot:'↩ 다시 포함'};
+  const add=(c,m)=>{ vsCand.push(c); return ed?`<button class="mini-btn" data-vsl="${vsCand.length-1}" data-m="${m}">${LB[m]}</button>`:''; };
   const rng=v=>`${sMD(v.days[0])}${v.days.length>1?'~'+sMD(v.days[v.days.length-1]):''} · ${v.days.length}일`;
-  let h=`<div class="vs-det"><h5>판정</h5><div>${{pull:`기준 착수일(${sMD(o.b[0])})이 아직 안 왔는데 ${sMD(o.s0)}부터 진행 중 — 뒤 공정을 당겨서 하고 있습니다`,early:`기준(${sMD(o.b[0])})보다 ${-o.ds}일 일찍 착수했습니다`,ok:'기준 착수일에 맞춰 착수했습니다',late:`기준(${sMD(o.b[0])})보다 ${o.ds}일 늦게 착수했습니다`,nostart:`기준상 ${sMD(o.b[0])}에 착수했어야 하는데 연결된 일일작업·공정표 실적이 없습니다`,future:`기준 착수 ${sMD(o.b[0])} — 아직 예정입니다`,before:`일일작업을 올리기 시작한 ${sMD(vsDays[0])} 이전에 끝난 기준 공정이라 일일작업으로는 비교할 수 없습니다 — 필요하면 공정표에 실적을 넣어 주세요`,done:`완료 (기준 완료 ${sMD(o.b[1])} 대비 ${o.df>0?o.df+'일 늦음':o.df<0?(-o.df)+'일 빠름':'기준대로'})`}[o.k]}${o.ac&&(o.ac.s||o.ac.f)?` · 공정표 실적: ${o.ac.s?'착수 '+sMD(String(o.ac.s).slice(0,10)):''}${o.ac.f?' 완료 '+sMD(String(o.ac.f).slice(0,10)):''}${o.ac.pct!=null?' '+o.ac.pct+'%':''}`:''}</div>`;
-  h+=`<h5>🔗 연결된 일일작업 (${Ls.length})</h5>`+(Ls.length?Ls.map(L=>{ const v=all.filter(x=>vsHit({company:x.co,task:x.task},L)), dd=[...new Set(v.flatMap(x=>x.days))].sort();
-      return `<div class="vs-li"><div class="x">${esc(L.task)} <small>${esc(L.co)}${dd.length?` · ${sMD(dd[0])}~${sMD(dd[dd.length-1])} · ${dd.length}일`:' · 기간 안에 없음'}</small></div>${add(L,false)}</div>`; }).join(''):'<div style="color:var(--steel)">아직 없음</div>');
-  const linked=x=>Ls.some(L=>vsHit({company:x.co,task:x.task},L));
-  const cand=all.filter(x=>!linked(x)).map(x=>({...x,sc:vsScore(o.a.name,x.task)})).filter(x=>x.sc>=0.45).sort((x,y)=>y.sc-x.sc||(x.days[0]<y.days[0]?-1:1)).slice(0,8);
-  h+=`<h5>🤖 자동 후보 <small style="font-weight:600">(공정명과 글자가 겹치는 작업 — 맞는 것만 ${ed?'연결하세요':'관리자가 연결'})</small></h5>`+(cand.length?cand.map(x=>`<div class="vs-li"><div class="x">${esc(x.task)} <small>${esc(x.co)} · ${rng(x)} · 일치 ${Math.round(x.sc*100)}%</small></div>${add(x,true)}</div>`).join(''):'<div style="color:var(--steel)">후보 없음</div>');
-  if(ed){ const qn=vsNz(vsQ), hit=qn.length>=2?all.filter(x=>!linked(x)&&(vsNz(x.task).includes(qn)||vsNz(x.co).includes(qn))).slice(0,12):[];
+  const by=o.by, J={pull:`기준 착수일(${sMD(o.b[0])})이 아직 안 왔는데 ${sMD(o.s0)}부터 금일 작업에 나옵니다 — 뒤 공정을 당겨서 하고 있습니다`,
+    early:`기준(${sMD(o.b[0])})보다 ${-o.ds}일 일찍 착수해 진행 중입니다`,ok:`기준 착수일에 맞춰 ${o.s0?sMD(o.s0):''} 착수해 진행 중입니다`,late:`기준(${sMD(o.b[0])})보다 ${o.ds}일 늦게 착수했습니다`,
+    nostart:`기준상 ${sMD(o.b[0])}에 착수했어야 하는데 금일 작업에서 해당 작업을 찾지 못했습니다 — 작업명이 달라 빠졌다면 아래에서 직접 연결하세요`,
+    future:`기준 착수 ${sMD(o.b[0])} — 아직 예정입니다`,before:`일일작업을 올리기 시작한 ${sMD(vsDays[0])} 이전에 끝난 기준 공정이라 일일작업으로는 비교할 수 없습니다`,
+    done:`${o.s0?sMD(o.s0)+' 착수 · ':''}${sMD(o.f0)} 완료 (${o.fsrc}) — 기준 ${sMD(o.b[0])}~${sMD(o.b[1])} 대비 ${o.df>0?o.df+'일 늦게':o.df<0?(-o.df)+'일 일찍':'기준대로'} 끝남`,
+    implied:by?`금일 작업에서 찾지 못했지만 뒤 공정 '${esc(by.a.name)}'이(가) ${sMD(by.s0)}에 시작돼 끝난 것으로 봅니다`:'완료로 봅니다'}[o.k];
+  let h=`<div class="vs-det"><h5>판정</h5><div>${J}${o.ac&&(o.ac.s||o.ac.f)?` · 공정표 실적: ${o.ac.s?'착수 '+sMD(String(o.ac.s).slice(0,10)):''}${o.ac.f?' 완료 '+sMD(String(o.ac.f).slice(0,10)):''}${o.ac.pct!=null?' '+o.ac.pct+'%':''}`:''}</div>`;
+  // 실적 근거 = 자동 판정 + 직접 연결 (같은 업체·비슷한 작업명은 한 줄로)
+  const grp=new Map(); (o.E?o.E.ev:[]).forEach(e=>{ const k=e.src+'|'+dCo(e.x.company)+'|'+e.x.task; let g=grp.get(k); if(!g){ g={co:e.x.company||'',task:e.x.task,src:e.src,days:[]}; grp.set(k,g); } if(!g.days.includes(e.d)) g.days.push(e.d); });
+  const G=[...grp.values()].sort((x,y)=>x.days[0]<y.days[0]?-1:1);
+  h+=`<h5>📋 실적 근거 — 금일 작업 (${G.length})</h5>`+(G.length?G.map(g=>`<div class="vs-li"><div class="x">${g.src==='auto'?'🤖':'🔗'} ${esc(g.task)} <small>${esc(g.co)} · ${rng(g)}</small></div>${g.src==='auto'?add(g,'not'):add(Ls.find(L=>vsHit({company:g.co,task:g.task},L))||g,'unlink')}</div>`).join(''):'<div style="color:var(--steel)">아직 없음</div>');
+  if(Ns.length) h+=`<h5>🚫 제외한 작업 (${Ns.length})</h5>`+Ns.map(L=>`<div class="vs-li"><div class="x" style="color:var(--steel)">${esc(L.task)} <small>${esc(L.co)}</small></div>${add(L,'unnot')}</div>`).join('');
+  const inE=x=>G.some(g=>vsHit({company:x.co,task:x.task},{co:g.co,task:g.task}));
+  const cand=all.filter(x=>!inE(x)).map(x=>({...x,sc:vsScore(o.a.name,x.task)})).filter(x=>x.sc>=0.45).sort((x,y)=>y.sc-x.sc||(x.days[0]<y.days[0]?-1:1)).slice(0,6);
+  if(cand.length) h+=`<h5>🤔 비슷한 작업 <small style="font-weight:600">(자동 판정엔 안 들어간 작업 — 맞으면 ${ed?'연결하세요':'관리자가 연결'})</small></h5>`+cand.map(x=>`<div class="vs-li"><div class="x">${esc(x.task)} <small>${esc(x.co)} · ${rng(x)} · 일치 ${Math.round(x.sc*100)}%</small></div>${add(x,'link')}</div>`).join('');
+  if(ed){ const qn=vsNz(vsQ), hit=qn.length>=2?all.filter(x=>!inE(x)&&(vsNz(x.task).includes(qn)||vsNz(x.co).includes(qn))).slice(0,12):[];
     h+=`<h5>🔎 직접 찾아 연결</h5><input id="vsQ" placeholder="작업명·업체 일부 (예: 180도, 소출, 삼진)" value="${esc(vsQ)}">`
-      +(qn.length>=2?(hit.length?hit.map(x=>`<div class="vs-li"><div class="x">${esc(x.task)} <small>${esc(x.co)} · ${rng(x)}</small></div>${add(x,true)}</div>`).join(''):'<div style="color:var(--steel);margin-top:4px">찾은 작업 없음</div>'):''); }
+      +(qn.length>=2?(hit.length?hit.map(x=>`<div class="vs-li"><div class="x">${esc(x.task)} <small>${esc(x.co)} · ${rng(x)}</small></div>${add(x,'link')}</div>`).join(''):'<div style="color:var(--steel);margin-top:4px">찾은 작업 없음</div>'):''); }
   return h+'</div>';
 }
-async function vsLink(id,co,task,on){
-  if(!isEditor()){ toast('연결은 관리자·부관리자만 할 수 있습니다'); return; }
-  sPlan.dlink=sPlan.dlink||{};
-  const L=(sPlan.dlink[id]||[]).filter(x=>!(dCo(x.co)===dCo(co)&&x.task===task)); if(on) L.push({co,task});
-  if(L.length) sPlan.dlink[id]=L; else delete sPlan.dlink[id];
-  if(await sSavePlan()) toast(on?'🔗 연결했습니다':'연결을 풀었습니다');
+// m: link 직접 연결 · unlink 연결 해제 · not 자동 판정에서 제외 · unnot 제외 취소
+async function vsLink(id,co,task,m){
+  if(!isEditor()){ toast('실적 판정 수정은 관리자·부관리자만 할 수 있습니다'); return; }
+  const key=m==='not'||m==='unnot'?'dnot':'dlink', on=m==='link'||m==='not';
+  sPlan[key]=sPlan[key]||{};
+  const L=(sPlan[key][id]||[]).filter(x=>!(dCo(x.co)===dCo(co)&&x.task===task)); if(on) L.push({co,task});
+  if(L.length) sPlan[key][id]=L; else delete sPlan[key][id];
+  if(await sSavePlan()) toast({link:'🔗 실적으로 연결했습니다',unlink:'연결을 풀었습니다',not:'🚫 이 공정의 실적에서 뺐습니다',unnot:'↩ 다시 자동 판정에 넣었습니다'}[m]);
   vsRender();
 }
 /* v6.26: 간트 이벤트 아이콘 — 공정 이름의 낱말로 종류를 정해 막대 시작점에 그림을 붙임(직접 그린 SVG). 앞 규칙이 우선 */
