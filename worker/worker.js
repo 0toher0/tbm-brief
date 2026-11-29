@@ -81,7 +81,7 @@ async function handleRequest(request, env) {
       return json({
         ok: true,
         worker: 'tbm-proxy',
-        version: '3.14.0',
+        version: '3.15.0',
         env: {
           DATA_GO_KR_KEY: env.DATA_GO_KR_KEY ? 'set' : 'MISSING',
           SHARED_TOKEN: env.SHARED_TOKEN ? 'set' : 'MISSING',
@@ -376,7 +376,7 @@ async function subLogWrite(db, request, route, body, snap) {
   await db.prepare(`DELETE FROM sub_log WHERE id NOT IN (SELECT id FROM sub_log ORDER BY id DESC LIMIT 3000)`).run();
 }
 async function subSummary(db, route, b, prev) {
-  const K = { safety: '일일안전회의', cp: 'C.P회의' };
+  const K = { safety: '일일안전회의', cp: 'C.P회의', etc1: '기타회의', etc2: '기타회의', etc3: '기타회의', etc4: '기타회의', etc5: '기타회의', etc6: '기타회의', etc7: '기타회의', etc8: '기타회의', etc9: '기타회의' };
   const act = async id => { try { const doc = await db.prepare(`SELECT json FROM sched_doc WHERE key='plan'`).first(); const a = doc && (JSON.parse(doc.json).acts || []).find(x => x.id === id); return a ? a.name : ''; } catch (e) { return ''; } };
   const list = (a, n = 3) => a.slice(0, n).join(', ') + (a.length > n ? ` 외 ${a.length - n}` : '');
   switch (route) {
@@ -476,6 +476,7 @@ async function kakaoSchema(db) {
   // v2.5.0: ★주요 표시 컬럼 (이미 있으면 에러 → 무시)
   // v3.8.0: 회의록 형광펜 [{t,n,c}]
   try { await db.prepare(`ALTER TABLE meeting ADD COLUMN marks TEXT`).run(); } catch (e) { /* 이미 있음 */ }
+  try { await db.prepare(`ALTER TABLE meeting ADD COLUMN title TEXT`).run(); } catch (e) { /* 이미 있음 — v3.15.0 기타회의 회의명 */ }
   for (const t of ['kakao_works', 'kakao_events']) {
     try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN starred INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) { /* 이미 있음 */ }
   }
@@ -809,6 +810,18 @@ async function handleKakao(request, env, url, cors) {
     const r = await db.prepare(`SELECT day, analysis FROM daily_work WHERE day BETWEEN ? AND ? ORDER BY day LIMIT 1000`).bind(from, to).all();
     return json({ items: r.results.map(x => ({ day: x.day, analysis: JSON.parse(x.analysis) })) }, 200, cors);
   }
+  // v3.15.0: 기간별 엑셀 출력 전용 — 총괄 관리자(owner)만 (부관리자·일반 사용자 불가)
+  if (sub === 'daily-export') {
+    const role = editorRole(request, env, body);
+    if (role !== 'owner') {
+      if (!role && request.headers.get('X-Editor-Pass')) await new Promise(r => setTimeout(r, 1200));
+      return json({ error: role ? 'owner_required' : 'editor_required' }, 403, cors);
+    }
+    const from = String(body.from || ''), to = String(body.to || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return json({ error: 'bad_payload' }, 400, cors);
+    const r = await db.prepare(`SELECT day, analysis FROM daily_work WHERE day BETWEEN ? AND ? ORDER BY day LIMIT 1000`).bind(from, to).all();
+    return json({ items: r.results.map(x => ({ day: x.day, analysis: JSON.parse(x.analysis) })) }, 200, cors);
+  }
   if (sub === 'daily-latest') {
     const r = await db.prepare(`SELECT MAX(day) AS day FROM daily_work`).first();
     return json({ day: (r && r.day) || null, today: now.day }, 200, cors);
@@ -901,7 +914,7 @@ async function handleKakao(request, env, url, cors) {
   }
   // ---- 회의결과 (v3.7.0): GET 목록(원문 제외) / GET ?day=&kind= 한 건(원문 포함) / POST 저장(raw 생략 시 액션만) ----
   if (sub === 'meeting') {
-    const MK = ['safety', 'cp'];
+    const MK = ['safety', 'cp', 'etc1', 'etc2', 'etc3', 'etc4', 'etc5', 'etc6', 'etc7', 'etc8', 'etc9']; // v3.15.0: 기타회의는 하루 9건까지(etc1~9) + 회의명(title)
     const cleanActs = a => (Array.isArray(a) ? a : []).slice(0, 200).map(x => ({
       id: String(x.id || '').slice(0, 24), t: String(x.t || '').slice(0, 1000), who: String(x.who || '').slice(0, 60),
       due: /^\d{4}-\d{2}-\d{2}$/.test(String(x.due || '')) ? String(x.due) : '', done: !!x.done, doneAt: String(x.doneAt || '').slice(0, 20),
@@ -915,11 +928,12 @@ async function handleKakao(request, env, url, cors) {
       if (body.raw != null) { const raw = String(body.raw); if (!raw.trim() || raw.length > 100000) return json({ error: 'bad_payload' }, 400, cors); set.raw = raw; }
       if (body.actions != null) set.actions = JSON.stringify(cleanActs(body.actions));
       if (body.marks != null) set.marks = JSON.stringify(cleanMarks(body.marks));
+      if (body.title != null) set.title = String(body.title).replace(/\s+/g, ' ').trim().slice(0, 60);
       if (!Object.keys(set).length) return json({ error: 'bad_payload' }, 400, cors);
       const prev = await db.prepare(`SELECT day FROM meeting WHERE day=? AND kind=?`).bind(day, kind).first();
       if (!prev) {
-        await db.prepare(`INSERT INTO meeting(day,kind,raw,actions,marks,updated_at) VALUES(?,?,?,?,?,?)`)
-          .bind(day, kind, set.raw ?? null, set.actions ?? '[]', set.marks ?? '[]', now.ts).run();
+        await db.prepare(`INSERT INTO meeting(day,kind,raw,actions,marks,title,updated_at) VALUES(?,?,?,?,?,?,?)`)
+          .bind(day, kind, set.raw ?? null, set.actions ?? '[]', set.marks ?? '[]', set.title ?? null, now.ts).run();
       } else {
         const ks = Object.keys(set);
         await db.prepare(`UPDATE meeting SET ${ks.map(k => k + '=?').join(', ')}, updated_at=? WHERE day=? AND kind=?`)
@@ -928,10 +942,10 @@ async function handleKakao(request, env, url, cors) {
       return json({ ok: true, replaced: !!prev && set.raw != null }, 200, cors);
     }
     if (body.day && body.kind) {
-      const r = await db.prepare(`SELECT day, kind, raw, actions, marks, updated_at FROM meeting WHERE day=? AND kind=?`).bind(String(body.day), String(body.kind)).first();
+      const r = await db.prepare(`SELECT day, kind, raw, actions, marks, title, updated_at FROM meeting WHERE day=? AND kind=?`).bind(String(body.day), String(body.kind)).first();
       return json({ today: now.day, item: r ? { ...r, actions: JSON.parse(r.actions || '[]'), marks: JSON.parse(r.marks || '[]') } : null }, 200, cors);
     }
-    const r = await db.prepare(`SELECT day, kind, actions, length(raw) AS len, updated_at FROM meeting ORDER BY day DESC LIMIT 2000`).all();
+    const r = await db.prepare(`SELECT day, kind, actions, title, length(raw) AS len, updated_at FROM meeting ORDER BY day DESC LIMIT 2000`).all();
     return json({ today: now.day, items: r.results.map(x => ({ ...x, actions: JSON.parse(x.actions || '[]') })) }, 200, cors);
   }
   if (sub === 'meeting-delete') {

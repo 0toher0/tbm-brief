@@ -1199,11 +1199,12 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
     <div class="paste-hint" id="dStatus" style="margin-top:8px"></div>
     <div id="dPrev"></div>
   </div>
-  <details class="card" id="dEx" style="margin-top:10px"><summary class="sec-t" style="cursor:pointer;margin:0">📤 기간별 엑셀 출력 <small style="font-weight:600;color:var(--steel);font-size:.7rem">금일(실제) 작업 기준</small></summary>
-    <div class="paste-hint" style="margin-top:6px">D+ 범위를 고르면 그 기간에 올린 일일작업의 <b>금일 작업</b>을 엑셀 파일로 받습니다. <b>간트형</b>은 같은 작업을 날짜끼리 이어 Actual 공정표처럼 막대로, <b>목록형</b>은 날짜마다 그날 작업을 세로로 나열합니다.</div>
+  <details class="card" id="dEx" style="margin-top:10px;display:none"><summary class="sec-t" style="cursor:pointer;margin:0">📤 기간별 엑셀 출력 <small style="font-weight:600;color:var(--steel);font-size:.7rem">금일(실제) 작업 기준 · 🔒 총괄 관리자 전용</small></summary>
+    <div class="paste-hint" style="margin-top:6px">D+ 범위를 고르면 그 기간에 올린 일일작업의 <b>금일 작업</b>을 엑셀 파일로 받습니다. <b>간트형</b>은 같은 작업을 날짜끼리 이어 Actual 공정표처럼 막대로, <b>목록형</b>은 날짜마다 그날 작업을 세로로 나열합니다. <b>개선 간트형</b>은 공정표처럼 월·D+·날짜 머리, Class 색 막대, 기준 공정(CP) 연결, 진행/종료 상태를 넣고 <b>날짜순</b>·<b>Class별 묶음</b>·<b>Class별 작업 수</b> 3개 시트로 받습니다.</div>
     <div class="dx-row"><label>시작<select id="dxFrom" class="f-input"></select></label><label>끝<select id="dxTo" class="f-input"></select></label></div>
     <div class="dx-q"><button class="mini-btn" data-dxq="7">최근 7일</button><button class="mini-btn" data-dxq="14">최근 14일</button><button class="mini-btn" data-dxq="30">최근 30일</button><button class="mini-btn" data-dxq="all">처음부터</button></div>
-    <div class="btn-row"><button class="btn primary" id="dxG">📊 간트형 받기</button><button class="btn ghost" id="dxL">📋 목록형 받기</button></div>
+    <div class="btn-row"><button class="btn primary" id="dxP">🗂 개선 간트형 받기</button></div>
+    <div class="btn-row" style="margin-top:6px"><button class="btn ghost" id="dxG">📊 간트형 받기</button><button class="btn ghost" id="dxL">📋 목록형 받기</button></div>
     <div class="paste-hint" id="dxMsg" style="margin-top:6px"></div>
   </details>
   <div id="dDayChips" class="date-chips" style="margin-top:12px"></div>
@@ -1566,6 +1567,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <!-- ============ 📝 회의결과 (일일안전회의 · C.P회의 · 미결사항) ============ -->
 <div class="pg" id="pgMtgS"><div id="mtgS"></div></div>
 <div class="pg" id="pgMtgC"><div id="mtgC"></div></div>
+<div class="pg" id="pgMtgE"><div id="mtgE"></div></div>
 <div class="pg" id="pgMtgO"><div id="mtgO"></div></div>
 <!-- v6.22.0: 부관리자 활동 모니터링 (관리자만) -->
 <div class="pg" id="pgSubMon"><div id="smBox"></div></div>
@@ -1735,7 +1737,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.30.0',
+  version : '6.31.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4557,10 +4559,11 @@ function applyEditorUI(){
   if(typeof mpList!=='undefined'&&$('pgMan').classList.contains('show')&&mpDay) mpRender(mpDay);
   // v6.16: 현장 탭은 관리자만 — 로그아웃하면 숨기고 회의결과로
   if($('navSite')) $('navSite').style.display=isOwner()?'':'none'; // v6.22: 부관리자에게도 안 보임
+  if($('dEx')){ $('dEx').style.display=isOwner()?'':'none'; if(!isOwner()) $('dEx').open=false; } // v6.31: 기간별 엑셀 출력은 총괄 관리자만(서버 daily-export도 owner만)
   try{ const cur=navCurPg(); if(!isOwner()&&PG_GROUP[cur]==='site') showPage('pgMtgC');
     // v6.25.1: 점검메모는 로그아웃해도 그대로
     else if(PG_GROUP[cur]==='safe'){ grpBarRender('safe',cur); if(cur==='pgToday'&&typeof wx!=='undefined'&&wx) renderTaskList(); } // 점검메모 탭·⚠ 고위험 버튼 보이기/숨기기
-    else if(cur==='pgMtgS') mtgRender('safety'); else if(cur==='pgMtgC') mtgRender('cp'); else if(cur==='pgMtgO') mtgRenderOpen(); }catch(e){}
+    else if(cur==='pgMtgS') mtgRender('safety'); else if(cur==='pgMtgC') mtgRender('cp'); else if(cur==='pgMtgE') mtgRender('etc'); else if(cur==='pgMtgO') mtgRenderOpen(); }catch(e){}
 }
 // 휴대폰·카톡 안 브라우저에서 prompt()가 막히는 경우가 있어 화면 안 입력창으로 로그인
 function openAdminLogin(){ $('admPass').value=''; $('admName').value=''; $('admName').style.display='none'; $('admMsg').textContent=''; $('adminModal').classList.add('show'); setTimeout(()=>$('admPass').focus(),150); }
@@ -4638,6 +4641,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.31.0',d:'11/29',items:[
+    ['🗂','개선 간트형 엑셀','일일작업 기간별 엑셀에 개선 간트형 추가 — 공정표처럼 월·D+·날짜 머리, Class 색 막대, 기준 공정(CP) 연결, 진행/종료 상태. 날짜순·Class별 묶음·Class별 작업 수 3개 시트'],
+    ['🔒','엑셀 출력은 총괄 관리자만','기간별 엑셀 출력은 총괄 관리자로 로그인했을 때만 보이고 받을 수 있습니다'],
+    ['🗂','회의결과 > 기타회의','공정회의·협력사 회의 등 C.P·안전 외 회의도 회의명을 붙여 하루 여러 건 올리고, 액션 아이템이 미결사항 탭에 함께 모여 체크됩니다']]},
   {v:'6.30.0',d:'11/29',items:[
     ['🤖','실적비교 자동 판정','일일작업의 금일 작업을 그날 실적으로 보고 공정마다 착수·완료를 자동으로 판정합니다(처음 나온 날 = 착수, 더 이상 안 나오면 = 완료). 연결하지 않아도 바로 결과가 나옵니다'],
     ['🔥','예상 화입 재계산','판정한 실적을 크리티컬 패스에 넣어 예상 화입일을 다시 계산합니다. 판정이 틀린 작업은 공정을 눌러 제외하거나 직접 연결할 수 있습니다(관리자)']]},
@@ -6460,15 +6467,72 @@ function dxBuild(mode,from,to,recs){
   }
   return {B,fname:`G2R2_일일작업_${mode==='g'?'간트':'목록'}_${dPlus(from)}~${dPlus(to)}.xlsx`};
 }
+/* v6.31: 개선 간트형 — 공정표 화면처럼 월·D+·날짜·작업 수 머리, Class 색 막대(일일작업을 안 올린 날은 옅은 색으로 이어 줌, 올렸는데 빠진 날은 회색 = 쉼),
+   기준 공정(CP) 연결(실적비교 판정 규칙), 진행 중/종료 · 시트: ① 날짜순 ② Class별 묶음 ③ Class×날짜 작업 수 */
+const dxLite=h=>{ const n=parseInt(h,16), m=x=>Math.round(x+(255-x)*0.6).toString(16).padStart(2,'0'); return (m(n>>16)+m(n>>8&255)+m(n&255)).toUpperCase(); };
+function dxCp(name){ if(!sPlan||!sPlan.acts) return null; const x={task:name}; for(const a of sPlan.acts){ if(VS_RULES[a.id]&&vsAuto(a,x)) return a; } return null; }
+function dxBuildP(from,to,recs){
+  const days=dxDays(from,to), B=xBook(), S=B.S, has=d=>!!recs[d], W=d=>new Date(sT(d)).getUTCDay(), td=rToday();
+  const up=days.filter(has), lastUp=up[up.length-1], tN=d=>((recs[d]&&recs[d].today)||[]).filter(x=>x&&x.task).length;
+  const ch=dxChains(days,recs);
+  ch.forEach(c=>{ c.cls=String(c.cls||'').trim(); c.cp=dxCp(c.name); c.run=c.last===lastUp; c.span=sDiff(c.first,c.last)+1;
+    c.p=''; for(const d of Object.keys(c.cells).sort().reverse()){ const v=String(c.cells[d].progress||'').trim(); if(v){ c.p=v; break; } } });
+  const byStart=(a,b)=>a.first<b.first?-1:a.first>b.first?1:a.cls.localeCompare(b.cls)||dCo(a.company).localeCompare(dCo(b.company));
+  const title=`G2R2 일일작업 — Actual 공정표 (개선 간트형) · ${dPlus(from)} ~ ${dPlus(to)} (${sMD(from)} ~ ${sMD(to)})`;
+  const made=`출력 ${td} · 올린 날 ${up.length}일 / 기간 ${days.length}일 · 금일(실제) 작업 기준 · 작업 ${ch.length}개`;
+  const sT1=S({b:1,sz:14}), sNote=S({sz:9,c:'868E96'}), sH=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1}), sHl=S({b:1,f:'343A40',c:'FFFFFF',bd:1});
+  const sHd=d=>S({b:1,sz:9,f:d===td?'FFC9C9':has(d)?'F1F3F5':'DEE2E6',c:W(d)===0?'E03131':W(d)===6?'1C7ED6':'495057',h:'center',bd:1});
+  const sMon=S({b:1,sz:9,f:'495057',c:'FFFFFF',bd:1}), sC=S({bd:1,h:'center'}), sTx=S({bd:1}), sCp=S({bd:1,sz:9,c:'1864AB'}), sE=S({bd:1}), sOff=S({bd:1,f:'F1F3F5'});
+  const HD=['No','Class','Class명','업체','작업명','기준 공정(CP)','착수','최종','일수','상태','최근 공정률'], L=HD.length, COLS=[5,7,11,13,44,22,7,7,8,8,9].concat(days.map(()=>6.5));
+  const legend=`칸 색 = Class(${Object.keys(CLASS_NAMES).map(k=>k+' '+CLASS_NAMES[k]).join(' · ')}) · 진한 칸 = 그날 금일 작업(칸 안 = 공정률) · 옅은 칸 · = 일일작업을 안 올린 날(앞뒤를 이어 봄) · 회색 = 올렸는데 그 작업이 없던 날 · 기준 공정 = 실적비교 판정 규칙으로 찾은 크리티컬 패스 공정`;
+  const head=lab=>[
+    Array(L).fill(0).map((_,j)=>({v:j===4?'(월)':'',s:sHl})).concat(days.map((d,i)=>({v:i===0||d.slice(8)==='01'?d.slice(0,7).replace('-','.'):'',s:sMon}))),
+    HD.map(v=>({v,s:sH})).concat(days.map(d=>({v:dPlus(d),s:sHd(d)}))),
+    Array(L).fill(0).map((_,j)=>({v:j===4?'(날짜 →)':'',s:sHl})).concat(days.map(d=>({v:dxHd(d),s:sHd(d)}))),
+    Array(L).fill(0).map((_,j)=>({v:j===4?lab:'',s:sHl})).concat(days.map(d=>({v:has(d)?tN(d):'미등록',s:sHd(d)})))];
+  const rowOf=(c,no)=>{ const f=dxColor(c.cls), sBar=S({bd:1,f,h:'center',sz:9,b:1}), sGap=S({bd:1,f:dxLite(f),h:'center',sz:9,c:'868E96'});
+    return [{v:no,s:sC},{v:c.cls,s:sC},{v:CLASS_NAMES[c.cls]||'',s:sTx},{v:c.company,s:sTx},{v:c.name,s:sTx},{v:c.cp?`${c.cp.id} ${c.cp.name}`:'',s:sCp},
+      {v:sMD(c.first),s:sC},{v:sMD(c.last),s:sC},{v:`${c.n}/${c.span}일`,s:sC},{v:c.run?'진행 중':'종료',s:S({bd:1,h:'center',b:1,c:c.run?'2B8A3E':'868E96'})},{v:c.p,s:sC}]
+      .concat(days.map(d=>{ if(c.cells[d]) return {v:String(c.cells[d].progress||'').trim(),s:sBar};
+        if(d>c.first&&d<c.last) return has(d)?{v:'',s:sOff}:{v:'·',s:sGap}; return {v:'',s:sE}; })); };
+  const top=n=>[[{v:title,s:sT1}],[{v:`${made} · ${n}`,s:sNote}],[{v:legend,s:sNote}]];
+  // ① 날짜순
+  let rows=top('착수일 순서 — 기본 간트형처럼 날짜 흐름대로').concat(head('(그날 작업 수 →)'));
+  ch.slice().sort(byStart).forEach((c,i)=>rows.push(rowOf(c,i+1)));
+  if(!ch.length) rows.push([{v:'이 기간에 금일 작업이 없습니다',s:sNote}]);
+  B.add('① 날짜순',rows,{cols:COLS,fx:L,fy:7,ht:{0:24}});
+  // ② Class별 묶음 — 묶음 머리 줄에 그 Class의 날짜별 작업 수
+  const keys=[...new Set(ch.map(c=>c.cls))].sort((a,b)=>(a||'~').localeCompare(b||'~'));
+  rows=top('Class별로 묶음 — 묶음 안은 착수일 순서 · 묶음 머리 줄 숫자 = 그날 그 Class 작업 수').concat(head('(그날 전체 작업 수 →)'));
+  keys.forEach(k=>{ const g=ch.filter(c=>c.cls===k).sort(byStart), f=dxColor(k), sG=S({b:1,f,bd:1}), sGn=S({b:1,f,bd:1,h:'center',sz:9});
+    rows.push(Array(L).fill(0).map((_,j)=>({v:j===0?'▣':j===1?(k||'—'):j===2?(CLASS_NAMES[k]||(k?'':'미분류')):j===4?`작업 ${g.length}개 · ${sMD(g[0].first)} ~ ${sMD(g.reduce((m,c)=>c.last>m?c.last:m,g[0].last))} · 진행 중 ${g.filter(c=>c.run).length}`:'',s:sG})).concat(days.map(d=>{ const n=g.filter(c=>c.cells[d]).length; return {v:n||'',s:n?sGn:sE}; })));
+    g.forEach((c,i)=>rows.push(rowOf(c,i+1))); });
+  if(!ch.length) rows.push([{v:'이 기간에 금일 작업이 없습니다',s:sNote}]);
+  B.add('② Class별',rows,{cols:COLS,fx:L,fy:7,ht:{0:24}});
+  // ③ Class × 날짜 작업 수
+  const sum=k=>days.map(d=>((recs[d]&&recs[d].today)||[]).filter(x=>x&&x.task&&String(x.cls||'').trim()===k).length);
+  rows=[[{v:`G2R2 일일작업 — Class별 작업 수 · ${dPlus(from)} ~ ${dPlus(to)}`,s:sT1}],[{v:`${made} · 칸 = 그날 그 Class의 금일 작업 수(진할수록 많음)`,s:sNote}],
+    ['Class','Class명','합계','하루 최대'].map(v=>({v,s:sH})).concat(days.map(d=>({v:dPlus(d),s:sHd(d)}))),
+    Array(4).fill(0).map(()=>({v:'',s:sHl})).concat(days.map(d=>({v:dxHd(d),s:sHd(d)})))];
+  const allK=[...new Set(Object.keys(CLASS_NAMES).concat(keys))].sort((a,b)=>(a||'~').localeCompare(b||'~'));
+  allK.forEach(k=>{ const v=sum(k), mx=Math.max(0,...v), tot=v.reduce((a,b)=>a+b,0), f=dxColor(k), lf=dxLite(f);
+    rows.push([{v:k||'—',s:S({bd:1,b:1,f,h:'center'})},{v:CLASS_NAMES[k]||(k?'':'미분류'),s:sTx},{v:tot,s:sC},{v:mx,s:sC}]
+      .concat(v.map((n,i)=>({v:has(days[i])?n:'',s:!has(days[i])?S({bd:1,f:'DEE2E6'}):n?S({bd:1,h:'center',sz:9,b:n>=mx*0.6?1:0,f:n>=mx*0.6?f:lf}):sE})))); });
+  rows.push([{v:'합계',s:sH},{v:'',s:sH},{v:days.reduce((a,d)=>a+tN(d),0),s:sH},{v:Math.max(0,...days.map(tN)),s:sH}].concat(days.map(d=>({v:has(d)?tN(d):'',s:sHd(d)}))));
+  B.add('③ Class별 작업 수',rows,{cols:[8,13,7,8].concat(days.map(()=>6.5)),fx:4,fy:4,ht:{0:24}});
+  return {B,fname:`G2R2_일일작업_개선간트_${dPlus(from)}~${dPlus(to)}.xlsx`};
+}
 async function dxExport(mode){
+  if(!isOwner()){ toast('기간별 엑셀 출력은 총괄 관리자만 받을 수 있습니다'); return; }
   const from=$('dxFrom').value, to=$('dxTo').value, msg=$('dxMsg');
   if(!from||!to||from>to){ msg.textContent='시작이 끝보다 늦습니다 — 기간을 다시 골라 주세요'; return; }
   if(dxDays(from,to).length>200){ msg.textContent='한 번에 200일까지 출력할 수 있습니다'; return; }
   msg.textContent='불러오는 중…';
-  let items; try{ items=(await kApi(`daily-range?from=${from}&to=${to}`)).items||[]; }catch(e){ msg.textContent=kErr(e); return; }
+  let items; try{ items=(await kApi('daily-export',{from,to})).items||[]; }catch(e){ msg.textContent=kErr(e); return; }
+  if(mode==='p'&&!sPlan) await sLoad().catch(()=>{}); // 기준 공정(CP) 연결용
   const recs={}; items.forEach(x=>{ if(x&&x.analysis) recs[x.day]=x.analysis; });
   if(!Object.keys(recs).length){ msg.textContent='이 기간에 올린 일일작업이 없습니다'; return; }
-  try{ const {B,fname}=dxBuild(mode,from,to,recs); B.save(fname); msg.innerHTML=`✓ <b>${esc(fname)}</b> 받기 — 올린 날 ${Object.keys(recs).length}일`; }
+  try{ const {B,fname}=mode==='p'?dxBuildP(from,to,recs):dxBuild(mode,from,to,recs); B.save(fname); msg.innerHTML=`✓ <b>${esc(fname)}</b> 받기 — 올린 날 ${Object.keys(recs).length}일`; }
   catch(e){ console.warn('[엑셀 출력]',e); msg.textContent='엑셀을 만들지 못했습니다 — '+(e.message||e); }
 }
 // v6.29.1: 서버 목록은 최근 60일치만 분석 내용을 함께 줌 — 그 이전 날짜를 볼 땐 필요한 구간만 불러와 채움
@@ -6488,6 +6552,7 @@ function dxInit(){
   f.value=fv||ds[0]||t; e.value=ev||ds[ds.length-1]||t;
 }
 $('dxG').onclick=()=>dxExport('g');
+$('dxP').onclick=()=>dxExport('p');
 $('dxL').onclick=()=>dxExport('l');
 document.querySelectorAll('[data-dxq]').forEach(b=>b.onclick=()=>{ const t=rToday(), q=b.dataset.dxq, ds=dList.map(x=>x.day).sort();
   $('dxTo').value=t; $('dxFrom').value=q==='all'?[SD_DAY1,ds[0]||t].sort()[0]:sISO(sT(t)-(+q-1)*sDAY);
@@ -7000,8 +7065,10 @@ async function renderLaw(){
 /* ================= 📝 회의결과: 일일안전회의(오전) · C.P회의(오후) · 미결사항 (v6.16.0) =================
  * 날짜·회의당 1건. 관리자가 회의록 글을 붙여넣으면 정리된 화면으로 보여주고(원문은 '회의록 복사'로 그대로),
  * 아래 '액션 아이템' 체크 목록(내용·담당·기한·완료)을 따로 관리. 미결사항 탭은 체크 안 된 것을 회의 후 경과일(D+n)별로. */
-const MTG={safety:{name:'일일안전회의',ic:'🦺',el:'mtgS',pg:'pgMtgS',when:'오전'},cp:{name:'C.P회의',ic:'🧭',el:'mtgC',pg:'pgMtgC',when:'오후'}};
-let mtgList=[], mtgSel={safety:'',cp:''}, mtgCache={}, mtgEdit={safety:null,cp:null}, moFilter='all';
+const MTG={safety:{name:'일일안전회의',ic:'🦺',el:'mtgS',pg:'pgMtgS',when:'오전'},cp:{name:'C.P회의',ic:'🧭',el:'mtgC',pg:'pgMtgC',when:'오후'},etc:{name:'기타회의',ic:'🗂',el:'mtgE',pg:'pgMtgE',when:'수시'}};
+// v6.31: 기타회의 — 하루 여러 건(서버 kind etc1~etc9) + 회의명(title). 화면·미결 묶음은 'etc' 하나로
+const mtgG=k=>/^etc/.test(k)?'etc':k, mtgName=it=>it&&/^etc/.test(it.kind)?(it.title||'기타회의'):MTG[mtgG(it.kind)].name;
+let mtgList=[], mtgSel={safety:'',cp:'',etc:''}, mtgCache={}, mtgEdit={safety:null,cp:null,etc:null}, moFilter='all', mtgRawT=null;
 const mtgDL=d=>sMD(d)+'('+sWD[new Date(d+'T00:00:00Z').getUTCDay()]+')';
 const mtgAge=d=>Math.round((Date.parse(rToday()+'T00:00:00Z')-Date.parse(d+'T00:00:00Z'))/86400e3);
 const mtgId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -7187,27 +7254,29 @@ function mtgBindActs(root,after,onEdit){
   });
 }
 // quiet: 저장 뒤 다시 그릴 때 — '불러오는 중'으로 비우지 않고 스크롤 자리 유지
-async function mtgRender(k,quiet){ const sy=window.scrollY; mtgHideBar();
+async function mtgRender(k,quiet){ k=mtgG(k); const sy=window.scrollY; mtgHideBar();
   await mtgRender0(k,quiet); if(quiet) window.scrollTo(0,sy); }
 async function mtgRender0(k,quiet){
   const M=MTG[k], box=$(M.el), ed=isEditor();
   if(!quiet) box.innerHTML='<div class="k-empty">불러오는 중…</div>';
   try{ await mtgLoadList(); }catch(e){ box.innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
-  const items=mtgList.filter(x=>x.kind===k), days=items.map(x=>x.day).sort().reverse();
+  const isE=k==='etc', items=mtgList.filter(x=>isE?/^etc/.test(x.kind):x.kind===k), key=x=>isE?x.day+'|'+x.kind:x.day;
+  const days=items.slice().sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:a.kind<b.kind?-1:1).map(key);
   if(!mtgSel[k]||!days.includes(mtgSel[k])) mtgSel[k]=days[0]||'';
-  const d=mtgSel[k];
+  const d=mtgSel[k].split('|')[0], dk=isE?(mtgSel[k].split('|')[1]||''):k;
   let html='';
   if(ed) html+=`<div class="card mt-up" style="margin-top:4px">
     <div class="sec-t" style="margin-bottom:6px">${M.ic} ${M.name} 회의록 붙여넣기 <small>${M.when} 회의 · 관리자</small></div>
     <div class="btn-row" style="margin-top:0;align-items:center"><label class="f-label" style="margin:0;flex:none">회의 날짜</label><input type="date" class="f-input" id="mtDay_${k}" value="${rToday()}" style="flex:1"></div>
+    ${isE?`<div class="btn-row" style="margin-top:6px;align-items:center"><label class="f-label" style="margin:0;flex:none">회의명</label><input class="f-input" id="mtTitle_${k}" placeholder="예: 공정회의 · 협력사 회의 · 품질회의 (비우면 회의록 첫 줄)" style="flex:1"></div>`:''}
     <textarea class="paste-area" id="mtRaw_${k}" placeholder="작성한 회의록 전체를 복사해 그대로 붙여넣으세요.&#10;예)&#10;${M.name} 회의록&#10;일시: 11/22(일) ${k==='cp'?'16:00':'07:30'}&#10;참석자: …&#10;■ 주요 내용&#10;○ …&#10;  - …"></textarea>
-    <div class="paste-hint" id="mtInfo_${k}" style="margin-top:6px">붙여넣으면 아래에 정리된 모양을 미리 보여줍니다. 같은 날짜에 다시 올리면 회의록만 바뀌고 액션 아이템은 그대로 남습니다.</div>
+    <div class="paste-hint" id="mtInfo_${k}" style="margin-top:6px">붙여넣으면 아래에 정리된 모양을 미리 보여줍니다. ${isE?'기타회의는 올릴 때마다 따로 저장됩니다(하루 여러 건). 이미 올린 회의록을 고치려면 아래 「회의록 고치기」를 누르세요.':'같은 날짜에 다시 올리면 회의록만 바뀌고 액션 아이템은 그대로 남습니다.'}</div>
     <div id="mtPrev_${k}"></div>
     <div class="btn-row"><button class="btn ghost" id="mtClr_${k}">지우기</button><button class="btn done" id="mtSave_${k}" disabled>회의록 저장</button></div>
   </div>`;
   else html+=`<div class="card paste-hint" style="margin-top:4px">🔒 회의록 올리기·액션 체크는 관리자만 할 수 있습니다. <button class="mini-btn" onclick="openAdminLogin()">관리자 로그인</button> · 올라온 회의록은 누구나 볼 수 있습니다.</div>`;
-  html+=`<div class="date-chips" style="margin-top:12px">${days.slice(0,60).map(x=>{ const it=items.find(y=>y.day===x), n=it.actions.filter(a=>!a.done).length;
-    return `<button class="dchip ${x===d?'on':''}" data-mday="${x}">${x===rToday()?'오늘':mtgDL(x)}${n?`<span class="mt-badge" title="미결 ${n}건">${n}</span>`:''}</button>`; }).join('')}</div>`;
+  html+=`<div class="date-chips" style="margin-top:12px">${days.map(x=>{ const it=items.find(y=>key(y)===x), n=it.actions.filter(a=>!a.done).length, xd=it.day;
+    return `<button class="dchip ${x===mtgSel[k]?'on':''}" data-mday="${x}">${xd===rToday()?'오늘':mtgDL(xd)}${isE?` <small>${esc(it.title||'기타회의')}</small>`:''}${n?`<span class="mt-badge" title="미결 ${n}건">${n}</span>`:''}</button>`; }).join('')}</div>`;
   const keepDoc=quiet&&$('mtDoc_'+k)&&d?$('mtDoc_'+k).innerHTML:'';
   html+=d?`<div id="mtDoc_${k}" style="min-height:${quiet&&$('mtDoc_'+k)?$('mtDoc_'+k).offsetHeight:0}px">${keepDoc||'<div class="k-empty">불러오는 중…</div>'}</div>`:`<div class="k-empty" style="margin-top:10px">아직 올린 ${M.name} 회의록이 없습니다.</div>`;
   box.innerHTML=html;
@@ -7215,31 +7284,37 @@ async function mtgRender0(k,quiet){
   if(ed){
     const ta=$('mtRaw_'+k), dy=$('mtDay_'+k), sv=$('mtSave_'+k);
     const upd=()=>{ const v=ta.value.trim(); sv.disabled=!v; $('mtPrev_'+k).innerHTML=v?`<div class="card mt-doc" style="margin-top:8px"><div class="mt-head"><div class="t">미리보기</div></div><div class="mt-body">${mtgFmt(ta.value)}</div></div>`:'';
-      const ex=mtgList.some(x=>x.kind===k&&x.day===dy.value); $('mtInfo_'+k).innerHTML=v?(ex?`⚠️ ${mtgDL(dy.value)} ${M.name} 회의록이 이미 있습니다 — 저장하면 회의록을 바꿉니다(액션 아이템은 유지).`:`${mtgDL(dy.value)} ${M.name} 회의록으로 저장합니다.`):'붙여넣으면 아래에 정리된 모양을 미리 보여줍니다. 같은 날짜에 다시 올리면 회의록만 바뀌고 액션 아이템은 그대로 남습니다.'; };
+      const ex=isE?!!(mtgRawT&&mtgRawT.day===dy.value):mtgList.some(x=>x.kind===k&&x.day===dy.value); $('mtInfo_'+k).innerHTML=v?(ex?`⚠️ ${mtgDL(dy.value)} ${M.name} 회의록이 이미 있습니다 — 저장하면 회의록을 바꿉니다(액션 아이템은 유지).`:`${mtgDL(dy.value)} ${isE?'새 기타회의':M.name} 회의록으로 저장합니다.`):`붙여넣으면 아래에 정리된 모양을 미리 보여줍니다. ${isE?'기타회의는 올릴 때마다 따로 저장됩니다(하루 여러 건). 이미 올린 회의록을 고치려면 아래 「회의록 고치기」를 누르세요.':'같은 날짜에 다시 올리면 회의록만 바뀌고 액션 아이템은 그대로 남습니다.'}`; };
     ta.oninput=upd; dy.onchange=upd;
     $('mtClr_'+k).onclick=()=>{ ta.value=''; upd(); };
     sv.onclick=async()=>{ const day=dy.value, raw=ta.value; if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){ toast('회의 날짜를 고르세요'); return; }
-      const ex=mtgList.find(x=>x.kind===k&&x.day===day);
-      if(ex&&!confirm(`${mtgDL(day)} ${M.name} 회의록을 새 내용으로 바꿀까요? (액션 아이템은 그대로)`)) return;
+      let kind=k, title;
+      if(isE){ if(mtgRawT&&mtgRawT.day===day) kind=mtgRawT.kind;
+        else { const used=new Set(mtgList.filter(x=>x.day===day&&/^etc/.test(x.kind)).map(x=>x.kind)); kind=''; for(let i=1;i<=9;i++) if(!used.has('etc'+i)){ kind='etc'+i; break; }
+          if(!kind){ toast('기타회의는 하루 9건까지 올릴 수 있습니다'); return; } }
+        const fl=(raw.split(/\n/).map(x=>x.trim()).find(Boolean)||'').replace(/^[#\[<【《■]+|[\]>】》]+$/g,'').trim();
+        title=$('mtTitle_'+k).value.trim()||(fl.length<=40?fl:'')||'기타회의'; }
+      const ex=mtgList.find(x=>x.kind===kind&&x.day===day);
+      if(ex&&!confirm(`${mtgDL(day)} ${isE?title:M.name} 회의록을 새 내용으로 바꿀까요? (액션 아이템은 그대로)`)) return;
       sv.disabled=true;
-      try{ await kApi('meeting',{day,kind:k,raw,actions:ex?ex.actions:[]}); delete mtgCache[day+'|'+k]; mtgSel[k]=day; toast('회의록을 저장했습니다'); mtgRender(k); }
+      try{ await kApi('meeting',Object.assign({day,kind,raw,actions:ex?ex.actions:[]},isE?{title}:{})); delete mtgCache[day+'|'+kind]; mtgSel[k]=isE?day+'|'+kind:day; mtgRawT=null; toast('회의록을 저장했습니다'); mtgRender(k); }
       catch(e){ sv.disabled=false; toast(kErr(e)); }
     };
   }
   if(!d) return;
-  let it; try{ it=await mtgGet(d,k); }catch(e){ $('mtDoc_'+k).innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
+  let it; try{ it=await mtgGet(d,dk); }catch(e){ $('mtDoc_'+k).innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
   if(!it){ $('mtDoc_'+k).innerHTML='<div class="k-empty">회의록을 찾을 수 없습니다</div>'; return; }
-  const li=mtgList.find(x=>x.day===d&&x.kind===k); if(li) it.actions=li.actions;
+  const li=mtgList.find(x=>x.day===d&&x.kind===dk); if(li) it.actions=li.actions;
   const acts=it.actions||[], open=acts.filter(a=>!a.done).length;
   $('mtDoc_'+k).innerHTML=`<div class="card mt-doc">
-      <div class="mt-head"><div class="t">${M.ic} ${M.name} · ${sFmt(d,true)} <small>${dPlus(d)} · 저장 ${esc(String(it.updated_at||'').slice(5,16))}</small></div><button class="mt-copy" id="mtCopy_${k}">📋 회의록 복사</button></div>
+      <div class="mt-head"><div class="t">${M.ic} ${isE?esc(it.title||'기타회의'):M.name} · ${sFmt(d,true)} <small>${dPlus(d)} · 저장 ${esc(String(it.updated_at||'').slice(5,16))}</small></div><button class="mt-copy" id="mtCopy_${k}">📋 회의록 복사</button></div>
       ${ed?`<div class="mt-tools"><button class="mini-btn" id="mtEditRaw_${k}">회의록 고치기</button><button class="mini-btn" id="mtDel_${k}" style="color:var(--red)">삭제</button></div>`:''}
       ${ed&&it.raw?'<div class="mt-tools" style="padding-top:4px"><span class="mt-selhint">🖍 글자를 끌어서 고르면 형광펜·미결 등록 · 칠한 곳을 누르면 지우기</span></div>':''}
-      <div class="mt-body" id="mtBody_${k}" data-k="${k}" data-d="${d}">${it.raw?mtgFmt(it.raw):'<div class="k-empty">회의록 없이 미결사항만 등록된 날입니다</div>'}</div>
+      <div class="mt-body" id="mtBody_${k}" data-k="${dk}" data-d="${d}">${it.raw?mtgFmt(it.raw):'<div class="k-empty">회의록 없이 미결사항만 등록된 날입니다</div>'}</div>
     </div>
     <div class="card mt-acts">
       <div class="sec-t">✅ 액션 아이템 <small>중요·조치 필요 · 미결 ${open} / ${acts.length}</small></div>
-      <div id="mtActs_${k}">${acts.length?acts.map(a=>mtgActRow(k,d,a)).join(''):'<div class="k-empty" style="padding:10px">아직 없습니다'+(ed?' — 아래에서 추가하세요':'')+'</div>'}</div>
+      <div id="mtActs_${k}">${acts.length?acts.map(a=>mtgActRow(dk,d,a)).join(''):'<div class="k-empty" style="padding:10px">아직 없습니다'+(ed?' — 아래에서 추가하세요':'')+'</div>'}</div>
       ${ed?`<div class="mt-add"><input class="f-input" id="mtAddT_${k}" placeholder="조치할 내용"><input class="f-input" id="mtAddW_${k}" placeholder="담당"><input type="date" class="f-input" id="mtAddD_${k}" title="기한"><button class="btn primary" id="mtAddB_${k}" style="padding:8px 12px">추가</button></div>
         <div class="mt-sug"><button class="mini-btn" id="mtSugB_${k}">🔎 회의록에서 후보 찾기</button><div id="mtSug_${k}"></div></div>`:''}
     </div>`;
@@ -7249,16 +7324,16 @@ async function mtgRender0(k,quiet){
   const rer=()=>mtgRender(k,true);
   mtgBindActs($('mtActs_'+k),rer);
   if(!ed) return;
-  $('mtEditRaw_'+k).onclick=()=>{ $('mtDay_'+k).value=d; $('mtRaw_'+k).value=it.raw||''; $('mtRaw_'+k).dispatchEvent(new Event('input')); window.scrollTo({top:0,behavior:'smooth'}); };
-  $('mtDel_'+k).onclick=async()=>{ if(!confirm(`${mtgDL(d)} ${M.name} 회의록과 액션 아이템 ${acts.length}건을 지울까요? 되돌릴 수 없습니다.`)) return;
-    try{ await kApi('meeting-delete',{day:d,kind:k}); delete mtgCache[d+'|'+k]; mtgSel[k]=''; toast('지웠습니다'); rer(); }catch(e){ toast(kErr(e)); } };
+  $('mtEditRaw_'+k).onclick=()=>{ $('mtDay_'+k).value=d; if(isE){ mtgRawT={day:d,kind:dk}; $('mtTitle_'+k).value=it.title||''; } $('mtRaw_'+k).value=it.raw||''; $('mtRaw_'+k).dispatchEvent(new Event('input')); window.scrollTo({top:0,behavior:'smooth'}); };
+  $('mtDel_'+k).onclick=async()=>{ if(!confirm(`${mtgDL(d)} ${isE?(it.title||'기타회의'):M.name} 회의록과 액션 아이템 ${acts.length}건을 지울까요? 되돌릴 수 없습니다.`)) return;
+    try{ await kApi('meeting-delete',{day:d,kind:dk}); delete mtgCache[d+'|'+dk]; mtgSel[k]=''; toast('지웠습니다'); rer(); }catch(e){ toast(kErr(e)); } };
   const addB=$('mtAddB_'+k);
   if(mtgEdit[k]&&acts.some(a=>a.id===mtgEdit[k])) addB.textContent='수정 저장'; else mtgEdit[k]=null;
   const add=async(t,who,due)=>{ t=String(t||'').trim(); if(!t){ toast('조치할 내용을 넣으세요'); return; }
     const A=acts.map(a=>({...a}));
     if(mtgEdit[k]){ const a=A.find(x=>x.id===mtgEdit[k]); if(a){ a.t=t; a.who=who; a.due=due; } mtgEdit[k]=null; }
     else A.push({id:mtgId(),t,who,due,done:false,doneAt:''});
-    try{ await mtgSaveActs(d,k,A); rer(); }catch(e){} };
+    try{ await mtgSaveActs(d,dk,A); rer(); }catch(e){} };
   addB.onclick=()=>add($('mtAddT_'+k).value,$('mtAddW_'+k).value.trim(),$('mtAddD_'+k).value);
   $('mtAddT_'+k).onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) addB.click(); };
   $('mtSugB_'+k).onclick=()=>{ const s=mtgSuggest(it.raw,acts), b=$('mtSug_'+k);
@@ -7274,39 +7349,41 @@ async function mtgRenderOpen(quiet){ const sy=window.scrollY; await mtgRenderOpe
 async function mtgRenderOpen0(quiet){
   const box=$('mtgO'), ed=isEditor(); moEdit=null; if(!quiet) box.innerHTML='<div class="k-empty">불러오는 중…</div>';
   try{ await mtgLoadList(); }catch(e){ box.innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
-  const all=[]; mtgList.forEach(it=>it.actions.forEach(a=>all.push({k:it.kind,d:it.day,a,n:mtgAge(it.day)})));
-  const open=all.filter(x=>!x.a.done), cnt=k=>open.filter(x=>x.k===k).length, old=open.filter(x=>x.n>=7).length;
+  const all=[]; mtgList.forEach(it=>it.actions.forEach(a=>all.push({k:it.kind,g:mtgG(it.kind),nm:mtgName(it),d:it.day,a,n:mtgAge(it.day)})));
+  const open=all.filter(x=>!x.a.done), cnt=g=>open.filter(x=>x.g===g).length, old=open.filter(x=>x.n>=7).length;
   const chip=(f,t)=>`<button class="dchip ${moFilter===f?'on':''}" data-mf="${f}">${t}</button>`;
   let html=`<div class="card" style="margin-top:4px"><div class="sec-t">⏳ 미결사항 <small>회의 액션 아이템 중 체크 안 된 것 · D+n = 회의 후 지난 날수</small></div>
-    <div class="mo-sum">${chip('all',`전체 ${open.length}`)}${chip('safety',`🦺 일일안전회의 ${cnt('safety')}`)}${chip('cp',`🧭 C.P회의 ${cnt('cp')}`)}</div>
+    <div class="mo-sum">${chip('all',`전체 ${open.length}`)}${chip('safety',`🦺 일일안전회의 ${cnt('safety')}`)}${chip('cp',`🧭 C.P회의 ${cnt('cp')}`)}${chip('etc',`🗂 기타회의 ${cnt('etc')}`)}</div>
     ${old?`<div class="paste-hint" style="margin-top:8px;color:var(--red);font-weight:700">⚠️ 회의 후 7일 넘게 미결인 것이 ${old}건 있습니다.</div>`:''}</div>`;
   if(ed) html+=`<div class="card" style="margin-top:8px"><div class="sec-t" id="moTitle">➕ 미결사항 직접 추가</div>
-    <div class="mo-add"><select class="f-input" id="moK"><option value="safety">🦺 일일안전회의</option><option value="cp">🧭 C.P회의</option></select>
+    <div class="mo-add"><select class="f-input" id="moK"><option value="safety">🦺 일일안전회의</option><option value="cp">🧭 C.P회의</option><option value="etc">🗂 기타회의</option></select>
       <input type="date" class="f-input" id="moDay" title="회의 날짜" value="${rToday()}"><input class="f-input" id="moT" placeholder="미결 내용"></div>
     <div class="mo-add2"><input class="f-input" id="moW" placeholder="담당"><input type="date" class="f-input" id="moD" title="기한"><button class="btn ghost" id="moCancel" style="display:none;padding:8px 10px">취소</button><button class="btn primary" id="moAdd" style="padding:8px 14px">추가</button></div>
     <div class="paste-hint" style="margin-top:6px">고른 회의·날짜의 액션 아이템으로 들어갑니다(그날 회의록이 없어도 됩니다). 아래 목록의 ✎로 고치고 ✕로 지웁니다.</div></div>`;
-  const kinds=moFilter==='all'?['safety','cp']:[moFilter];
-  kinds.forEach(k=>{ const M=MTG[k], L=open.filter(x=>x.k===k);
+  const kinds=moFilter==='all'?['safety','cp','etc']:[moFilter];
+  kinds.forEach(g=>{ const M=MTG[g], L=open.filter(x=>x.g===g);
     html+=`<div class="mo-sec"><div class="sec-t">${M.ic} ${M.name} <small>미결 ${L.length}건</small></div>`;
     if(!L.length) html+='<div class="card k-empty">미결사항이 없습니다 👍</div>';
-    [...new Set(L.map(x=>x.d))].sort().forEach(d=>{ const G=L.filter(x=>x.d===d), n=G[0].n;
-      html+=`<div class="card mo-grp"><div class="mo-gh"><span class="d ${n>=7?'r':n>=3?'w':''}">D+${n}</span><span>${mtgDL(d)} 회의 · ${G.length}건</span><a data-go="${k}|${d}">회의록 보기</a></div>${G.map(x=>mtgActRow(k,d,x.a)).join('')}</div>`; });
+    [...new Set(L.map(x=>x.d+'|'+x.k))].sort().forEach(dk=>{ const [d,k]=dk.split('|'), G=L.filter(x=>x.d===d&&x.k===k), n=G[0].n;
+      html+=`<div class="card mo-grp"><div class="mo-gh"><span class="d ${n>=7?'r':n>=3?'w':''}">D+${n}</span><span>${mtgDL(d)} ${g==='etc'?esc(G[0].nm):''} 회의 · ${G.length}건</span><a data-go="${g}|${d}|${k}">회의록 보기</a></div>${G.map(x=>mtgActRow(k,d,x.a)).join('')}</div>`; });
     html+='</div>'; });
-  const done=all.filter(x=>x.a.done&&x.a.doneAt&&mtgAge(x.a.doneAt)<=7&&kinds.includes(x.k)).sort((a,b)=>a.a.doneAt<b.a.doneAt?1:-1);
-  if(done.length) html+=`<details class="mo-sec"><summary class="sec-t" style="cursor:pointer">✔ 최근 7일 완료 <small>${done.length}건</small></summary><div class="card mo-grp" style="margin-top:6px">${done.map(x=>mtgActRow(x.k,x.d,x.a,{noEdit:true,src:`<span class="mt-due">${MTG[x.k].ic} ${mtgDL(x.d)} 회의</span>`})).join('')}</div></details>`;
+  const done=all.filter(x=>x.a.done&&x.a.doneAt&&mtgAge(x.a.doneAt)<=7&&kinds.includes(x.g)).sort((a,b)=>a.a.doneAt<b.a.doneAt?1:-1);
+  if(done.length) html+=`<details class="mo-sec"><summary class="sec-t" style="cursor:pointer">✔ 최근 7일 완료 <small>${done.length}건</small></summary><div class="card mo-grp" style="margin-top:6px">${done.map(x=>mtgActRow(x.k,x.d,x.a,{noEdit:true,src:`<span class="mt-due">${MTG[x.g].ic} ${mtgDL(x.d)} ${x.g==='etc'?esc(x.nm)+' ':''}회의</span>`})).join('')}</div></details>`;
   box.innerHTML=html;
   box.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{ moFilter=b.dataset.mf; mtgRenderOpen(true); });
-  box.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{ const [k,d]=a.dataset.go.split('|'); mtgSel[k]=d; showPage(MTG[k].pg); });
+  box.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{ const [g,d,k]=a.dataset.go.split('|'); mtgSel[g]=g==='etc'?d+'|'+k:d; showPage(MTG[g].pg); });
   const rer=()=>mtgRenderOpen(true);
-  mtgBindActs(box,rer,(k,d,a)=>{ moEdit={k,d,id:a.id}; $('moK').value=k; $('moDay').value=d; $('moK').disabled=$('moDay').disabled=true;
+  mtgBindActs(box,rer,(k,d,a)=>{ moEdit={k,d,id:a.id}; $('moK').value=mtgG(k); $('moDay').value=d; $('moK').disabled=$('moDay').disabled=true;
     $('moT').value=a.t; $('moW').value=a.who||''; $('moD').value=a.due||''; $('moAdd').textContent='수정 저장'; $('moCancel').style.display='';
-    $('moTitle').textContent=`✎ 미결사항 고치기 · ${MTG[k].name} ${mtgDL(d)}`; $('moTitle').scrollIntoView({behavior:'smooth',block:'center'}); $('moT').focus(); });
+    $('moTitle').textContent=`✎ 미결사항 고치기 · ${mtgName(mtgList.find(x=>x.day===d&&x.kind===k)||{kind:k})} ${mtgDL(d)}`; $('moTitle').scrollIntoView({behavior:'smooth',block:'center'}); $('moT').focus(); });
   if(!ed) return;
   if(moFilter!=='all') $('moK').value=moFilter;
   $('moCancel').onclick=()=>{ moEdit=null; rer(); };
   $('moAdd').onclick=async()=>{
-    const k=$('moK').value, d=$('moDay').value, t=$('moT').value.replace(/\s+/g,' ').trim(), who=$('moW').value.trim(), due=$('moD').value;
+    const d=moEdit?moEdit.d:$('moDay').value, t=$('moT').value.replace(/\s+/g,' ').trim(), who=$('moW').value.trim(), due=$('moD').value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('회의 날짜를 고르세요'); return; } if(!t){ toast('미결 내용을 넣으세요'); return; }
+    let k=moEdit?moEdit.k:$('moK').value;
+    if(k==='etc'){ const ex=mtgList.filter(x=>x.day===d&&/^etc/.test(x.kind)).map(x=>x.kind).sort(); k=ex[0]||'etc1'; } // 기타회의: 그날 첫 기타회의에 붙이고, 없으면 새로
     const A=((mtgList.find(x=>x.day===d&&x.kind===k)||{}).actions||[]).map(x=>({...x}));
     if(moEdit){ const a=A.find(x=>x.id===moEdit.id); if(a){ a.t=t; a.who=who; a.due=due; } }
     else A.push({id:mtgId(),t,who,due,done:false,doneAt:''});
@@ -7317,9 +7394,9 @@ async function mtgRenderOpen0(quiet){
 }
 
 /* ================= 하단 탭 5개 + 그룹 하위 탭 ================= */
-const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
+const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgE:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
 // v6.25: 회의결과 C.P회의 → 일일안전회의 → 미결(보통 C.P만 올림) · 점검메모(옛 순시메모)는 안전 탭 오늘 TBM 옆(누구나)
-const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
+const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgE','🗂 기타회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
 const SUB_NEED={}; // v6.25.1: 점검메모는 누구나(로그인 없이) 쓰고 모두가 봄 — 삭제만 관리자·부관리자
 const lastPg={};
 function grpBarRender(g,pg){
@@ -7346,6 +7423,7 @@ function showPage(pg){
   if(pg==='pgKakao') renderKakao();
   if(pg==='pgMtgS') mtgRender('safety');
   if(pg==='pgMtgC') mtgRender('cp');
+  if(pg==='pgMtgE') mtgRender('etc');
   if(pg==='pgMtgO') mtgRenderOpen();
   if(pg==='pgSubMon') smRender(true);
   if(pg==='pgMemo'){ if(pMode==='patrol') pLoad(); else renderMemo(); }
@@ -7354,7 +7432,7 @@ function showPage(pg){
   setHash();
 }
 /* 주소 해시로 탭 전환·북마크: #today #gantt #list #look #config #daily #manpower #kakao #memo #tbm #law … */
-const PG_HASH={pgSubMon:'sub-monitor',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
+const PG_HASH={pgSubMon:'sub-monitor',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgE:'etc-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
 function setHash(){
   const h=navHash(navCurPg());
   if(location.hash!==h) navPush(); else navUpd();
