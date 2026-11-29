@@ -81,7 +81,7 @@ async function handleRequest(request, env) {
       return json({
         ok: true,
         worker: 'tbm-proxy',
-        version: '3.13.0',
+        version: '3.14.0',
         env: {
           DATA_GO_KR_KEY: env.DATA_GO_KR_KEY ? 'set' : 'MISSING',
           SHARED_TOKEN: env.SHARED_TOKEN ? 'set' : 'MISSING',
@@ -806,7 +806,7 @@ async function handleKakao(request, env, url, cors) {
   if (sub === 'daily-range') {
     const from = String(body.from || ''), to = String(body.to || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return json({ error: 'bad_payload' }, 400, cors);
-    const r = await db.prepare(`SELECT day, analysis FROM daily_work WHERE day BETWEEN ? AND ? ORDER BY day LIMIT 200`).bind(from, to).all();
+    const r = await db.prepare(`SELECT day, analysis FROM daily_work WHERE day BETWEEN ? AND ? ORDER BY day LIMIT 1000`).bind(from, to).all();
     return json({ items: r.results.map(x => ({ day: x.day, analysis: JSON.parse(x.analysis) })) }, 200, cors);
   }
   if (sub === 'daily-latest') {
@@ -829,10 +829,13 @@ async function handleKakao(request, env, url, cors) {
       const r = await db.prepare(`SELECT * FROM daily_work WHERE day=?`).bind(String(body.day)).first();
       return json({ item: r ? { ...r, payload: JSON.parse(r.payload), analysis: JSON.parse(r.analysis) } : null }, 200, cors);
     }
-    const r = await db.prepare(`SELECT d.day, d.kind, d.analysis, d.updated_at, (SELECT COUNT(*) FROM daily_work_hist h WHERE h.day=d.day) AS hist FROM daily_work d ORDER BY d.day DESC LIMIT 60`).all();
+    // v3.14.0: 날짜 목록은 전체(최대 1000일)를 주고, 분석 내용은 최근 60일치만 함께 보냄(무게 제한) — 그 이전 날짜는 앱이 볼 때 daily-range로 불러옴
+    const r = await db.prepare(`SELECT d.day, d.kind, d.updated_at, json_array_length(d.analysis, '$.today') AS cnt, (SELECT COUNT(*) FROM daily_work_hist h WHERE h.day=d.day) AS hist FROM daily_work d ORDER BY d.day DESC LIMIT 1000`).all();
+    const full = await db.prepare(`SELECT day, analysis FROM daily_work ORDER BY day DESC LIMIT 60`).all();
+    const an = new Map(full.results.map(x => [x.day, x.analysis]));
     // 삭제됐지만 되돌릴 수 있는 날짜
-    const del = await db.prepare(`SELECT day, MAX(saved_at) AS saved_at FROM daily_work_hist WHERE day NOT IN (SELECT day FROM daily_work) GROUP BY day ORDER BY day DESC LIMIT 20`).all();
-    return json({ today: now.day, items: r.results.map(x => ({ ...x, analysis: JSON.parse(x.analysis) })), deleted: del.results }, 200, cors);
+    const del = await db.prepare(`SELECT day, MAX(saved_at) AS saved_at FROM daily_work_hist WHERE day NOT IN (SELECT day FROM daily_work) GROUP BY day ORDER BY day DESC LIMIT 200`).all();
+    return json({ today: now.day, items: r.results.map(x => ({ ...x, analysis: an.has(x.day) ? JSON.parse(an.get(x.day)) : null })), deleted: del.results }, 200, cors);
   }
   if (sub === 'daily-delete') {
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405, cors);
@@ -1108,10 +1111,10 @@ const KAKAO_WORK_STATUS = ['예정', '진행', '완료', '중단'];
 const workKey = (room, title) => `${room}|${String(title || '').replace(/[\s·.,\-_/()\[\]]/g, '').toLowerCase()}`;
 const KAKAO_MAX_CHARS = 150000; // 한 번 분석에 넣는 대화 길이 상한(비용 보호). 넘으면 최근 대화 위주로 넣고 truncated 표시
 
-// 일일작업 이전 판 보관(되돌리기용) — 날짜당 최근 10개만
+// 일일작업 이전 판 보관(되돌리기용) — 날짜당 최근 10개, v3.14.0: 삭제할 때 남긴 판은 개수와 상관없이 영구 보관
 async function dailyKeep(db, day, reason, now) {
   await db.prepare(`INSERT INTO daily_work_hist(day,kind,payload,analysis,updated_at,reason,saved_at) SELECT day,kind,payload,analysis,updated_at,?,? FROM daily_work WHERE day=?`).bind(reason, now.ts, day).run();
-  await db.prepare(`DELETE FROM daily_work_hist WHERE day=? AND id NOT IN (SELECT id FROM daily_work_hist WHERE day=? ORDER BY id DESC LIMIT 10)`).bind(day, day).run();
+  await db.prepare(`DELETE FROM daily_work_hist WHERE day=? AND reason<>'delete' AND id NOT IN (SELECT id FROM daily_work_hist WHERE day=? ORDER BY id DESC LIMIT 10)`).bind(day, day).run();
 }
 
 // 'SD 공사 일일작업' 표(이미지 조각 또는 표 텍스트) → 금일·명일 작업, 인원표

@@ -1735,7 +1735,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.29.0',
+  version : '6.29.1',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -3751,7 +3751,7 @@ async function rLoad(){
     $('rDayChips').innerHTML=''; $('rBody').innerHTML='<div class="k-empty" style="margin-top:12px">아직 저장된 일일 현황이 없습니다. 위 칸에 카톡 공지를 붙여넣으세요.</div>'; $('rTrend').innerHTML=''; return;
   }
   if(!rDay||!rList.some(x=>x.day===rDay)) rDay=rList[0].day;
-  $('rDayChips').innerHTML=rList.slice(0,40).map(x=>`<button class="dchip ${x.day===rDay?'on':''}" data-rd="${x.day}">${x.day.slice(5).replace('-','/')} <small class="dplus">${dPlus(x.day)}</small><span class="dc-cnt">${rFmt(rTot(x.data))}</span></button>`).join('');
+  $('rDayChips').innerHTML=rList.map(x=>`<button class="dchip ${x.day===rDay?'on':''}" data-rd="${x.day}">${x.day.slice(5).replace('-','/')} <small class="dplus">${dPlus(x.day)}</small><span class="dc-cnt">${rFmt(rTot(x.data))}</span></button>`).join('');
   $('rDayChips').querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{ rDay=b.dataset.rd; rLoad().catch(e=>toast(kErr(e))); });
   const i=rList.findIndex(x=>x.day===rDay);
   rRender(rList[i], rList[i+1]);
@@ -4383,7 +4383,7 @@ function pRender(){
   const today=rToday();
   const days=[...new Set(pAll.map(x=>x.day).concat([today]))].sort().reverse();
   if(!days.includes(pDay)) pDay=today;
-  $('pDayChips').innerHTML=days.slice(0,20).map(d=>{ const n=pAll.filter(x=>x.day===d).length;
+  $('pDayChips').innerHTML=days.map(d=>{ const n=pAll.filter(x=>x.day===d).length;
     return `<button class="dchip ${d===pDay?'on':''}" data-pd="${d}">${d===today?'오늘':d.slice(5).replace('-','/')} <small class="dplus">${dPlus(d)}</small><span class="dc-cnt">${n}</span></button>`; }).join('');
   $('pDayChips').querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ pDay=b.dataset.pd; pRender(); });
   const items=pAll.filter(x=>x.day===pDay);
@@ -4638,6 +4638,8 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.29.1',d:'11/29',items:[
+    ['🗂','지난 일일작업 전부 보기','공사 기간(11/11~화입) 내내 올린 일일작업 날짜가 칩에 모두 나오고, 오래된 날짜도 누르면 내용을 불러옵니다(전엔 최근 40~60일만). 삭제한 일일작업은 기한 없이 보관되어 언제든 되돌릴 수 있습니다']]},
   {v:'6.29.0',d:'11/27',items:[
     ['📈','공정표 > 실적 비교','일일작업(실적)과 고정 기준 크리티컬 패스를 비교 — 공사진도 곡선·SPI·며칠 앞섬/늦음, 공정별 기준 vs 실제 착수'],
     ['⏩','크리티컬 패스 단축 가능성','기준보다 먼저 당겨서 한 공정을 찾아, 그 작업량을 반영하면 화입이 며칠 당겨질 수 있는지 계산'],
@@ -5483,7 +5485,7 @@ function vsScore(act,task){ const A=vsBg(vsNz(act)), T=vsBg(vsNz(task)); if(!A.s
 const vsPct=s=>{ s=String(s||''); if(/완료/.test(s)) return 100; const m=s.match(/(\d+(?:\.\d+)?)/); if(!m) return null; const v=+m[1]; return v>=0&&v<=100?v:null; };
 async function vsLoad(force){
   if(vsRecs&&!force) return;
-  const t=rToday(), from=[sISO(sT(t)-199*sDAY),[SD_DAY1,sPlan.start||SD_DAY1].sort()[0]].sort()[1];
+  const t=rToday(), from=[SD_DAY1,sPlan.start||SD_DAY1,'2026-11-11'].sort()[0]; // v6.29.1: 공사 기간 전체
   const r=await kApi(`daily-range?from=${from}&to=${t}`);
   vsRecs={}; (r.items||[]).forEach(x=>{ if(x&&x.analysis) vsRecs[x.day]=x.analysis; }); vsDays=Object.keys(vsRecs).sort();
 }
@@ -6221,12 +6223,13 @@ async function dOnPaste(e){
 let dDeleted=[], dEditDay=null;
 const D_REASON={replace:'다시 올리기 전',edit:'수정 전',delete:'삭제 전'};
 async function dLoad(){
-  try{ const from=sISO(Date.now()+9*3600e3-120*sDAY);
+  try{ const from='2026-11-01'; // v6.29.1: 공사 기간 전체 형광펜 표시
     const [r,mk]=await Promise.all([kApi('daily'),kApi('daily-mark?from='+from).catch(()=>({items:[]})),ensureLegal().catch(()=>{}),ensureReferenceData().catch(()=>{})]);
     dList=r.items||[]; dDeleted=r.deleted||[]; dMarks={}; (mk.items||[]).forEach(x=>{ (dMarks[x.day]=dMarks[x.day]||{})[x.k]=x.c; });
-    if(!dSel||!dList.some(x=>x.day===dSel)) dSel=dList[0]&&dList[0].day; dAutoTbm(); }
+    if(!dSel||!dList.some(x=>x.day===dSel)) dSel=dList[0]&&dList[0].day; dAutoTbm();
+    if(dSel) await dFill(sISO(sT(dSel)-8*sDAY),sISO(sT(dSel)+sDAY)).catch(()=>{}); }
   catch(e){ $('dBody').innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
-  $('dDayChips').innerHTML=dList.slice(0,40).map(x=>`<button class="dchip ${x.day===dSel?'on':''}" data-dd="${x.day}">${x.day===rToday()?'오늘':sMD(x.day)} <small class="dplus">${dPlus(x.day)}</small><span class="dc-cnt">${(x.analysis&&x.analysis.today||[]).length}</span></button>`).join('');
+  $('dDayChips').innerHTML=dList.map(x=>`<button class="dchip ${x.day===dSel?'on':''}" data-dd="${x.day}">${x.day===rToday()?'오늘':sMD(x.day)} <small class="dplus">${dPlus(x.day)}</small><span class="dc-cnt">${x.analysis?(x.analysis.today||[]).length:(x.cnt||0)}</span></button>`).join('');
   $('dDayChips').querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{ dSel=b.dataset.dd; dEditDay=null; dLoad(); });
   dDueRender(dList[0]&&dList[0].day);
   dxInit();
@@ -6381,6 +6384,14 @@ async function dxExport(mode){
   try{ const {B,fname}=dxBuild(mode,from,to,recs); B.save(fname); msg.innerHTML=`✓ <b>${esc(fname)}</b> 받기 — 올린 날 ${Object.keys(recs).length}일`; }
   catch(e){ console.warn('[엑셀 출력]',e); msg.textContent='엑셀을 만들지 못했습니다 — '+(e.message||e); }
 }
+// v6.29.1: 서버 목록은 최근 60일치만 분석 내용을 함께 줌 — 그 이전 날짜를 볼 땐 필요한 구간만 불러와 채움
+async function dFill(from,to){
+  if(!dList.some(x=>!x.analysis&&x.day>=from&&x.day<=to)) return false;
+  const r=await kApi(`daily-range?from=${from}&to=${to}`);
+  (r.items||[]).forEach(y=>{ const x=dList.find(z=>z.day===y.day); if(x&&y.analysis) x.analysis=y.analysis; });
+  return true;
+}
+async function dGo(d){ dSel=d; await dFill(sISO(sT(d)-8*sDAY),sISO(sT(d)+sDAY)).catch(()=>{}); dRender(dRec(d)); dChipsOn(); }
 function dxInit(){
   const t=rToday(), ds=dList.map(x=>x.day).sort(), a=[SD_DAY1,ds[0]||t].sort()[0], b=[t,ds[ds.length-1]||t].sort()[1];
   const opts=dxDays(a,b).reverse(), set=new Set(ds);
@@ -6590,8 +6601,8 @@ function dRender(it){
       .catch(err=>{ $('dOrig').textContent=kErr(err); });
   } else dWeekRender(it.day,box);
   document.querySelectorAll('.d-view [data-dv]').forEach(b=>b.onclick=()=>{ dView=b.dataset.dv; dWkOff=0; dRender(it); });
-  $('dPrevD').onclick=()=>{ if(di>0){ dSel=days[di-1]; dRender(dRec(dSel)); dChipsOn(); } };
-  $('dNextD').onclick=()=>{ if(di<days.length-1){ dSel=days[di+1]; dRender(dRec(dSel)); dChipsOn(); } };
+  $('dPrevD').onclick=()=>{ if(di>0) dGo(days[di-1]); };
+  $('dNextD').onclick=()=>{ if(di<days.length-1) dGo(days[di+1]); };
   if($('dDel')) $('dDel').onclick=async()=>{ if(!confirm(`${it.day} 일일작업을 삭제할까요?\n(삭제 후에도 '되돌리기'로 살릴 수 있습니다)`)) return;
     try{ await kApi('daily-delete',{day:it.day}); dSel=null; await dLoad(); dStatus(`${it.day} 삭제했습니다 — <button class="mini-btn" onclick="dUndo('${it.day}')">↩ 되돌리기</button>`); toast('삭제했습니다'); }catch(e){ toast(kErr(e)); } };
   if($('dUndoBtn')) $('dUndoBtn').onclick=()=>{ if(confirm('바로 이전 상태(다시 올리기·수정 전)로 되돌릴까요?')) dUndo(it.day); };
@@ -6606,6 +6617,7 @@ async function dMarkSet(day,k,c,t){
 // 주간 작업판: 일~토 7일 × 작업(실제 금일 기준). 칸 = 그날 실제(진도) / 계획만(전날 명일) / 없음. ◀ ▶ 한 주씩
 function dWeekRender(day,box){
   const base=sT(day)-new Date(sT(day)).getUTCDay()*sDAY+dWkOff*7*sDAY, ds=[...Array(7)].map((_,i)=>sISO(base+i*sDAY)), td=rToday();
+  if(dList.some(x=>!x.analysis&&x.day>=dPrevDay(ds[0])&&x.day<=ds[6])){ dFill(sISO(sT(ds[0])-3*sDAY),ds[6]).then(ok=>{ if(ok) dWeekRender(day,box); }).catch(()=>{}); }
   const rows=[]; // {cls,company,task,cells:{d:{a:x}|{p:x}}, mk}
   const find=x=>rows.find(r=>dCo(r.company)===dCo(x.company)&&dSim(r.task,x.task)>=0.6);
   ds.forEach(d=>{ const rec=dRec(d); ((rec&&rec.analysis&&rec.analysis.today)||[]).forEach(x=>{ let r=find(x); if(!r){ r={cls:x.cls||'기타',company:x.company,task:x.task,cells:{},mk:''}; rows.push(r); } r.cells[d]={a:x}; const m=(dMarks[d]||{})[dKey('t',x)]; if(m) r.mk=m; }); });
@@ -6808,7 +6820,7 @@ async function mpLoad(){
   catch(e){ $('mpBody').innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; return; }
   const days=[...new Set(mpList.map(x=>x.day))].sort().reverse();
   if(!mpDay||!days.includes(mpDay)) mpDay=days[0];
-  $('mpDays').innerHTML=days.slice(0,40).map(d=>{ const reg=mpList.filter(x=>x.day===d&&x.shift==='정규');
+  $('mpDays').innerHTML=days.map(d=>{ const reg=mpList.filter(x=>x.day===d&&x.shift==='정규');
     return `<button class="dchip ${d===mpDay?'on':''}" data-md="${d}">${d===rToday()?'오늘':sMD(d)} <small class="dplus">${dPlus(d)}</small><span class="dc-cnt">${reg.length?reg.reduce((a,x)=>a+x.data.total,0):'-'}</span></button>`; }).join('');
   $('mpDays').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ mpDay=b.dataset.md; mpLoad(); });
   if(!mpDay){ $('mpBody').innerHTML='<div class="k-empty" style="margin-top:10px">아직 올린 출력인원이 없습니다.</div>'; return; }
