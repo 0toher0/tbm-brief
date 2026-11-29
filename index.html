@@ -1737,7 +1737,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.31.0',
+  version : '6.32.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4641,6 +4641,8 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.32.0',d:'11/29',items:[
+    ['📐','개선 간트형 ④ CP 기준 vs 실적','개선 간트형 엑셀에 시트 추가 — 처음 정한 크리티컬 패스 기준선과 실제(일일작업 금일 작업 판정)를 공정마다 두 줄 간트로 비교하고, 기준 일수·실제 일수·착수/완료 차이·예상 완료를 숫자로 정리. 중분류별 요약과 화입 예상 포함']]},
   {v:'6.31.0',d:'11/29',items:[
     ['🗂','개선 간트형 엑셀','일일작업 기간별 엑셀에 개선 간트형 추가 — 공정표처럼 월·D+·날짜 머리, Class 색 막대, 기준 공정(CP) 연결, 진행/종료 상태. 날짜순·Class별 묶음·Class별 작업 수 3개 시트'],
     ['🔒','엑셀 출력은 총괄 관리자만','기간별 엑셀 출력은 총괄 관리자로 로그인했을 때만 보이고 받을 수 있습니다'],
@@ -6520,7 +6522,77 @@ function dxBuildP(from,to,recs){
       .concat(v.map((n,i)=>({v:has(days[i])?n:'',s:!has(days[i])?S({bd:1,f:'DEE2E6'}):n?S({bd:1,h:'center',sz:9,b:n>=mx*0.6?1:0,f:n>=mx*0.6?f:lf}):sE})))); });
   rows.push([{v:'합계',s:sH},{v:'',s:sH},{v:days.reduce((a,d)=>a+tN(d),0),s:sH},{v:Math.max(0,...days.map(tN)),s:sH}].concat(days.map(d=>({v:has(d)?tN(d):'',s:sHd(d)}))));
   B.add('③ Class별 작업 수',rows,{cols:[8,13,7,8].concat(days.map(()=>6.5)),fx:4,fy:4,ht:{0:24}});
+  if(sPlan&&sPlan.acts&&sPlan.base&&vsRecs){ try{ dxCpSheet(B); }catch(e){ console.warn('[엑셀 ④ CP 시트]',e); } } // v6.32
   return {B,fname:`G2R2_일일작업_개선간트_${dPlus(from)}~${dPlus(to)}.xlsx`};
+}
+/* v6.32: 개선 간트형 ④ — 처음 정한 크리티컬 패스 기준선(고정) vs 실적(실적비교와 같은 자동 판정 + 공정표 실적 우선)
+   공정마다 [기준] [실적] 두 줄 간트 + 일수·차이 숫자 · 실적 줄: 진한 칸 = 금일 작업에 나온 날(●), 옅은 칸 = 착수~완료 사이, 주황 = 남은 기간 예상 · 맨 아래 중분류별 요약 */
+function dxCpSheet(B){
+  const S=B.S, td=rToday(), J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA), fire0=sPlan.base.fire||S_FIRE, fin=FC.fin;
+  if(!J.length) return;
+  const cd=(a,b)=>a&&b?sDiff(a,b)+1:null, mn=v=>v.filter(Boolean).sort()[0]||null, mx=v=>v.filter(Boolean).sort().pop()||null;
+  const fc=id=>{ const r=FC.R[id]; return r?[FC.cal[r.es],FC.cal[r.ef]]:null; };
+  const phN=id=>(S_PHASES.find(p=>p.id===id)||{}).name||'';
+  const it=J.map(o=>{ const a=o.a, b=o.b, f=fc(a.id), x={id:a.id,star:a.cp?'★':'',name:a.name,ph:a.phase,b0:b[0],b1:b[1],as:o.s0||null,af:null,ev:new Set(o.E?o.E.days:[]),n:o.E?o.E.n:0};
+    if(o.k==='done'){ x.af=o.f0; if(!x.as||x.as>x.af) x.as=x.af; x.st='완료'; }
+    else if(o.k==='implied'){ x.st='완료(추정)'; x.as=null; x.note=`뒤 공정 ${o.by.a.id} 착수`; }
+    else if(x.as){ x.st=o.k==='pull'?'당겨서 진행':'진행 중'; x.run=true; if(f) x.ff=f[1]; }
+    else { x.st=o.k==='before'?'기록 이전':o.k==='nostart'?'근거 없음':'예정'; if(f){ x.fs=f[0]; x.ff=f[1]; } }
+    x.src=o.ac&&(o.ac.s||o.ac.f)?'공정표 실적':x.n?`금일 ${x.n}일`+(o.E.nAuto<o.E.ev.length?' (연결 포함)':''):(x.note||'');
+    return x; });
+  const fill=x=>{ x.bd=cd(x.b0,x.b1); x.ad=x.af?cd(x.as,x.af):x.run?cd(x.as,td):null; x.pd=x.run&&x.ff?cd(x.as,x.ff):x.fs?cd(x.fs,x.ff):null;
+    x.ds=x.as?sDiff(x.b0,x.as):x.fs?sDiff(x.b0,x.fs):null; x.df=x.af?sDiff(x.b1,x.af):x.ff?sDiff(x.b1,x.ff):null; x.dd=x.af?x.ad-x.bd:x.pd!=null?x.pd-x.bd:null; x.est=!x.af; return x; };
+  it.forEach(fill);
+  // 중분류별 요약 — 기준: 처음 착수~마지막 완료 / 실적: 처음 착수 ~ (전부 끝났으면) 마지막 완료
+  const ph=S_PHASES.map(p=>{ const g=it.filter(x=>x.ph===p.id); if(!g.length) return null;
+    const done=g.every(x=>x.af||x.st==='완료(추정)'), as=mn(g.map(x=>x.as)), ev=new Set(); g.forEach(x=>x.ev.forEach(d=>ev.add(d)));
+    const y={id:p.id,star:'',name:`${p.name} (${g.length}개)`,ph:p.id,b0:mn(g.map(x=>x.b0)),b1:mx(g.map(x=>x.b1)),as,ev,n:ev.size,grp:1,
+      nDone:g.filter(x=>x.af||x.st==='완료(추정)').length};
+    if(done&&as){ y.af=mx(g.map(x=>x.af)); y.st='완료'; }
+    else if(as){ y.run=true; y.st='진행 중'; y.ff=mx(g.map(x=>x.af||x.ff)); }
+    else { y.st=done?'완료(추정)':'예정'; y.fs=mn(g.map(x=>x.fs)); y.ff=mx(g.map(x=>x.ff)); }
+    y.src=`완료 ${y.nDone}/${g.length}`+(ev.size?` · 금일 ${ev.size}일`:''); return fill(y); }).filter(Boolean);
+  const all=it.concat(ph), d0=mn([sPlan.start,...all.map(x=>x.b0),...all.map(x=>x.as),vsDays[0]]), d1=mx([fire0,fin,...all.map(x=>x.b1),...all.map(x=>x.ff)]);
+  const days=dxDays(d0,d1), W=d=>new Date(sT(d)).getUTCDay(), lf=sDiff(fire0,fin);
+  const sT1=S({b:1,sz:14}), sNote=S({sz:9,c:'868E96'}), sSum=S({b:1,sz:10,c:'343A40'}), sH=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1,w:1}), sHl=S({b:1,f:'343A40',c:'FFFFFF',bd:1});
+  const sMon=S({b:1,sz:9,f:'495057',c:'FFFFFF',bd:1});
+  const sHd=d=>S({b:1,sz:8,f:d===td?'FFC9C9':d===fire0?'FFE066':d===fin?'FFA94D':'F1F3F5',c:W(d)===0?'E03131':W(d)===6?'1C7ED6':'495057',h:'center',bd:1});
+  const sC=S({bd:1,h:'center'}), sTx=S({bd:1}), sTxB=S({bd:1,b:1}), sE=S({bd:1}), sEst=S({bd:1,h:'center',c:'E8590C'});
+  const sNum=(v,est)=>S({bd:1,h:'center',b:v?1:0,c:v>0?'E03131':v<0?'1971C2':'495057',f:est?'FFF4E6':''});
+  const ST_C={'완료':'2B8A3E','완료(추정)':'5C940D','진행 중':'1971C2','당겨서 진행':'7048E8','근거 없음':'E03131','예정':'868E96','기록 이전':'868E96'};
+  const HD=['No','ID','CP','공정명','중분류','구분','착수','완료','일수\n(달력일)','착수\n차이','완료\n차이','일수\n차이','상태','근거'], L=HD.length;
+  const COLS=[4,6,3.5,30,20,5,10,10,7,6,6,6,11,15].concat(days.map(()=>3.6));
+  const nDone=it.filter(x=>x.af).length, nImp=it.filter(x=>x.st==='완료(추정)').length, nRun=it.filter(x=>x.run).length, dn=it.filter(x=>x.af);
+  const sb=dn.reduce((a,x)=>a+x.bd,0), sa=dn.reduce((a,x)=>a+x.ad,0);
+  const rows=[[{v:`G2R2 크리티컬 패스 — 기준(처음 정한 고정 기준선) vs 실적 · 공정별 소요 일수`,s:sT1}],
+    [{v:`출력 ${td} · 기준선 ${sPlan.base.at||''} · 실적 = 일일작업 금일 작업 자동 판정(실적비교 화면과 같은 규칙, 공정표에 직접 넣은 실적이 우선) · 일일작업 ${vsDays.length}일치 (${sMD(vsDays[0])}~${sMD(vsDays[vsDays.length-1])}) · 이 시트는 고른 기간과 상관없이 공사 전체`,s:sNote}],
+    [{v:`화입 기준 ${sMD(fire0)} → 예상 ${sMD(fin)} (${lf>0?lf+'일 늦어짐':lf<0?(-lf)+'일 빨라짐':'기준대로'}) · 공정 ${it.length}개 중 완료 ${nDone} · 완료(추정) ${nImp} · 진행 ${nRun} · 완료한 ${nDone}개 공정 일수 합: 기준 ${sb}일 → 실제 ${sa}일 (${sa-sb>0?'+':''}${sa-sb}일)`,s:sSum}],
+    [{v:`일수 = 착수~완료 달력일(양 끝 포함) · 차이: + 빨간색 = 늦음·길어짐, − 파란색 = 빠름·짧아짐 · 주황 바탕 숫자/칸 = 아직 안 끝나 예상(크리티컬 패스 재계산) · 실적 줄 진한 칸 ● = 그 공정이 금일 작업에 나온 날, 옅은 칸 = 착수~완료 사이 · 머리 노랑 = 기준 화입, 주황 = 예상 화입, 빨강 = 오늘 · 완료(추정) = 근거는 없지만 뒤 공정이 시작돼 끝난 것으로 봄`,s:sNote}],
+    Array(L).fill(0).map((_,j)=>({v:j===3?'(월)':'',s:sHl})).concat(days.map((d,i)=>({v:i===0||d.slice(8)==='01'?d.slice(0,7).replace('-','.'):'',s:sMon}))),
+    HD.map(v=>({v,s:sH})).concat(days.map(d=>({v:dPlus(d).replace('D+',''),s:sHd(d)}))),
+    Array(L).fill(0).map((_,j)=>({v:j===3?'(날짜 →)':'',s:sHl})).concat(days.map(d=>({v:`${+d.slice(8)}`,s:sHd(d)})))];
+  const ht={0:24,5:30}, merge=[], FY=rows.length;
+  const pair=(x,no,grp)=>{ const r0=rows.length, sN=grp?sTxB:sTx, bf=grp?'74C0FC':'A5D8FF', af=grp?'2F9E44':'51CF66', aL=grp?'8CE99A':'B2F2BB', rf=grp?'1C7ED6':'4DABF7', rL='A5D8FF';
+    const stS=S({bd:1,h:'center',b:1,c:ST_C[x.st]||'495057'});
+    rows.push([{v:no,s:sC},{v:x.id,s:sC},{v:x.star,s:S({bd:1,h:'center',c:'E03131'})},{v:x.name,s:sN},{v:grp?'':phN(x.ph),s:sTx},{v:'기준',s:S({bd:1,h:'center',c:'1864AB'})},
+      {v:sMD(x.b0),s:sC},{v:sMD(x.b1),s:sC},{v:x.bd,s:sC},{v:'',s:sE},{v:'',s:sE},{v:'',s:sE},{v:x.st,s:stS},{v:x.src||'',s:S({bd:1,sz:9})}]
+      .concat(days.map(d=>d>=x.b0&&d<=x.b1?{v:'',s:S({bd:1,f:bf})}:{v:'',s:d===td?S({bd:1,f:'FFF5F5'}):sE})));
+    const aS=x.as?sMD(x.as):x.fs?'예상 '+sMD(x.fs):'—', aF=x.af?sMD(x.af):x.ff?'예상 '+sMD(x.ff):'—';
+    const aD=x.af?x.ad:x.run?(x.pd?`${x.ad}→${x.pd}`:`${x.ad}일째`):x.pd||'';
+    rows.push([null,null,null,null,null,{v:'실적',s:S({bd:1,h:'center',b:1,c:'2B8A3E'})},
+      {v:aS,s:x.as?sC:sEst},{v:aF,s:x.af?sC:sEst},{v:aD,s:x.af?S({bd:1,h:'center',b:1}):sEst},
+      {v:x.ds==null?'':x.ds,s:sNum(x.ds,!x.as)},{v:x.df==null?'':x.df,s:sNum(x.df,!x.af)},{v:x.dd==null?'':x.dd,s:sNum(x.dd,!x.af)},null,null]
+      .concat(days.map(d=>{ const e=x.ev.has(d);
+        if(x.as&&d>=x.as&&d<=(x.af||td)) return {v:e?'●':'',s:S({bd:1,h:'center',sz:7,c:'FFFFFF',f:x.af?(e?af:aL):(e?rf:rL)})};
+        if(!x.af&&x.ff&&d>(x.as?td:(x.fs?sISO(sT(x.fs)-sDAY):td))&&d<=x.ff) return {v:'',s:S({bd:1,f:'FFD8A8'})};
+        if(e) return {v:'●',s:S({bd:1,h:'center',sz:7,c:'ADB5BD'})}; // 판정 구간 밖 근거(완료 뒤 마무리 등)
+        return {v:'',s:d===td?S({bd:1,f:'FFF5F5'}):sE}; })));
+    [0,1,2,3,4,12,13].forEach(j=>merge.push(`${B.col(j)}${r0+1}:${B.col(j)}${r0+2}`)); };
+  it.forEach((x,i)=>pair(x,i+1,0));
+  rows.push([{v:'▣ 중분류별 요약 — 기준: 그 중분류 첫 착수~마지막 완료 / 실적: 첫 착수~(모두 끝났으면) 마지막 완료',s:S({b:1,sz:10,f:'E7F5FF',bd:1})}].concat(Array(L-1+days.length).fill(0).map(()=>({v:'',s:S({f:'E7F5FF',bd:1})}))));
+  merge.push(`A${rows.length}:${B.col(L-1)}${rows.length}`);
+  ph.forEach((x,i)=>pair(x,i+1,1));
+  B.add('④ CP 기준 vs 실적',rows,{cols:COLS,fx:L,fy:FY,ht,merge});
 }
 async function dxExport(mode){
   if(!isOwner()){ toast('기간별 엑셀 출력은 총괄 관리자만 받을 수 있습니다'); return; }
@@ -6529,7 +6601,7 @@ async function dxExport(mode){
   if(dxDays(from,to).length>200){ msg.textContent='한 번에 200일까지 출력할 수 있습니다'; return; }
   msg.textContent='불러오는 중…';
   let items; try{ items=(await kApi('daily-export',{from,to})).items||[]; }catch(e){ msg.textContent=kErr(e); return; }
-  if(mode==='p'&&!sPlan) await sLoad().catch(()=>{}); // 기준 공정(CP) 연결용
+  if(mode==='p'){ if(!sPlan) await sLoad().catch(()=>{}); if(sPlan) await vsLoad().catch(()=>{}); } // 기준 공정(CP) 연결 · ④ CP 기준 vs 실적용
   const recs={}; items.forEach(x=>{ if(x&&x.analysis) recs[x.day]=x.analysis; });
   if(!Object.keys(recs).length){ msg.textContent='이 기간에 올린 일일작업이 없습니다'; return; }
   try{ const {B,fname}=mode==='p'?dxBuildP(from,to,recs):dxBuild(mode,from,to,recs); B.save(fname); msg.innerHTML=`✓ <b>${esc(fname)}</b> 받기 — 올린 날 ${Object.keys(recs).length}일`; }
