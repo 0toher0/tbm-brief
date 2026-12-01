@@ -626,6 +626,17 @@ table.s-t tr[data-act]{cursor:pointer}
 .rp-add{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rp-add .f-input{flex:1;min-width:120px}
 .rp-eff{margin-top:6px;font-weight:800;color:#e8590c}
 /* v6.33: 🗂 전체 공정 */
+.fp-seg{display:flex;gap:4px;margin:12px 0 6px}
+.fp-find{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}.fp-find .f-input{flex:1;min-width:160px}.fp-fn{font-size:.72rem;font-weight:800;color:#e67700}
+.fp-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.66rem;color:var(--ink2);margin:0 2px 6px}
+.fp-leg span{display:inline-flex;align-items:center;gap:4px}.fp-leg i{display:inline-block;width:14px;height:7px;border-radius:2px}
+.fp-leg i.ln{height:0;border-top:2px solid #e03131;border-radius:0}.fp-leg i.ln.old{border-top:1.5px dashed #ff8787}.fp-leg i.ln.td{border-top:1.5px dashed #1c7ed6}
+.fp-gw{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.fp-gg{width:max-content}.fp-gr{display:flex;width:max-content}.fp-gr.hdr{position:sticky;top:0;z-index:2}.fp-gr>div{flex:none}.fp-gw svg{display:block}.fp-gb{cursor:pointer}
+.fp-gr>.c0{position:sticky;left:0;z-index:3;background:#e7edf5;border-right:1px solid #cfd8e3;border-bottom:1px solid #cfd8e3;font-size:.66rem;font-weight:800;color:#0b2a5b;padding:5px 8px;box-sizing:border-box;line-height:1.3}
+.fp-gr>.c0 small{font-weight:600;color:var(--steel);font-size:.6rem}
+.fp-gr>.hd{background:#f8f9fa;border-bottom:1px solid #cfd8e3}
+.fp-gr>.lb{position:sticky;left:0;z-index:1;background:#fff;border-right:1px solid #cfd8e3}
 .fp-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fp-trend{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .fp-trend div{display:flex;align-items:center;gap:6px;font-size:.76rem}.fp-trend small{color:var(--steel);font-size:.66rem}
@@ -1775,7 +1786,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.33.0',
+  version : '6.34.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4679,6 +4690,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.34.0',d:'12/2',items:[
+    ['📊','전체 공정 간트','공정표 > 전체 공정에 간트 보기 추가 — 시공사 공정표처럼 공종 > 단위작업 줄에 작업명·막대를 그리고, 목요일 빨간 진도선을 꺾은선 그대로(오른쪽 앞섬 · 왼쪽 지연) 겹쳐 보여 줍니다. 이전 진도선·일일작업 실적 켜고 끄기, 확대·축소, 공종 접기, 막대 누르면 근거'],
+    ['🔍','작업 찾기','간트에서 작업명·단위작업·비고로 찾으면 노랗게 표시하고 ◀ ▶로 하나씩 그 자리로 이동, \'찾은 것만\'으로 거르기']]},
   {v:'6.33.0',d:'12/1',items:[
     ['🗂','공정표 > 전체 공정','시공사 SD 공정표 전체 작업(1,149건)을 올려 두고, 매주 목요일 시공사 실적 공정표의 빨간 진도선을 자동으로 읽어 앞섬·지연을 쌓습니다. 일일작업 금일 작업도 공정표 작업에 자동 연결'],
     ['📄','실적 공정표 엑셀','시공사 공정표 모양(공종 > 단위작업, 작업명 줄 + 막대 줄)에 일일작업 실적 막대와 빨간 진도선을 그려 넣은 실적 공정표'],
@@ -6768,6 +6782,15 @@ function fpRender(){
   if(S.lastP&&S.worst.length) h+=`<div class="vs-warn"><b>진도선 지연 (${sMD(S.lastP)})</b><br>${S.worst.slice(0,6).map(x=>`· ${esc(fpGName(x.g||'').replace(/^#\d+\s*/,''))} ${esc(x.u||'')} <b>${x.d}일</b>`).join('<br>')}${S.worst.length>6?`<br>… 외 ${S.worst.length-6}건`:''}</div>`;
   if(P.length>1){ h+=`<div class="vs-h">주간 진도선 추이 <small>목요일마다 시공사 실적 기준</small></div><div class="fp-trend">${P.map(d=>{ const it=fpDoc.prog.L[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, sd=it.filter(x=>x.d<0).reduce((m,x)=>m+x.d,0);
     return `<div><b>${sMD(d)}</b><span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><small>지연 합 ${Math.round(sd*10)/10}일</small></div>`; }).join('')}</div>`; }
+  // v6.34: 간트 / 목록
+  h+=`<div class="fp-seg"><button class="mini-btn${fpMode==='gantt'?' on':''}" data-fpmode="gantt">📊 간트 (진도선)</button><button class="mini-btn${fpMode==='list'?' on':''}" data-fpmode="list">📋 작업 목록</button></div>`;
+  if(fpMode==='gantt'){ const gs0=[...new Set(T.map(t=>t[1]))].sort();
+    h+=`<div class="vs-flt">${[[8,'좁게'],[14,'보통'],[22,'넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs0.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select></div>
+    <div class="fp-find"><input class="f-input" id="fpQ" placeholder="🔍 작업 찾기 (작업명·단위작업·비고)" value="${esc(fpQ)}" enterkeyhint="search"><button class="mini-btn" id="fpQGo">찾기</button>${fpQ.trim()?(()=>{ const n=fpGHits().length; return `<span class="fp-fn">${n?`${fpGHit>=0?fpGHit+1:'-'} / ${n}건`:'없음'}</span>${n?'<button class="mini-btn" id="fpQPrev">◀</button><button class="mini-btn" id="fpQNext">▶</button>':''}<button class="mini-btn${fpGOnly?' on':''}" id="fpQOnly">찾은 것만</button><button class="mini-btn" id="fpQClr">✕</button>`; })():''}</div>
+    <div class="fp-leg"><span><i style="background:#495057"></i>일반</span><span><i style="background:#e03131"></i>Critical Path</span><span><i style="background:#74c0fc"></i>POSCO·조업</span><span><i style="background:#dee2e6"></i>대기</span>${fpGAct?'<span><i style="background:#2f9e44;height:4px"></i>일일작업 나온 날</span>':''}<span><i class="ln"></i>진도선 ${S.lastP?sMD(S.lastP):''}(오른쪽 앞섬 · 왼쪽 지연)</span>${fpGOld&&P.length>1?'<span><i class="ln old"></i>이전 진도선</span>':''}<span><i class="ln td"></i>오늘</span></div>`;
+    h+=fpGantt(C)+'<div id="fpGI" style="margin-top:6px"></div>';
+    box.innerHTML=h; fpBind(); fpGBind(C); return; }
   // 필터
   const M={now:'오늘 진행(계획)',seen:'일일작업 확인',pg:'진도선 표시',miss:'미확인',cp:'Critical Path',all:'전체'};
   const gs=[...new Set(T.map(t=>t[1]))].sort();
@@ -6800,7 +6823,110 @@ function fpBind(){
   document.querySelectorAll('#gvFull [data-fpr]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fpr; fpOpenR=fpOpenR===i?null:i; fpRender(); });
   if($('fpG')) $('fpG').onchange=e=>{ fpG=e.target.value; fpRender(); };
   if($('fpQ')) $('fpQ').onchange=e=>{ fpQ=e.target.value; fpRender(); };
+  if($('fpQGo')){ const go=()=>{ fpQ=$('fpQ').value; fpGHit=-1; if(fpGHits().length) fpGGo(0); else fpRender(); }; $('fpQGo').onclick=go; $('fpQ').onchange=null; $('fpQ').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }; }
+  if($('fpQPrev')) $('fpQPrev').onclick=()=>fpGGo(fpGHit-1);
+  if($('fpQNext')) $('fpQNext').onclick=()=>fpGGo(fpGHit+1);
+  if($('fpQOnly')) $('fpQOnly').onclick=()=>{ fpGOnly=!fpGOnly; fpGPos=null; fpRender(); };
+  if($('fpQClr')) $('fpQClr').onclick=()=>{ fpQ=''; fpGHit=-1; fpGOnly=false; fpGSel=null; fpRender(); };
+  document.querySelectorAll('#gvFull [data-fpmode]').forEach(b=>b.onclick=()=>{ fpMode=b.dataset.fpmode; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpz]').forEach(b=>b.onclick=()=>{ fpZ=+b.dataset.fpz; fpGPos=null; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpgo]').forEach(b=>b.onclick=()=>{ fpGOld=!fpGOld; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpga]').forEach(b=>b.onclick=()=>{ fpGAct=!fpGAct; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpgall]').forEach(b=>b.onclick=()=>{ if(Object.values(fpGC).some(Boolean)) fpGC={}; else (fpDoc.plan.T||[]).forEach(t=>fpGC[t[1]]=true); fpRender(); });
 }
+// v6.34: 전체 공정 간트 — 시공사 공정표 모양(공종 > 단위작업 줄, 작업명 + 막대) 위에 목요일 빨간 진도선을 꺾은선 그대로 그림
+let fpMode='gantt', fpZ=14, fpGOnly=false, fpGHit=-1, fpGOld=true, fpGAct=true, fpGC={}, fpGSel=null, fpGPos=null;
+const fpCW=(ch,fs)=>/[\u1100-\uffef]/.test(ch)?fs*1.04:fs*0.62, fpTW=(s,fs)=>{ let w=0; for(const ch of String(s||'')) w+=fpCW(ch,fs); return w; };
+const fpFit=(s,px,fs)=>{ s=String(s||''); let w=0,o=''; for(const ch of s){ const cw=fpCW(ch,fs); if(w+cw>px) return o.length>1?o.slice(0,-1)+'…':''; w+=cw; o+=ch; } return o; };
+function fpGantt(C){
+  const T=fpDoc.plan.T, td=rToday(), PG=fpDoc.prog.L, PD=Object.keys(PG).sort(), lastP=PD[PD.length-1];
+  const d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31'), d1=[S_FIRE,td,...T.map(t=>t[6])].sort().pop();
+  const N=sDiff(d0,d1)+1, DW=fpZ, W=N*DW, LW=innerWidth<600?118:210, X=d=>sDiff(d0,d)*DW, LH=34, GH=26, HH=44;
+  const hol=sPlan?sHolSet(sPlan):new Set(), days=[]; for(let i=0;i<N;i++) days.push(sISO(sT(d0)+i*sDAY));
+  const q=fpQ.trim().toLowerCase(), qf=fpGOnly?q:'', hit=i=>!!q&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q), gs=[...new Set(T.map(t=>t[1]))].sort().filter(g=>!fpG||g===fpG);
+  const rows=[], unitY={}; let y=0;
+  const cpOk=!!(sPlan&&sPlan.base&&sPlan.base.dates&&!qf&&!fpG); if(cpOk){ rows.push({k:'cp',y,h:GH}); y+=GH; }
+  gs.forEach(g=>{ const ts=[]; T.forEach((t,i)=>{ if(t[1]===g&&(!qf||hit(i))) ts.push(i); }); if(!ts.length) return;
+    const col=!!fpGC[g]&&!(q&&ts.some(hit)); rows.push({k:'g',g,y,h:GH,ts,col}); y+=GH; if(col) return;
+    const units=[]; ts.forEach(i=>{ const t=T[i]; let u=units.find(x=>x.n===t[3]&&x.f===t[2]); if(!u) units.push(u={n:t[3],f:t[2],ts:[]}); u.ts.push(i); });
+    // 같은 단위작업 안에서 기간·작업명이 겹치는 작업은 줄(레인)을 나눠 그림
+    units.forEach(u=>{ const ends=[]; u.ln={}; u.st=u.ts.slice().sort((a,b)=>T[a][5]<T[b][5]?-1:T[a][5]>T[b][5]?1:a-b);
+      u.st.forEach(i=>{ const t=T[i], x=X(t[5]), e=Math.max(X(t[6])+DW,x+Math.min(fpTW(t[4],9),110))+6; let k=ends.findIndex(v=>v<=x); if(k<0){ k=ends.length; ends.push(0); } ends[k]=e; u.ln[i]=k; });
+      const h=10+Math.max(1,ends.length)*LH; rows.push({k:'u',g,u,y,h}); u.ts.forEach(i=>unitY['#'+T[i][0]]=y+6+u.ln[i]*LH); if(unitY[g+'|'+u.n]==null) unitY[g+'|'+u.n]=y+6; y+=h; }); });
+  const H=Math.max(y,40), bg=[], fg=[], lb=[], hd=[];
+  // 머리: 월 · 일(진도선 기준일 빨강, 오늘 파랑)
+  let ms=0; days.forEach((d,i)=>{ const nx=days[i+1]; if(!nx||nx.slice(5,7)!==d.slice(5,7)){ const x0=ms*DW, w=(i-ms+1)*DW;
+      hd.push(`<rect x="${x0}" y="0" width="${w}" height="16" fill="#e7edf5" stroke="#cfd8e3" stroke-width=".5"/>`); if(w>34) hd.push(`<text x="${x0+4}" y="12" font-size="10" font-weight="800" fill="#0b2a5b">${fpFit(`${d.slice(0,4)}년 ${+d.slice(5,7)}월`,w-6,10)}</text>`); ms=i+1; } });
+  days.forEach((d,i)=>{ const x=i*DW, wd=new Date(sT(d)).getUTCDay(), pg=!!PG[d], isT=d===td, show=DW>=14||+d.slice(8)%5===0||+d.slice(8)===1||pg||isT;
+    if(pg||isT) hd.push(`<rect x="${x}" y="16" width="${DW}" height="${HH-16}" fill="${isT?'#d0ebff':'#ffe3e3'}"/>`);
+    if(show) hd.push(`<text x="${x+DW/2}" y="30" font-size="${DW>=14?8.5:7.5}" text-anchor="middle" font-weight="${pg||isT?800:400}" fill="${pg?'#e03131':isT?'#1c7ed6':wd===0||hol.has(d)?'#e03131':wd===6?'#1c7ed6':'#495057'}">${+d.slice(8)}</text>`);
+    if(DW>=14) hd.push(`<text x="${x+DW/2}" y="41" font-size="7.5" text-anchor="middle" fill="#868e96">${dWd(d)}</text>`);
+    if(pg) hd.push(`<path d="M${x+DW-4} 16 l4 5 l4 -5z" fill="#e03131"/>`); });
+  // 바탕: 휴일 세로띠, 월 경계, 줄 구분
+  days.forEach((d,i)=>{ const wd=new Date(sT(d)).getUTCDay(); if(wd===0||hol.has(d)) bg.push(`<rect x="${i*DW}" y="0" width="${DW}" height="${H}" fill="#fff5f5"/>`);
+    if(i&&d.slice(8)==='01') bg.push(`<line x1="${i*DW}" y1="0" x2="${i*DW}" y2="${H}" stroke="#ced4da" stroke-width=".7"/>`); });
+  const bar=(i,yy,h,extra)=>{ const t=T[i], x=X(t[5]), w=(sDiff(t[5],t[6])+1)*DW, c=t[7]==='c'?'#e03131':t[7]==='p'?'#74c0fc':'#495057';
+    return `<rect class="fp-gb" data-fi="${i}" x="${x+.5}" y="${yy}" width="${Math.max(2,w-1)}" height="${h}" rx="2" fill="${c}"${fpGSel===i?' stroke="#fab005" stroke-width="2.5"':''}${extra||''}><title>${esc(`${t[3]} · ${t[4]}\n${sMD(t[5])}~${sMD(t[6])} (${sDiff(t[5],t[6])+1}일)`)}</title></rect>`; };
+  rows.forEach(r=>{
+    if(r.k==='cp'){ bg.push(`<rect x="0" y="${r.y}" width="${W}" height="${r.h}" fill="#fff0f0"/>`); lb.push(`<rect x="0" y="${r.y}" width="${LW}" height="${r.h}" fill="#fff0f0"/><text x="8" y="${r.y+17}" font-size="11" font-weight="900" fill="#c92a2a">${fpFit('Critical Path (기준선)',LW-12,10)}</text>`);
+      S_PHASES.forEach(ph=>{ const ds=sPlan.acts.filter(a=>a.phase===ph.id).map(a=>sPlan.base.dates[a.id]).filter(Boolean); if(!ds.length) return;
+        const a=ds.map(x=>x[0]).sort()[0], b=ds.map(x=>x[1]).sort().pop(), x=X(a), w=(sDiff(a,b)+1)*DW;
+        fg.push(`<rect x="${x}" y="${r.y+6}" width="${w}" height="14" fill="#c92a2a" rx="2"><title>${esc(`${ph.name} ${sMD(a)}~${sMD(b)} (${sDiff(a,b)+1}일)`)}</title></rect>`);
+        const tx=fpFit(ph.name,w-4,8.5); if(tx) fg.push(`<text x="${x+3}" y="${r.y+16.5}" font-size="9" font-weight="700" fill="#fff" pointer-events="none">${esc(tx)}</text>`); });
+      const fx=X(sPlan.base.fire||S_FIRE); fg.push(`<path d="M${fx+DW/2} ${r.y+5} l6 8 l-6 8 l-6 -8z" fill="#e8590c"><title>기준 화입 ${sMD(sPlan.base.fire||S_FIRE)}</title></path>`); return; }
+    if(r.k==='g'){ bg.push(`<rect x="0" y="${r.y}" width="${W}" height="${r.h}" fill="#e9eef6"/>`);
+      lb.push(`<g data-fpgc="${r.g}" style="cursor:pointer"><rect x="0" y="${r.y}" width="${LW}" height="${r.h}" fill="#dbe4f0"/><text x="8" y="${r.y+17}" font-size="11" font-weight="900" fill="#0b2a5b">${r.col?'▶':'▼'} ${esc(fpFit(fpGName(r.g)+` (${r.ts.length})`,LW-24,10))}</text></g>`);
+      if(r.col) r.ts.forEach(i=>fg.push(bar(i,r.y+7,8,' opacity=".85"')));
+      return; }
+    const u=r.u, yb=r.y+6+15;
+    bg.push(`<line x1="0" y1="${r.y+r.h}" x2="${W}" y2="${r.y+r.h}" stroke="#f1f3f5"/>`);
+    lb.push(`<line x1="0" y1="${r.y+r.h}" x2="${LW}" y2="${r.y+r.h}" stroke="#f1f3f5"/><text x="10" y="${r.y+18}" font-size="10.5" font-weight="700" fill="#212529">${esc(fpFit(u.n,LW-16,10.5))}<title>${esc(u.n)}</title></text><text x="10" y="${r.y+31}" font-size="8.5" fill="#868e96">${esc(fpFit(u.f,LW-16,8.5))}</text>`);
+    (fpDoc.plan.W||[]).filter(w=>w[0]===r.g&&w[1]===u.n).forEach(w=>{ const x=X(w[2]), ww=(sDiff(w[2],w[3])+1)*DW; bg.push(`<rect x="${x}" y="${yb+3}" width="${ww}" height="5" fill="#dee2e6"><title>${esc(`[대기] ${w[4]||''} ${sMD(w[2])}~${sMD(w[3])}`)}</title></rect>`); });
+    u.st.forEach((i,k)=>{ const t=T[i], x=X(t[5]), yb=r.y+6+15+u.ln[i]*LH, nj=u.st.slice(k+1).find(j=>u.ln[j]===u.ln[i]), room=nj!=null?X(T[nj][5])-x-6:300, hq=hit(i);
+      if(hq) fg.push(`<rect x="${x-2}" y="${yb-14}" width="${Math.max((sDiff(t[5],t[6])+1)*DW,Math.min(fpTW(t[4],9),room))+4}" height="${LH-4}" rx="4" fill="#fff3bf" stroke="#fab005" stroke-width="1"${fpGHit>=0&&fpGHits()[fpGHit]===i?' stroke-width="2.5"':''} pointer-events="none"/>`);
+      fg.push(bar(i,yb,11)); const tx=fpFit(t[4],Math.min(room,300),9);
+      if(tx) fg.push(`<text x="${x+1}" y="${yb-3}" font-size="9" font-weight="${t[7]==='c'?800:500}" fill="${t[7]==='c'?'#c92a2a':t[7]==='p'?'#1864ab':'#343a40'}" pointer-events="none">${esc(tx)}</text>`);
+      const o=C.info[i]; if(fpGAct&&o&&o.as){ const ev=new Set(o.ev.map(e=>e.d)); fg.push(`<rect x="${X(o.as)}" y="${yb+13}" width="${(sDiff(o.as,o.al)+1)*DW}" height="4" fill="#b2f2bb" data-fi="${i}" class="fp-gb"><title>${esc(`일일작업 ${sMD(o.as)}~${sMD(o.al)} · ${o.n}일`)}</title></rect>`);
+        ev.forEach(d=>fg.push(`<rect x="${X(d)}" y="${yb+13}" width="${DW}" height="4" fill="#2f9e44" pointer-events="none"/>`)); } });
+  });
+  // 오늘
+  if(td>=d0&&td<=d1) fg.push(`<line x1="${X(td)+DW/2}" y1="0" x2="${X(td)+DW/2}" y2="${H}" stroke="#1c7ed6" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+  // 빨간 진도선: 기준일 칸 오른쪽 끝(등뼈)을 따라 내려가다 단위작업 줄에서 편차만큼 좌(지연)·우(앞섬)로 꺾임
+  const K=15;
+  (fpGOld?PD:PD.slice(-1)).forEach(d=>{ if(d<d0||d>d1) return; const sx=X(d)+DW, latest=d===lastP, by={};
+    PG[d].items.forEach(it=>{ const yy=(it.n&&unitY['#'+it.n]!=null)?unitY['#'+it.n]:unitY[(it.g||'')+'|'+(it.u||'')]; if(yy==null) return; (by[yy]=by[yy]||[]).push(it); });
+    const pts=[[sx,0]]; let cy=0;
+    Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(yy=>{ const yc=yy+20.5, a=Math.max(cy,yc-K); pts.push([sx,a]);
+      by[yy].slice().sort((p,q)=>q.d-p.d).forEach(it=>{ const px=sx+it.d*DW; pts.push([px,yc]);
+        if(latest) fg.push(`<circle cx="${px}" cy="${yc}" r="3.2" fill="#e03131"><title>${esc(`${sMD(d)} 진도선 · ${it.u||''} ${it.d>0?'+':''}${it.d}일 (${it.d>0?'앞섬':'지연'})`)}</title></circle>`); });
+      cy=yc+K; pts.push([sx,cy]); });
+    pts.push([sx,H]);
+    fg.push(`<polyline points="${pts.map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join(' ')}" fill="none" stroke="${latest?'#e03131':'#ff8787'}" stroke-width="${latest?2:1.2}"${latest?'':' stroke-dasharray="5 3" opacity=".75"'} stroke-linejoin="round" pointer-events="none"/>`); });
+  const svg=(w,h,body,id)=>`<svg ${id?`id="${id}" `:''}width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  return `<div class="fp-gw" id="fpGW"><div class="fp-gg"><div class="fp-gr hdr">
+    <div class="c0" style="width:${LW}px;height:${HH}px">공종 · 단위작업<br><small>${N}일 · ${sMD(d0)}~${sMD(d1)}</small></div>
+    <div class="hd">${svg(W,HH,hd.join(''))}</div></div><div class="fp-gr">
+    <div class="lb">${svg(LW,H,lb.join(''),'fpGL')}</div>
+    <div class="bd">${svg(W,H,bg.join('')+fg.join(''),'fpGB')}</div></div></div></div>`;
+}
+function fpGHits(){ const q=fpQ.trim().toLowerCase(); if(!q||!fpDoc||!fpDoc.plan) return []; const T=fpDoc.plan.T;
+  return T.map((t,i)=>i).filter(i=>(!fpG||T[i][1]===fpG)&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q)).sort((a,b)=>T[a][1]<T[b][1]?-1:T[a][1]>T[b][1]?1:a-b); }
+function fpGGo(k){ const H=fpGHits(); if(!H.length) return; fpGHit=(k+H.length)%H.length; const i=H[fpGHit]; fpGSel=i; fpOpenR=i; fpGPos=null; fpGJump=i; fpRender(); }
+let fpGJump=null;
+function fpGBind(C){
+  const w=$('fpGW'); if(!w) return;
+  const td=rToday(), T=fpDoc.plan.T, d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31');
+  if(fpGJump!=null){ const el=w.querySelector(`#fpGB [data-fi="${fpGJump}"]`); fpGJump=null; if(el){ const bx=+el.getAttribute('x'), by=+el.getAttribute('y'); w.scrollLeft=Math.max(0,bx-Math.min(200,w.clientWidth*0.3)); w.scrollTop=Math.max(0,by-w.clientHeight*0.35); fpGPos=[w.scrollLeft,w.scrollTop]; const r=w.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.5) w.scrollIntoView({block:'start',behavior:'smooth'}); } }
+  else if(fpGPos){ w.scrollLeft=fpGPos[0]; w.scrollTop=fpGPos[1]; } else w.scrollLeft=Math.max(0,sDiff(d0,td)*fpZ-Math.min(260,w.clientWidth*0.4));
+  w.onscroll=()=>{ fpGPos=[w.scrollLeft,w.scrollTop]; };
+  w.querySelectorAll('[data-fpgc]').forEach(g=>g.onclick=()=>{ fpGC[g.dataset.fpgc]=!fpGC[g.dataset.fpgc]; fpRender(); });
+  const B=$('fpGB'); if(B) B.onclick=e=>{ const el=e.target.closest('[data-fi]'); if(!el) return; const i=+el.dataset.fi; fpGSel=fpGSel===i?null:i; fpOpenR=fpGSel; fpGInfo(C); };
+  fpGInfo(C);
+}
+function fpGInfo(C){ const box=$('fpGI'); if(!box) return;
+  document.querySelectorAll('#fpGB .fp-gb').forEach(r=>{ const on=+r.dataset.fi===fpGSel&&r.getAttribute('height')!=='4'; if(on){ r.setAttribute('stroke','#fab005'); r.setAttribute('stroke-width','2'); } else { r.removeAttribute('stroke'); r.removeAttribute('stroke-width'); } });
+  if(fpGSel==null||!C.info[fpGSel]){ box.innerHTML='<div class="paste-hint">막대를 누르면 작업 내용과 일일작업 근거가 여기에 나옵니다.</div>'; return; }
+  const o=C.info[fpGSel]; box.innerHTML=`<div class="fp-g" style="margin-top:0"><div class="fp-u">${esc(fpGName(o.t[1]))} › ${esc(o.t[3])} <small>${esc(o.t[2])}</small></div>${fpRow(o)}</div>`; }
 // 실적 공정표 엑셀 — 시공사 공정표 모양(월·일·요일·SD D-Day 머리, 공종 > 단위작업, 작업명 줄 + 막대 줄) + 실적 막대 줄 + 빨간 진도선(도형)
 async function fpExport(){
   const msg=$('fpMsg'); if(!isOwner()){ toast('총괄 관리자만 받을 수 있습니다'); return; }
