@@ -81,7 +81,7 @@ async function handleRequest(request, env) {
       return json({
         ok: true,
         worker: 'tbm-proxy',
-        version: '3.15.0',
+        version: '3.16.0',
         env: {
           DATA_GO_KR_KEY: env.DATA_GO_KR_KEY ? 'set' : 'MISSING',
           SHARED_TOKEN: env.SHARED_TOKEN ? 'set' : 'MISSING',
@@ -477,6 +477,11 @@ async function kakaoSchema(db) {
   // v3.8.0: 회의록 형광펜 [{t,n,c}]
   try { await db.prepare(`ALTER TABLE meeting ADD COLUMN marks TEXT`).run(); } catch (e) { /* 이미 있음 */ }
   try { await db.prepare(`ALTER TABLE meeting ADD COLUMN title TEXT`).run(); } catch (e) { /* 이미 있음 — v3.15.0 기타회의 회의명 */ }
+  // v3.16.0: 전체 공정(시공사 SD 공정표 전체 작업 + 주간 진도선) — key=plan|prog, 바꿀 때마다 이전본을 master_hist에 남김(키당 최근 20개)
+  try { await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS master_doc (key TEXT PRIMARY KEY, json TEXT NOT NULL, updated_at TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS master_hist (id INTEGER PRIMARY KEY AUTOINCREMENT, key TEXT NOT NULL, json TEXT NOT NULL, updated_at TEXT, saved_at TEXT)`),
+  ]); } catch (e) { /* 이미 있음 */ }
   for (const t of ['kakao_works', 'kakao_events']) {
     try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN starred INTEGER NOT NULL DEFAULT 0`).run(); } catch (e) { /* 이미 있음 */ }
   }
@@ -811,6 +816,31 @@ async function handleKakao(request, env, url, cors) {
     return json({ items: r.results.map(x => ({ day: x.day, analysis: JSON.parse(x.analysis) })) }, 200, cors);
   }
   // v3.15.0: 기간별 엑셀 출력 전용 — 총괄 관리자(owner)만 (부관리자·일반 사용자 불가)
+  // v3.16.0: 전체 공정 — 읽기는 누구나, 올리기(바꾸기)는 총괄 관리자만
+  if (sub === 'master') {
+    if (request.method === 'POST') {
+      const role = editorRole(request, env, body);
+      if (role !== 'owner') {
+        if (!role && request.headers.get('X-Editor-Pass')) await new Promise(r => setTimeout(r, 1200));
+        return json({ error: role ? 'owner_required' : 'editor_required' }, 403, cors);
+      }
+      const key = String(body.key || '');
+      if (!['plan', 'prog'].includes(key)) return json({ error: 'bad_payload' }, 400, cors);
+      const j = JSON.stringify(body.data || null);
+      if (!body.data || typeof body.data !== 'object' || j.length > 1500000) return json({ error: 'bad_payload' }, 400, cors);
+      const cur = await db.prepare(`SELECT json, updated_at FROM master_doc WHERE key=?`).bind(key).first();
+      if (cur) {
+        await db.prepare(`INSERT INTO master_hist(key,json,updated_at,saved_at) VALUES(?,?,?,?)`).bind(key, cur.json, cur.updated_at, now.ts).run();
+        await db.prepare(`DELETE FROM master_hist WHERE key=? AND id NOT IN (SELECT id FROM master_hist WHERE key=? ORDER BY id DESC LIMIT 20)`).bind(key, key).run();
+      }
+      await db.prepare(`INSERT INTO master_doc(key,json,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET json=excluded.json, updated_at=excluded.updated_at`).bind(key, j, now.ts).run();
+      return json({ ok: true, at: now.ts }, 200, cors);
+    }
+    const r = await db.prepare(`SELECT key, json, updated_at FROM master_doc`).all();
+    const o = { today: now.day };
+    r.results.forEach(x => { o[x.key] = JSON.parse(x.json); o[x.key + '_at'] = x.updated_at; });
+    return json(o, 200, cors);
+  }
   if (sub === 'daily-export') {
     const role = editorRole(request, env, body);
     if (role !== 'owner') {

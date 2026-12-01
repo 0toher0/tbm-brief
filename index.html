@@ -606,6 +606,43 @@ table.s-t tr[data-act]{cursor:pointer}
 .dx-row label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:.72rem;font-weight:800;color:var(--steel)}
 .dx-q{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
 /* v6.29: 📈 실적 비교 — 일일작업(실적) vs 고정 기준 크리티컬 패스 */
+/* v6.33: 📝 공정관리 리포트 */
+.rp{display:flex;flex-direction:column;gap:6px}
+.rp-tools{display:flex;flex-wrap:wrap;gap:6px}
+.rp-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.78rem;line-height:1.55}
+.rp-box ul,.rp-box ol{margin:4px 0 0 18px}.rp-box small{color:var(--steel);font-size:.68rem}
+.rp-sec{font-weight:900;font-size:.88rem;margin:10px 2px 0;color:#0b2a5b}.rp-sec small{font-weight:600;color:var(--steel);font-size:.68rem}
+.rp-act{background:#fff;border:1px solid var(--line);border-left:4px solid #0057a8;border-radius:10px;padding:8px 11px;font-size:.76rem;line-height:1.5}
+.rp-act .t{font-weight:800}.rp-act .d{color:var(--ink2);font-size:.72rem}.rp-act ul{margin:3px 0 0 16px}
+.rp-act b.g{color:#2b8a3e}.rp-act b.r{color:#e03131}
+.rp-nb{margin-top:4px;font-size:.7rem;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rp-nb span{background:#f1f3f5;border-radius:8px;padding:1px 7px}.rp-nb small{color:var(--steel)}
+.rp-risk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.76rem;line-height:1.5}
+.rp-risk.lv상{border-left:4px solid #e03131}.rp-risk.lv중{border-left:4px solid #f08c00}.rp-risk.lv하{border-left:4px solid #5c7cfa}
+.rp-risk .t{font-weight:800}.rp-risk .d{color:var(--steel);font-size:.7rem}.rp-risk ul{margin:3px 0 0 16px}
+.rp-risk .lv{display:inline-block;min-width:18px;text-align:center;border-radius:5px;color:#fff;font-size:.66rem;margin-right:5px;background:#5c7cfa}
+.rp-risk.lv상 .lv{background:#e03131}.rp-risk.lv중 .lv{background:#f08c00}
+.rp-risk .ar{font-size:.64rem;color:var(--steel);margin-right:5px}
+.rp-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:.72rem}.rp-t th,.rp-t td{border-top:1px solid #e9ecef;padding:4px 5px;text-align:left}
+.rp-add{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rp-add .f-input{flex:1;min-width:120px}
+.rp-eff{margin-top:6px;font-weight:800;color:#e8590c}
+/* v6.33: 🗂 전체 공정 */
+.fp-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fp-trend{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fp-trend div{display:flex;align-items:center;gap:6px;font-size:.76rem}.fp-trend small{color:var(--steel);font-size:.66rem}
+.fp-g{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:8px;overflow:hidden}
+.fp-gh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-weight:900;font-size:.86rem;cursor:pointer;background:#f1f3f5}
+.fp-gh small{font-weight:600;color:var(--steel);font-size:.7rem}
+.fp-u{padding:6px 12px 3px;font-size:.74rem;font-weight:800;color:var(--ink2);border-top:1px solid #e9ecef;background:#fafbfc}
+.fp-u small{font-weight:600;color:var(--steel);font-size:.64rem}
+.fp-r{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:6px 12px;border-top:1px solid #f1f3f5;font-size:.76rem;cursor:pointer}
+.fp-r:hover{background:#f8f9fa}.fp-r.open{background:#f1f8ff}
+.fp-r .n{font-weight:700;line-height:1.35;min-width:0}
+.fp-r .d{font-family:var(--num);color:var(--steel);font-size:.7rem;white-space:nowrap;text-align:right}
+.fp-r .c{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.fp-ch{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:9px;background:#f1f3f5;color:#495057;white-space:nowrap}
+.fp-ch.cp{background:#ffe3e3;color:#c92a2a}.fp-ch.po{background:#d0ebff;color:#1864ab}.fp-ch.ok{background:#d3f9d8;color:#2b8a3e}
+.fp-ch.late{background:#fff0f6;color:#c2255c}.fp-ch.ahead{background:#e7f5ff;color:#1971c2}.fp-ch.no{background:#fff9db;color:#e67700}
+.fp-ev{grid-column:1/-1;font-size:.68rem;color:var(--ink2);background:#f8f9fa;border-radius:8px;padding:6px 8px;line-height:1.5}
 .vs-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 @media (max-width:720px){.vs-kpi{grid-template-columns:repeat(2,1fr)}}
 .vs-k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0}
@@ -1140,7 +1177,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 
 <!-- ============ 🗓️ 공정표 ============ -->
 <div class="pg" id="pgGantt">
-  <div class="k-seg" id="gSeg"><button class="on" data-gv="gantt">간트</button><button data-gv="list">단계별 목록</button><button data-gv="look">주간 공정</button><button data-gv="vs">📈 실적비교</button><button data-gv="config">⚙ 설정</button></div>
+  <div class="k-seg" id="gSeg"><button class="on" data-gv="gantt">간트</button><button data-gv="list">단계별 목록</button><button data-gv="look">주간 공정</button><button data-gv="vs">📈 실적비교</button><button data-gv="full">🗂 전체 공정</button><button data-gv="config">⚙ 설정</button></div>
   <div id="gvGantt">
     <div class="s-gtools">
       <div class="s-zoom" id="gZoom"><button data-z="8">좁게</button><button data-z="14" class="on">보통</button><button data-z="24">넓게</button></div>
@@ -1154,6 +1191,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
   <div id="gvList" style="display:none"></div>
   <div id="gvLook" style="display:none"></div>
   <div id="gvVs" style="display:none"></div>
+  <div id="gvFull" style="display:none"></div>
   <div id="gvConf" style="display:none">
     <div class="card">
       <div class="sec-t" style="margin-bottom:4px">기본 설정</div>
@@ -1737,7 +1775,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.32.0',
+  version : '6.33.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4641,6 +4679,11 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.33.0',d:'12/1',items:[
+    ['🗂','공정표 > 전체 공정','시공사 SD 공정표 전체 작업(1,149건)을 올려 두고, 매주 목요일 시공사 실적 공정표의 빨간 진도선을 자동으로 읽어 앞섬·지연을 쌓습니다. 일일작업 금일 작업도 공정표 작업에 자동 연결'],
+    ['📄','실적 공정표 엑셀','시공사 공정표 모양(공종 > 단위작업, 작업명 줄 + 막대 줄)에 일일작업 실적 막대와 빨간 진도선을 그려 넣은 실적 공정표'],
+    ['📝','실적비교 > 공정관리 리포트','CP 공정마다 착수·기간·완료가 어떻게 달라졌는지와 그 이유, 앞으로 3주 함께 챙길 주변 공정, 지연 리스크별 관리 방안. 개선 시나리오(공정별 단축 일수)를 넣으면 화입 변화를 계산'],
+    ['📊','임원 보고서 PPT','A4 가로·맑은 고딕 9~10장 — 종합 현황, CP 계획/실적·전망 간트, 공정 경위, 3주 전망, 리스크 관리, 개선 시나리오, 전체 공정 현황 (총괄 관리자)']]},
   {v:'6.32.0',d:'11/29',items:[
     ['📐','개선 간트형 ④ CP 기준 vs 실적','개선 간트형 엑셀에 시트 추가 — 처음 정한 크리티컬 패스 기준선과 실제(일일작업 금일 작업 판정)를 공정마다 두 줄 간트로 비교하고, 기준 일수·실제 일수·착수/완료 차이·예상 완료를 숫자로 정리. 중분류별 요약과 화입 예상 포함']]},
   {v:'6.31.0',d:'11/29',items:[
@@ -5478,11 +5521,11 @@ function sSim(){
 let sGv='gantt', sZoom=14, sCritOnly=false; const sCollapsed={};
 function sGanttView(){
   if(!sCalc) return;
-  ['gantt','list','look','vs','config'].forEach(v=>{ const el=$({gantt:'gvGantt',list:'gvList',look:'gvLook',vs:'gvVs',config:'gvConf'}[v]); el.style.display=sGv===v?'':'none'; });
+  ['gantt','list','look','vs','full','config'].forEach(v=>{ const el=$({gantt:'gvGantt',list:'gvList',look:'gvLook',vs:'gvVs',full:'gvFull',config:'gvConf'}[v]); el.style.display=sGv===v?'':'none'; });
   document.querySelectorAll('#gSeg [data-gv]').forEach(x=>x.classList.toggle('on',x.dataset.gv===sGv));
   $('sAddRow').style.display=sGv==='config'?'none':(isEditor()?'':'none');
   $('gAddAct').style.display=isEditor()?'':'none';
-  if(sGv==='gantt') sGantt(); else if(sGv==='list') sList(); else if(sGv==='look') sLook(); else if(sGv==='vs') vsView(); else sConfig();
+  if(sGv==='gantt') sGantt(); else if(sGv==='list') sList(); else if(sGv==='look') sLook(); else if(sGv==='vs') vsView(); else if(sGv==='full') fpView(); else sConfig();
 }
 /* ================= v6.29 📈 실적 비교 =================
  * 일일작업의 '금일' 작업 = 실적. 크리티컬 패스는 처음 정한 기준선(Baseline, 고정)을 바꾸지 않고 실적만 쌓아 비교한다(PMP 기준선 관리).
@@ -5629,6 +5672,7 @@ async function vsView(){
   const box=$('gvVs');
   if(!vsRecs){ if(vsLoading) return; vsLoading=true; box.innerHTML='<div class="k-empty">일일작업 실적을 불러오는 중…</div>';
     try{ await vsLoad(); }catch(e){ box.innerHTML=`<div class="k-empty">${esc(kErr(e))}</div>`; vsLoading=false; return; } vsLoading=false; }
+  if(!fpDoc&&!fpLoading){ try{ await fpLoad(); }catch(e){} } // v6.33: 리포트의 '함께 챙길 공정'용 전체 공정
   vsRender();
 }
 function vsRender(){
@@ -5647,6 +5691,7 @@ function vsRender(){
     +kpi(pulls.length?'good':need.length?'bad':'','기준 공정 실적 판정',`${nEv}<small> / ${J.length} 공정 실적 있음</small>`,`✓ 완료 ${nDone} · 진행 ${nRun} · ⏩ 당겨짐 ${pulls.length} · ⚠ 확인 필요 ${need.length}`)
     +`</div>`;
   h+=vsChart(S);
+  try{ h+=rpHTML(rpData()); }catch(e){ console.warn('[리포트]',e); h+=`<div class="vs-warn">공정관리 리포트를 만들지 못했습니다 — ${esc(e.message||e)}</div>`; } // v6.33
   // ⏩ 단축 가능성
   h+=`<div class="vs-h">⏩ 크리티컬 패스 단축 가능성 <small>기준 착수일보다 먼저 일일작업에 나온 공정 = 뒤 공정을 당겨서 한 작업</small></div>`;
   if(!pulls.length) h+=`<div class="paste-hint">지금은 기준 착수일보다 먼저 시작해 진행 중인 공정이 없습니다. 자동 판정에서 빠진 작업이 있으면 아래 표에서 공정을 눌러 직접 연결할 수 있습니다.</div>`;
@@ -5681,6 +5726,7 @@ function vsRender(){
     :'<div class="k-empty" style="margin:10px">해당하는 공정이 없습니다</div>';
   h+=`</div><div class="paste-hint" style="margin-top:8px">📘 지표: <b>SV·SPI</b>는 획득가치관리(EVM)의 일정 지표(실적÷계획, 1보다 크면 앞섬), <b>Earned Schedule</b>은 진도%를 '며칠 앞섬/늦음'으로 바꾼 값입니다. 기준선은 바꾸지 않고(Baseline 고정) 실적과의 차이·추세로 관리합니다. 일일작업의 <b>금일 작업</b>을 공정별 판정 규칙(작업명 낱말)으로 자동 연결해 실적으로 씁니다 — 처음 나온 날 = 착수, 최근 2일치에 안 나오면 마지막 날 = 완료, 근거가 없어도 뒤 공정이 시작됐으면 완료(추정). 공정표에 직접 넣은 실적이 있으면 그게 우선이고, 판정이 틀리면 공정을 눌러 작업을 <b>제외</b>하거나 직접 <b>연결</b>하세요(관리자).</div>`;
   box.innerHTML=h;
+  rpBind(box);
   box.querySelectorAll('[data-vsf]').forEach(b=>b.onclick=()=>{ vsFlt=b.dataset.vsf; vsRender(); });
   box.querySelectorAll('[data-vsa]').forEach(inp=>inp.onchange=async()=>{ if(!isEditor()) return; const id=inp.dataset.vsa, v=inp.value.trim();
     sPlan.dahead=sPlan.dahead||{}; if(v==='') delete sPlan.dahead[id]; else sPlan.dahead[id]=Math.max(0,+v||0);
@@ -6405,15 +6451,21 @@ function xBook(){
     const fx=o.fx||0, fy=o.fy||0;
     const pane=fx||fy?`<pane${fx?` xSplit="${fx}"`:''}${fy?` ySplit="${fy}"`:''} topLeftCell="${col(fx)}${fy+1}" activePane="${fx&&fy?'bottomRight':fx?'topRight':'bottomLeft'}" state="frozen"/>`:'';
     sheets.push({name:String(name).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31),xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>${o.cols?`<cols>${o.cols.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${sd}</sheetData>${o.merge&&o.merge.length?`<mergeCells count="${o.merge.length}">${o.merge.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}</worksheet>`}); };
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>${o.cols?`<cols>${o.cols.map((w,j)=>`<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${sd}</sheetData>${o.merge&&o.merge.length?`<mergeCells count="${o.merge.length}">${o.merge.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}${o.lines&&o.lines.length?'<drawing r:id="rId1"/>':''}</worksheet>`});
+    if(o.lines&&o.lines.length){ // v6.33: 진도선 등 선 도형
+      const cw=j=>(o.cols&&o.cols[j]!=null?o.cols[j]:8.43), rh=i=>((o.ht&&o.ht[i])||o.dh||16.5);
+      const P=(x,y)=>{ const c=Math.max(0,Math.floor(x+1e-9)), r=Math.max(0,Math.floor(y+1e-9)); return `<xdr:col>${c}</xdr:col><xdr:colOff>${Math.round((x-c)*Math.trunc(cw(c)*7+5)*9525)}</xdr:colOff><xdr:row>${r}</xdr:row><xdr:rowOff>${Math.round((y-r)*rh(r)*12700)}</xdr:rowOff>`; };
+      sheets[sheets.length-1].dr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${o.lines.map((l,k)=>{
+        const x1=Math.min(l.x1,l.x2), x2=Math.max(l.x1,l.x2), y1=Math.min(l.y1,l.y2), y2=Math.max(l.y1,l.y2), fh=(l.x2-l.x1)*(l.y2-l.y1)<0;
+        return `<xdr:twoCellAnchor><xdr:from>${P(x1,y1)}</xdr:from><xdr:to>${P(x2,y2)}</xdr:to><xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="${k+2}" name="선 ${k+1}"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr><xdr:spPr><a:xfrm${fh?' flipH="1"':''}><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${l.w||19050}"><a:solidFill><a:srgbClr val="${l.c||'FF0000'}"/></a:solidFill>${l.dash?`<a:prstDash val="${l.dash}"/>`:''}</a:ln></xdr:spPr></xdr:cxnSp><xdr:clientData/></xdr:twoCellAnchor>`; }).join('')}</xdr:wsDr>`; } };
   const blob=()=>{ const M='http://schemas.openxmlformats.org', bd=`<left style="thin"><color rgb="FFCED4DA"/></left><right style="thin"><color rgb="FFCED4DA"/></right><top style="thin"><color rgb="FFCED4DA"/></top><bottom style="thin"><color rgb="FFCED4DA"/></bottom><diagonal/>`;
     return xZip([
-      ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${M}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+      ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${M}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}${sheets.map((s,i)=>s.dr?`<Override PartName="/xl/drawings/drawing${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`:'').join('')}</Types>`],
       ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${M}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
       ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${M}/spreadsheetml/2006/main" xmlns:r="${M}/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
       ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${M}/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${M}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${M}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
       ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${M}/spreadsheetml/2006/main"><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${bd}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xf.length+1}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
-      ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s.xml])]); };
+      ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s.xml]), ...sheets.flatMap((s,i)=>s.dr?[[`xl/worksheets/_rels/sheet${i+1}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${M}/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${i+1}.xml"/></Relationships>`],[`xl/drawings/drawing${i+1}.xml`,s.dr]]:[])]); };
   const save=fname=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob()); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000); };
   return {S,add,blob,save,col};
 }
@@ -6525,6 +6577,605 @@ function dxBuildP(from,to,recs){
   if(sPlan&&sPlan.acts&&sPlan.base&&vsRecs){ try{ dxCpSheet(B); }catch(e){ console.warn('[엑셀 ④ CP 시트]',e); } } // v6.32
   return {B,fname:`G2R2_일일작업_개선간트_${dPlus(from)}~${dPlus(to)}.xlsx`};
 }
+/* ================= v6.33 🗂 전체 공정 =================
+ * 시공사 SD 공정표 전체 작업(정리본 '작업목록')과 매주 목요일 시공사가 보내는 실적 공정표의 빨간 진도선을 서버(master)에 쌓아
+ * ① 계획 대비 진행(진도선 앞섬·지연) ② 일일작업 금일 작업 ↔ 공정표 작업 자동 연결(실제 착수·진행) ③ 실적 공정표 엑셀(계획 막대 + 실적 막대 + 진도선)
+ * 엑셀은 외부 라이브러리 없이 읽는다(zip 풀기 = 브라우저 DecompressionStream). 올리기·엑셀 받기는 총괄 관리자만. */
+let fpDoc=null, fpLoading=false, fpErr='', fpM='now', fpQ='', fpG='', fpOpenG={}, fpOpenR=null, fpCache=null, fpBusy=false;
+const fpGNo=g=>{ const m=/#\s*(\d{4})/.exec(String(g||'')); return m?m[1]:''; };
+const fpGName=no=>(fpDoc&&fpDoc.plan&&fpDoc.plan.G&&fpDoc.plan.G[no])||(`#${no} ${CLASS_NAMES[no]||''}`).trim();
+const fpSer=v=>{ if(v==null||v==='') return ''; const n=+v; if(isFinite(n)&&n>20000&&n<80000) return sISO(Date.UTC(1899,11,30)+Math.round(n)*sDAY);
+  const m=/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(String(v)); return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''; };
+const fpXu=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#x([0-9a-f]+);/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+// xlsx(zip) 풀기 — xml·rels만
+async function fpUnzip(buf){
+  const u=new Uint8Array(buf), dv=new DataView(buf), td=new TextDecoder(); let e=u.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('엑셀(.xlsx) 파일이 아닙니다');
+  if(typeof DecompressionStream==='undefined') throw new Error('이 브라우저는 엑셀 읽기를 지원하지 않습니다 — 크롬·엣지 최신 버전에서 올려 주세요');
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const F={};
+  for(let i=0;i<n;i++){ if(dv.getUint32(p,true)!==0x02014b50) break;
+    const m=dv.getUint16(p+10,true), cs=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    const name=td.decode(u.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
+    if(!/\.(xml|rels)$/i.test(name)) continue;
+    const lo=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true), data=u.subarray(lo,lo+cs);
+    let raw=null; if(m===0) raw=data; else if(m===8) raw=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    if(raw) F[name]=td.decode(raw); }
+  return F;
+}
+function fpBook(F){
+  const rd=p=>F[String(p).replace(/^\/+/,'')]||'';
+  const rel=(base,xml,id)=>{ const m=new RegExp(`<Relationship\\b[^>]*Id="${id}"[^>]*>`).exec(xml); if(!m) return null; let t=(/Target="([^"]+)"/.exec(m[0])||[])[1]; if(!t) return null;
+    if(t.startsWith('/')) return t.slice(1); const parts=base.split('/'); parts.pop(); t.split('/').forEach(s=>{ if(s==='..') parts.pop(); else if(s!=='.') parts.push(s); }); return parts.join('/'); };
+  const wb=rd('xl/workbook.xml'), wbr=rd('xl/_rels/workbook.xml.rels');
+  const sheets=[...wb.matchAll(/<sheet\b([^>]*?)\/?>/g)].map(m=>({name:fpXu((/\bname="([^"]*)"/.exec(m[1])||[])[1]||''),hid:/state="(hidden|veryHidden)"/.test(m[1]),path:rel('xl/workbook.xml',wbr,(/r:id="([^"]*)"/.exec(m[1])||[])[1])})).filter(s=>s.path);
+  const sst=[...rd('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>fpXu([...m[1].matchAll(/<t\b[^>]*>([^<]*)<\/t>/g)].map(x=>x[1]).join('')));
+  const cIdx=s=>{ let n=0; for(const ch of s) n=n*26+ch.charCodeAt(0)-64; return n-1; };
+  const read=path=>{ const sx=rd(path), cells={}, rh={}, cw={};
+    const fmt=/<sheetFormatPr\b([^>]*)>/.exec(sx), defH=+(((fmt&&/defaultRowHeight="([\d.]+)"/.exec(fmt[1]))||[])[1]||15), defW=+(((fmt&&/defaultColWidth="([\d.]+)"/.exec(fmt[1]))||[])[1]||8.43);
+    [...sx.matchAll(/<col\b([^>]*)\/>/g)].forEach(m=>{ const a=+(/min="(\d+)"/.exec(m[1])||[0,1])[1], b=+(/max="(\d+)"/.exec(m[1])||[0,1])[1], w=+(/width="([\d.]+)"/.exec(m[1])||[0,defW])[1], h=/hidden="(1|true)"/.test(m[1]);
+      for(let i=a;i<=b&&i<a+3000;i++) cw[i-1]=h?0:w; });
+    for(const m of sx.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)){ const at=m[1], rr=/\br="(\d+)"/.exec(at); if(!rr) continue; const r=+rr[1]-1;
+      const h=/\bht="([\d.]+)"/.exec(at); rh[r]=/hidden="(1|true)"/.test(at)?0:h?+h[1]:defH;
+      if(m[2]) for(const c of m[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){ if(!c[2]) continue; const ref=/r="([A-Z]+)\d+"/.exec(c[1]); if(!ref) continue;
+        const t=(/\bt="(\w+)"/.exec(c[1])||[])[1]; let v=(/<v>([^<]*)<\/v>/.exec(c[2])||[])[1];
+        if(t==='inlineStr') v=[...c[2].matchAll(/<t\b[^>]*>([^<]*)<\/t>/g)].map(x=>x[1]).join(''); if(v==null) continue;
+        v=t==='s'?sst[+v]:fpXu(v); (cells[r]=cells[r]||{})[cIdx(ref[1])]=v; } }
+    return {sx,cells,rh,cw,defH,defW}; };
+  return {F,rd,rel,sheets,read};
+}
+// 정리본(작업목록·대기구간·진도선(실적) 시트) → {plan, L}
+function fpParseV6(B){
+  const sh=n=>B.sheets.find(s=>s.name.replace(/\s/g,'')===n);
+  const tl=sh('작업목록'); if(!tl) return null;
+  const tab=s=>{ if(!s) return {g:[],C:()=>null}; const R=B.read(s.path).cells, rs=Object.keys(R).map(Number).sort((a,b)=>a-b), H=R[rs[0]]||{}, col={};
+    Object.keys(H).forEach(c=>col[String(H[c]).replace(/\s/g,'')]=+c);
+    return {g:rs.slice(1).map(r=>R[r]), C:k=>{ const h=Object.keys(col).find(x=>x.startsWith(k)); return h==null?null:col[h]; }}; };
+  const {g,C}=tab(tl), v=(r,k)=>{ const c=C(k); return c==null||r[c]==null?'':String(r[c]).trim(); };
+  const G={}, T=[];
+  g.forEach(r=>{ const gn=fpGNo(v(r,'공종')), s=fpSer(v(r,'시작일')), f=fpSer(v(r,'종료일')); if(!gn||!s||!v(r,'하위작업')) return;
+    G[gn]=G[gn]||v(r,'공종').replace(/_?\[R\d+\]/,'').trim(); const k=v(r,'구분');
+    T.push([+v(r,'No')||T.length+1,gn,v(r,'분야'),v(r,'단위작업'),v(r,'하위작업'),s,f<s?s:f,/critical/i.test(k)?'c':/posco|조업/i.test(k)?'p':'',v(r,'비고'),+v(r,'원본')||0]); });
+  if(!T.length) throw new Error("'작업목록' 시트에서 작업을 읽지 못했습니다(머리 줄: 공종·단위작업·하위작업·시작일·종료일)");
+  const w=tab(sh('대기구간')), W=[];
+  w.g.forEach(r=>{ const gv=(k=>{ const c=w.C(k); return c==null||r[c]==null?'':String(r[c]).trim(); }); const gn=fpGNo(gv('공종')), s=fpSer(gv('시작일')), f=fpSer(gv('종료일')); if(gn&&s) W.push([gn,gv('단위작업'),s,f||s,gv('대기')]); });
+  const pr=tab(sh('진도선(실적)')), L={};
+  pr.g.forEach(r=>{ const gv=(k=>{ const c=pr.C(k); return c==null||r[c]==null?'':String(r[c]).trim(); }); const d=fpSer(gv('기준일')), dev=+gv('편차'); if(!d||!isFinite(dev)) return;
+    const gn=fpGNo(gv('공종')), un=gv('단위작업'), sb=gv('진도선'), t=T.find(x=>x[1]===gn&&x[3]===un&&x[4]===sb);
+    (L[d]=L[d]||{src:'정리본',items:[]}).items.push({r:t?t[9]:0,d:Math.round(dev*10)/10,a:sISO(sT(d)+Math.round(dev)*sDAY),n:t?t[0]:0,u:un,g:gn}); });
+  return {plan:{v:1,T,W,G},L};
+}
+// 시공사 실적 공정표(R1)의 빨간 진도선 판독 — 기준일마다 세로선(등뼈) + 꺾인 점(편차 = 등뼈에서 떨어진 일수, +앞섬 −지연)
+function fpProgParse(B){
+  const pick=B.sheets.find(s=>!s.hid&&/R\d/.test(s.name))||B.sheets.find(s=>!s.hid)||B.sheets[0]; if(!pick) throw new Error('시트를 찾지 못했습니다');
+  const S=B.read(pick.path), sx=S.sx; if(!sx) throw new Error('시트 내용을 읽지 못했습니다');
+  const colE=c=>Math.max(1,Math.trunc((S.cw[c]!=null?S.cw[c]:S.defW)*7+5))*9525, rowE=r=>Math.max(1,Math.round((S.rh[r]!=null?S.rh[r]:S.defH)*12700));
+  let c1=null; for(const r of Object.keys(S.cells).map(Number).sort((a,b)=>a-b)){ for(const c in S.cells[r]) if(String(S.cells[r][c]).trim()==='D+1'){ c1=+c; break; } if(c1!=null) break; }
+  if(c1==null) throw new Error("머리 줄에서 'D+1' 칸을 찾지 못했습니다 — 시공사 SD 공정표가 맞는지 확인해 주세요");
+  const dOf=c=>sISO(sT(SD_DAY1)+(c-c1)*sDAY);
+  const dRel=B.rd(pick.path.replace(/worksheets\/([^\/]+)$/,'worksheets/_rels/$1.rels')), did=(/<drawing r:id="([^"]+)"/.exec(sx)||[])[1];
+  const dx=did?B.rd(B.rel(pick.path,dRel,did)||''):''; if(!dx) throw new Error('도형(빨간 진도선)이 없는 파일입니다');
+  const P=(a,tag)=>{ const m=new RegExp(`<xdr:${tag}><xdr:col>(\\d+)</xdr:col><xdr:colOff>(-?\\d+)</xdr:colOff><xdr:row>(\\d+)</xdr:row><xdr:rowOff>(-?\\d+)</xdr:rowOff>`).exec(a); if(!m) return null;
+    const c=+m[1], r=+m[3]; return {x:c+(+m[2])/colE(c), y:r+(+m[4])/rowE(r)}; };
+  const segs=[];
+  for(const m of dx.matchAll(/<xdr:twoCellAnchor\b[^>]*>([\s\S]*?)<\/xdr:twoCellAnchor>/g)){ const a=m[1]; if(!/<xdr:cxnSp\b|<xdr:sp\b/.test(a)) continue;
+    const ln=/<a:ln\b[^>]*>([\s\S]*?)<\/a:ln>/.exec(a); if(!ln||!/srgbClr val="FF0000"/i.test(ln[1])) continue;
+    if(/prstDash val="(?!solid)/.test(ln[1])||!/prst="(line|straightConnector1)"/.test(a)) continue; // 점선·화살표 아닌 도형 제외
+    const f=P(a,'from'), t=P(a,'to'); if(!f||!t) continue; const xf=/<a:xfrm\b([^>]*)>/.exec(a)||['',''], fh=/flipH="1"/.test(xf[1]), fv=/flipV="1"/.test(xf[1]);
+    const p={x:fh?t.x:f.x,y:fv?t.y:f.y}, q={x:fh?f.x:t.x,y:fv?f.y:t.y};
+    if(Math.abs(p.y-q.y)<0.35) continue; // 가로 막대(크리티컬 패스 등)
+    segs.push([p,q]); }
+  const vx=[]; segs.forEach(([p,q])=>{ if(Math.abs(p.x-q.x)<0.15) vx.push({x:(p.x+q.x)/2,len:Math.abs(p.y-q.y)}); });
+  const cl=[]; vx.sort((a,b)=>a.x-b.x).forEach(v=>{ const g=cl.find(s=>Math.abs(s.x-v.x)<0.35); if(g){ g.sum+=v.x*v.len; g.len+=v.len; g.x=g.sum/g.len; } else cl.push({x:v.x,len:v.len,sum:v.x*v.len}); });
+  const sp=cl.filter(s=>s.len>=20).map(s=>({x:Math.round(s.x)}));
+  if(!sp.length) throw new Error('빨간 진도선(세로선)을 찾지 못했습니다');
+  const near=x=>sp.reduce((b,s)=>!b||Math.abs(s.x-x)<Math.abs(b.x-x)?s:b,null);
+  const out={}; sp.forEach(s=>out[s.x]={date:dOf(s.x-1),items:[]}); const seen=new Set();
+  segs.forEach(([p,q])=>{ if(Math.abs(p.x-q.x)<0.15) return;
+    const s=near(Math.abs(p.x-near(p.x).x)<=Math.abs(q.x-near(q.x).x)?p.x:q.x);
+    [p,q].forEach(v=>{ const dev=v.x-s.x; if(Math.abs(dev)<0.3) return; const r=Math.floor(v.y+0.02), k=s.x+'|'+r+'|'+Math.round(dev*10); if(seen.has(k)) return; seen.add(k);
+      let u=''; for(let z=r-1;z>=Math.max(0,r-14);z--){ const t=S.cells[z]&&S.cells[z][2]; if(t&&String(t).trim()){ u=String(t).trim().replace(/^[-\s>]+/,''); break; } }
+      out[s.x].items.push({r,d:Math.round(dev*10)/10,a:dOf(Math.floor(v.x-1e-6)),u}); }); });
+  return {sheet:pick.name,lines:Object.values(out).map(L=>({...L,items:L.items.sort((a,b)=>a.r-b.r)}))};
+}
+// 진도선 꺾인 점 → 작업목록 작업(원본 행 기준: 그 행보다 위에서 가장 가까운 단위작업 묶음 중 가리킨 날짜에 가장 가까운 하위작업)
+function fpMapItems(items){ const T=fpDoc.plan.T, rows=[...new Set(T.map(t=>t[9]).filter(Boolean))].sort((a,b)=>a-b);
+  items.forEach(it=>{ let base=null; for(const x of rows){ if(x<=it.r) base=x; else break; }
+    if(base==null||it.r-base>4){ it.n=0; return; }
+    let best=null, bs=1e9; T.forEach(t=>{ if(t[9]!==base) return; const d=it.a<t[5]?sDiff(it.a,t[5]):it.a>t[6]?sDiff(t[6],it.a):0; if(d<bs){ bs=d; best=t; } });
+    it.n=best?best[0]:0; if(best){ it.u=best[3]; it.g=best[1]; } });
+  return items; }
+async function fpLoad(){ const r=await kApi('master'); fpDoc={plan:r.plan||null,prog:r.prog&&r.prog.L?r.prog:{L:{}},planAt:r.plan_at||'',progAt:r.prog_at||''}; fpCache=null; }
+async function fpUpload(file){
+  const msg=$('fpMsg')||{}; if(!isOwner()){ toast('총괄 관리자만 올릴 수 있습니다'); return; } if(fpBusy) return; fpBusy=true;
+  msg.textContent=`${file.name} 읽는 중…`;
+  try{
+    const B=fpBook(await fpUnzip(await file.arrayBuffer())), v6=fpParseV6(B), L={...((fpDoc.prog&&fpDoc.prog.L)||{})}, now=rToday();
+    if(v6){
+      const nd=Object.keys(v6.L).sort();
+      if(!confirm(`공정표 정리본: 작업 ${v6.plan.T.length}건 · 대기 ${v6.plan.W.length}건${nd.length?` · 진도선 ${nd.map(sMD).join('·')}`:''}\n\n서버의 전체 공정을 이 파일로 바꿀까요? (이전본은 서버에 보관됩니다)`)){ msg.textContent='취소했습니다'; return; }
+      v6.plan.src=file.name; v6.plan.at=now;
+      await kApi('master',{key:'plan',data:v6.plan});
+      nd.forEach(d=>{ if(!L[d]) L[d]={...v6.L[d],at:now}; }); // 시공사 원본에서 읽은 날짜는 그대로 둠
+      if(nd.length) await kApi('master',{key:'prog',data:{L}});
+    } else {
+      if(!fpDoc.plan) throw new Error('먼저 공정표 정리본(작업목록 시트가 있는 엑셀)을 올려 주세요');
+      const r=fpProgParse(B); r.lines.forEach(x=>fpMapItems(x.items));
+      const desc=r.lines.map(x=>`${sMD(x.date)} 꺾인 곳 ${x.items.length}개(작업 연결 ${x.items.filter(i=>i.n).length})`).join('\n');
+      const rep=r.lines.filter(x=>L[x.date]).map(x=>sMD(x.date));
+      if(!confirm(`시공사 실적 공정표(${r.sheet}) 빨간 진도선:\n${desc}${rep.length?`\n\n이미 있는 ${rep.join('·')} 진도선은 이 파일 것으로 바꿉니다.`:''}\n\n저장할까요?`)){ msg.textContent='취소했습니다'; return; }
+      r.lines.forEach(x=>{ L[x.date]={src:file.name,at:now,items:x.items}; });
+      await kApi('master',{key:'prog',data:{L}});
+    }
+    await fpLoad(); fpRender(); if($('fpMsg')) $('fpMsg').textContent=`✓ ${file.name} 저장했습니다`; toast(`${file.name} 저장했습니다`);
+  }catch(e){ console.warn('[전체 공정 올리기]',e); msg.textContent=(e.status?kErr(e):(e.message||String(e))); }
+  finally{ fpBusy=false; }
+}
+// 일일작업 금일 작업 → 공정표 작업 자동 연결 + 상태
+function fpCalc(){
+  const T=fpDoc.plan.T, td=rToday(), days=vsRecs?vsDays:[], key=[fpDoc.planAt,fpDoc.progAt,days.length,days[days.length-1],td].join('|');
+  if(fpCache&&fpCache.key===key) return fpCache;
+  const ov=(A,X)=>{ if(!A.size) return 0; let h=0; A.forEach(b=>{ if(X.has(b)) h++; }); return h/A.size; };
+  const bS=T.map(t=>vsBg(vsNz(t[4]))), bU=T.map(t=>vsBg(vsNz(t[3]))), nS=T.map(t=>vsNz(t[4]).length), byG={}; T.forEach((t,i)=>(byG[t[1]]=byG[t[1]]||[]).push(i));
+  const A=T.map(()=>null);
+  days.forEach(d=>(vsRecs[d].today||[]).forEach(x=>{ if(!x||!x.task) return; const cand=byG[String(x.cls||'').trim()]; if(!cand) return;
+    const tb=vsBg(vsNz(x.task)); let best=-1, bs=0;
+    cand.forEach(i=>{ const t=T[i], out=d<t[5]?sDiff(d,t[5]):d>t[6]?sDiff(t[6],d):0; if(out>40) return;
+      const s1=ov(bS[i],tb), u=ov(bU[i],tb); if(s1<0.5||(nS[i]<5&&u<0.5)) return; // 하위작업 낱말이 절반 넘게 들어 있어야(짧은 이름 '가설'·'양생' 등은 단위작업도 맞아야)
+      const sc=s1+0.25*u-out*0.004; if(sc>bs){ bs=sc; best=i; } });
+    if(best>=0&&bs>=0.7){ const o=A[best]||(A[best]={days:[],ev:[]}); if(o.days[o.days.length-1]!==d) o.days.push(d); o.ev.push({d,x}); } }));
+  const last2=days[Math.max(0,days.length-2)];
+  const P=Object.keys(fpDoc.prog.L).sort(), lastP=P[P.length-1], byNo={}; T.forEach((t,i)=>byNo[t[0]]=i);
+  const info=T.map((t,i)=>{ const a=A[i], o={i,t,ps:t[5]>td?'plan':t[6]<td?'past':'now'};
+    if(a){ o.as=a.days[0]; o.al=a.days[a.days.length-1]; o.n=a.days.length; o.run=o.al>=last2; o.ds=sDiff(t[5],o.as); o.ev=a.ev; }
+    return o; });
+  P.forEach(d=>fpDoc.prog.L[d].items.forEach(it=>{ const i=byNo[it.n]; if(i!=null&&it.n){ info[i].pg=info[i].pg||{}; info[i].pg[d]=it.d; } }));
+  const first=days[0]||td, inWin=o=>o.t[5]<=sISO(sT(td)-2*sDAY)&&o.t[6]>=first;
+  const S={nNow:info.filter(o=>o.ps==='now').length, nNowSeen:info.filter(o=>o.ps==='now'&&o.a!==null&&o.run).length,
+    nLinked:info.filter(o=>o.as).length, nEarly:info.filter(o=>o.as&&o.ds<-1).length, nLateS:info.filter(o=>o.as&&o.ds>1).length,
+    miss:info.filter(o=>!o.as&&inWin(o)&&o.t[7]!=='p'), lastP, P};
+  S.nNowSeen=info.filter(o=>o.ps==='now'&&o.run).length;
+  if(lastP){ const it=fpDoc.prog.L[lastP].items; S.ahead=it.filter(x=>x.d>0).length; S.delay=it.filter(x=>x.d<0).length; S.worst=it.filter(x=>x.d<0).sort((a,b)=>a.d-b.d); S.best=it.filter(x=>x.d>0).sort((a,b)=>b.d-a.d); }
+  return fpCache={key,info,S,days};
+}
+async function fpView(){
+  const box=$('gvFull');
+  if(!fpDoc){ if(fpLoading) return; fpLoading=true; box.innerHTML='<div class="k-empty">전체 공정을 불러오는 중…</div>';
+    try{ await fpLoad(); fpErr=''; }catch(e){ fpErr=kErr(e); } fpLoading=false; }
+  if(fpDoc&&fpDoc.plan&&!vsRecs){ box.innerHTML='<div class="k-empty">일일작업 실적과 맞춰 보는 중…</div>'; try{ await vsLoad(); }catch(e){} }
+  fpRender();
+}
+const fpThu=()=>{ const t=sT(rToday()), w=new Date(t).getUTCDay(); return sISO(t-((w-4+7)%7)*sDAY); }; // 이번 주(지난) 목요일
+function fpRender(){
+  const box=$('gvFull'); if(sGv!=='full') return;
+  const own=isOwner(), td=rToday();
+  let h='';
+  if(own) h+=`<div class="card" style="margin-top:8px"><div class="sec-t" style="margin-bottom:4px">전체 공정 자료 <small style="font-weight:600;color:var(--steel)">총괄 관리자</small></div>
+    <div class="paste-hint">① <b>공정표 정리본</b>(작업목록·대기구간·진도선 시트가 있는 엑셀)을 한 번 올리고, ② 매주 목요일 시공사가 보내는 <b>실적 공정표</b>(빨간 진도선이 그려진 원본 엑셀)를 올리면 진도선을 자동으로 읽어 쌓습니다. 시공사가 공정표를 개정(R2 등)해 행 배치가 바뀌면 정리본을 다시 올려 주세요.</div>
+    <div class="fp-tools"><label class="btn ghost">📥 공정표 정리본 올리기<input type="file" class="fp-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+    <label class="btn ghost">📈 주간 실적(진도선) 올리기<input type="file" class="fp-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+    ${fpDoc&&fpDoc.plan?'<button class="btn" id="fpX">📄 실적 공정표 받기 (엑셀)</button>':''}</div><div class="paste-hint" id="fpMsg" style="margin-top:6px"></div></div>`;
+  if(!fpDoc||!fpDoc.plan){ box.innerHTML=h+`<div class="k-empty">${fpErr?esc(fpErr):own?'위에서 공정표 정리본 엑셀을 올리면 전체 공정이 보입니다':'아직 전체 공정이 없습니다 — 총괄 관리자가 공정표를 올리면 보입니다'}</div>`; fpBind(); return; }
+  const C=fpCalc(), S=C.S, T=fpDoc.plan.T, P=S.P, thu=fpThu();
+  const kpi=(cls,l,v,s)=>`<div class="vs-k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  h+=`<div class="paste-hint" style="margin-top:8px">시공사 SD 본공사 공정표 <b>전체 작업 ${T.length}건</b>(${esc(fpDoc.plan.src||'')}${fpDoc.planAt?' · '+esc(fpDoc.planAt.slice(0,10)):''}). 매주 목요일 시공사 실적의 <b>빨간 진도선</b>(+앞섬 −지연)과, 일일작업 <b>금일 작업</b>을 공정표 작업에 자동으로 연결한 실적을 함께 봅니다.</div>`;
+  h+=`<div class="vs-kpi">`
+    +kpi(S.lastP?(S.delay>S.ahead?'bad':'good'):'',`진도선 ${S.lastP?sMD(S.lastP)+'(목)':''}`,S.lastP?`앞섬 ${S.ahead}<small> · 지연 ${S.delay}</small>`:'—',S.lastP?(S.worst[0]?`가장 늦음: ${esc(S.worst[0].u||'')} ${S.worst[0].d}일`:'지연 없음'):'시공사 실적을 올리면 보입니다')
+    +kpi('','오늘 계획상 진행',`${S.nNow}<small>건</small>`,`그중 최근 일일작업에 나온 작업 ${S.nNowSeen}건`)
+    +kpi('','일일작업과 연결',`${S.nLinked}<small> / ${T.length}</small>`,`앞당겨 착수 ${S.nEarly} · 늦게 착수 ${S.nLateS} (2일 이상)`)
+    +kpi(S.miss.length?'bad':'good','일일작업 미확인',`${S.miss.length}<small>건</small>`,'계획상 시작했는데 금일 작업에 안 보임(POSCO 수행 제외)')+`</div>`;
+  if(S.lastP&&S.lastP<thu) h+=`<div class="vs-warn">이번 주 목요일(${sMD(thu)}) 실적이 아직 없습니다 — 최근 진도선 ${sMD(S.lastP)}${own?' · 위 📈 버튼으로 올려 주세요':''}</div>`;
+  if(S.lastP&&S.worst.length) h+=`<div class="vs-warn"><b>진도선 지연 (${sMD(S.lastP)})</b><br>${S.worst.slice(0,6).map(x=>`· ${esc(fpGName(x.g||'').replace(/^#\d+\s*/,''))} ${esc(x.u||'')} <b>${x.d}일</b>`).join('<br>')}${S.worst.length>6?`<br>… 외 ${S.worst.length-6}건`:''}</div>`;
+  if(P.length>1){ h+=`<div class="vs-h">주간 진도선 추이 <small>목요일마다 시공사 실적 기준</small></div><div class="fp-trend">${P.map(d=>{ const it=fpDoc.prog.L[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, sd=it.filter(x=>x.d<0).reduce((m,x)=>m+x.d,0);
+    return `<div><b>${sMD(d)}</b><span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><small>지연 합 ${Math.round(sd*10)/10}일</small></div>`; }).join('')}</div>`; }
+  // 필터
+  const M={now:'오늘 진행(계획)',seen:'일일작업 확인',pg:'진도선 표시',miss:'미확인',cp:'Critical Path',all:'전체'};
+  const gs=[...new Set(T.map(t=>t[1]))].sort();
+  h+=`<div class="vs-h">작업 목록 <small>작업을 누르면 일일작업 근거</small></div><div class="vs-flt">${Object.keys(M).map(k=>`<button class="mini-btn${fpM===k?' on':''}" data-fpm="${k}">${M[k]}</button>`).join('')}</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select><input class="f-input" id="fpQ" placeholder="작업명 찾기" value="${esc(fpQ)}"></div>`;
+  const q=fpQ.trim().toLowerCase(), missSet=new Set(S.miss.map(o=>o.i));
+  const ok=o=>{ const t=o.t; if(fpG&&t[1]!==fpG) return false; if(q&&!(t[3]+' '+t[4]).toLowerCase().includes(q)) return false;
+    return fpM==='all'||(fpM==='now'&&o.ps==='now')||(fpM==='seen'&&o.as)||(fpM==='pg'&&o.pg)||(fpM==='miss'&&missSet.has(o.i))||(fpM==='cp'&&t[7]==='c'); };
+  const sel=C.info.filter(ok), byG={}; sel.forEach(o=>(byG[o.t[1]]=byG[o.t[1]]||[]).push(o));
+  const many=fpM==='all'&&!q&&!fpG;
+  h+=Object.keys(byG).sort().map(g=>{ const L=byG[g], open=!many||fpOpenG[g];
+    let b=`<div class="fp-g"><div class="fp-gh" data-fpg="${g}"><span>${esc(fpGName(g))}</span><small>${L.length}건 ${open?'▲':'▼'}</small></div>`;
+    if(open){ let pu=null; L.forEach(o=>{ const t=o.t; if(t[3]!==pu){ pu=t[3]; b+=`<div class="fp-u">${esc(t[3])} <small>${esc(t[2])}</small></div>`; } b+=fpRow(o); }); }
+    return b+'</div>'; }).join('')||'<div class="k-empty">조건에 맞는 작업이 없습니다</div>';
+  box.innerHTML=h; fpBind();
+}
+function fpRow(o){ const t=o.t, td=rToday(), ch=[];
+  if(t[7]==='c') ch.push('<span class="fp-ch cp">Critical Path</span>'); if(t[7]==='p') ch.push('<span class="fp-ch po">POSCO·조업</span>');
+  ch.push(`<span class="fp-ch">${o.ps==='plan'?'예정':o.ps==='now'?'계획상 진행':'계획상 끝남'}</span>`);
+  if(o.as) ch.push(`<span class="fp-ch ok">일일작업 ${o.n}일 · ${sMD(o.as)}~${sMD(o.al)}${o.run?' 진행 중':''}</span>`+(o.ds<-1?`<span class="fp-ch ahead">${-o.ds}일 일찍 착수</span>`:o.ds>1?`<span class="fp-ch late">${o.ds}일 늦게 착수</span>`:''));
+  else if(o.ps!=='plan') ch.push('<span class="fp-ch no">일일작업 미확인</span>');
+  if(o.pg){ const d=Object.keys(o.pg).sort().pop(), v=o.pg[d]; ch.push(`<span class="fp-ch ${v<0?'late':'ahead'}">진도선 ${sMD(d)} ${v>0?'+':''}${v}일</span>`); }
+  const open=fpOpenR===o.i;
+  return `<div class="fp-r${open?' open':''}" data-fpr="${o.i}"><div class="n">${esc(t[4])}</div><div class="d">${sMD(t[5])}~${sMD(t[6])} · ${sDiff(t[5],t[6])+1}일</div><div class="c">${ch.join('')}</div>${open?`<div class="fp-ev">${o.ev?o.ev.slice(-10).map(e=>`${sMD(e.d)} [${esc(e.x.company||'')}] ${esc(e.x.task)}${e.x.progress?' · '+esc(e.x.progress):''}`).join('<br>'):'연결된 일일작업이 없습니다'}${t[8]?`<br><small>비고: ${esc(t[8])}</small>`:''}</div>`:''}</div>`; }
+function fpBind(){
+  document.querySelectorAll('#gvFull .fp-file').forEach(i=>i.onchange=()=>{ const f=i.files[0]; i.value=''; if(f) fpUpload(f); });
+  if($('fpX')) $('fpX').onclick=fpExport;
+  document.querySelectorAll('#gvFull [data-fpm]').forEach(b=>b.onclick=()=>{ fpM=b.dataset.fpm; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpg]').forEach(b=>b.onclick=()=>{ fpOpenG[b.dataset.fpg]=!fpOpenG[b.dataset.fpg]; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpr]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fpr; fpOpenR=fpOpenR===i?null:i; fpRender(); });
+  if($('fpG')) $('fpG').onchange=e=>{ fpG=e.target.value; fpRender(); };
+  if($('fpQ')) $('fpQ').onchange=e=>{ fpQ=e.target.value; fpRender(); };
+}
+// 실적 공정표 엑셀 — 시공사 공정표 모양(월·일·요일·SD D-Day 머리, 공종 > 단위작업, 작업명 줄 + 막대 줄) + 실적 막대 줄 + 빨간 진도선(도형)
+async function fpExport(){
+  const msg=$('fpMsg'); if(!isOwner()){ toast('총괄 관리자만 받을 수 있습니다'); return; }
+  try{ if(!vsRecs) await vsLoad(); const {B,fname}=fpBuildX(); B.save(fname); if(msg) msg.innerHTML=`✓ <b>${esc(fname)}</b> 받기`; }
+  catch(e){ console.warn('[실적 공정표]',e); if(msg) msg.textContent='엑셀을 만들지 못했습니다 — '+(e.message||e); }
+}
+function fpBuildX(){
+  const C=fpCalc(), PL=fpDoc.plan, T=PL.T, td=rToday(), B=xBook(), S=B.S, PG=fpDoc.prog.L, PD=Object.keys(PG).sort(), lastP=PD[PD.length-1];
+  const d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31'), d1=[S_FIRE,td,...T.map(t=>t[6])].sort().pop();
+  const days=dxDays(d0,d1), L=3, ci=d=>L+sDiff(d0,d), NC=L+days.length, W=d=>new Date(sT(d)).getUTCDay(), hol=sPlan?sHolSet(sPlan):new Set();
+  const sT1=S({b:1,sz:14}), sNote=S({sz:9,c:'868E96'}), sHd=S({b:1,sz:8,f:'DDEBF7',h:'center',bd:1}), sHdL=S({b:1,sz:9,f:'DDEBF7',bd:1});
+  const sDay=d=>S({b:1,sz:8,f:d===td?'FFC9C9':PG[d]?'FFE3E3':hol.has(d)?'FCE4EC':'DDEBF7',c:W(d)===0?'E03131':W(d)===6?'1C7ED6':'343A40',h:'center',bd:1});
+  const sG=S({b:1,sz:10,f:'D9E1F2'}), sU=S({sz:8,b:1}), sF=S({sz:8,c:'495057'}), sLab=S({sz:7,c:'343A40'}), sLabC=S({sz:7,c:'C92A2A',b:1}), sLabP=S({sz:7,c:'1864AB'}), sLabW=S({sz:7,c:'868E96'}), sAct=S({sz:7,c:'2B8A3E'});
+  const FILL={c:S({f:'FF0000'}),p:S({f:'9DC3E6'}),'':S({f:'404040'})}, sWait=S({f:'C8CCD0'}), sA1=S({f:'2F9E44'}), sA2=S({f:'B2F2BB'});
+  const rows=[], ht={}, merge=[], lines=[], blank=()=>Array(NC).fill(null);
+  const push=(r,h)=>{ rows.push(r); if(h) ht[rows.length-1]=h; return rows.length-1; };
+  const nP=C.info.filter(o=>o.as).length;
+  push([{v:'G2R2 SD 본공사 — 실적 공정표 (계획 대비 실적)',s:sT1}],24);
+  push([{v:`출력 ${td} · 공정표 ${PL.src||''} · 전체 작업 ${T.length}건 중 일일작업과 연결 ${nP}건 · 일일작업 ${C.days.length}일치(${sMD(C.days[0]||td)}~${sMD(C.days[C.days.length-1]||td)})${lastP?` · 시공사 진도선 ${PD.map(sMD).join('·')}`:''}`,s:sNote}]);
+  push([{v:'막대: 검정 = 일반 작업 · 빨강 = Critical Path · 하늘 = POSCO·조업 · 연회색 = 대기 · 초록(진) = 그날 일일작업 금일 작업에 나온 날 · 초록(연) = 처음~마지막으로 나온 날 사이 · 빨간 꺾은선 = 시공사 진도선(오른쪽 꺾임 앞섬, 왼쪽 지연 / 최근 것 진하게) · 파란 점선 = 오늘',s:sNote}]);
+  // 머리 4줄: 월 · 일 · 요일 · SD D-Day
+  const rM=push(blank()), rD=push(blank()), rW=push(blank()), rX=push(blank(),22);
+  [['구분',rM],['일',rD],['요일',rW],['SD D-Day',rX]].forEach(([v,r])=>{ rows[r][0]={v:'',s:sHdL}; rows[r][1]={v:'',s:sHdL}; rows[r][2]={v,s:sHdL}; });
+  let ms=0; days.forEach((d,i)=>{ const c=L+i; rows[rM][c]={v:i===ms?`${d.slice(0,4)}년 ${+d.slice(5,7)}월`:'',s:sHd}; rows[rD][c]={v:+d.slice(8),s:sDay(d)}; rows[rW][c]={v:dWd(d),s:sDay(d)}; rows[rX][c]={v:dPlus(d).replace('D+',''),s:sDay(d)};
+    const nx=days[i+1]; if(!nx||nx.slice(5,7)!==d.slice(5,7)){ if(i>ms) merge.push(`${B.col(L+ms)}${rM+1}:${B.col(c)}${rM+1}`); ms=i+1; } });
+  rows[rX][2]={v:'SD D-Day (D+ 숫자)',s:sHdL};
+  const FY=rows.length, yTop=FY;
+  // 크리티컬 패스 단계 줄(공정표 앱 기준선)
+  if(sPlan&&sPlan.base&&sPlan.base.dates){ const r0=push(blank(),12), r1=push(blank(),7); rows[r0][0]={v:'',s:sG}; rows[r0][1]={v:'CP',s:sG}; rows[r0][2]={v:'G2R2 PJT SD Critical Path (기준선)',s:sG};
+    S_PHASES.forEach(ph=>{ const ds=sPlan.acts.filter(a=>a.phase===ph.id).map(a=>sPlan.base.dates[a.id]).filter(Boolean); if(!ds.length) return;
+      const a=ds.map(x=>x[0]).sort()[0], b=ds.map(x=>x[1]).sort().pop(), n=sDiff(a,b)+1; if(ci(a)>=L) rows[r0][ci(a)]={v:`${ph.name}(${n})`,s:sLabC};
+      for(let d=a;d<=b;d=sISO(sT(d)+sDAY)) if(ci(d)>=L&&ci(d)<NC) rows[r1][ci(d)]={v:'',s:S({f:'C00000'})}; }); push(blank(),4); }
+  // 공종 > 단위작업
+  const unitRow={}, gs=[...new Set(T.map(t=>t[1]))].sort(); let un=0;
+  gs.forEach(g=>{ const r=push(blank(),16); rows[r][0]={v:'',s:sG}; rows[r][1]={v:'',s:sG}; rows[r][2]={v:`${fpGName(g)}  (${T.filter(t=>t[1]===g).length}건)`,s:sG}; for(let c=L;c<NC;c++) rows[r][c]={v:'',s:sG};
+    const units=[]; T.forEach(t=>{ if(t[1]!==g) return; let u=units.find(x=>x.n===t[3]&&x.f===t[2]); if(!u) units.push(u={n:t[3],f:t[2],ts:[]}); u.ts.push(t); });
+    units.forEach(u=>{ un++; const rl=push(blank(),12), rp=push(blank(),7), ra=push(blank(),7); push(blank(),3);
+      rows[rl][0]={v:un,s:S({sz:7,c:'868E96',h:'center'})}; rows[rl][1]={v:u.f,s:sF}; rows[rl][2]={v:u.n,s:sU}; rows[ra][2]={v:'   └ 실적 (일일작업)',s:sAct};
+      unitRow[g+'|'+u.n]=rp; u.ts.forEach(t=>unitRow['#'+t[0]]=rp);
+      (PL.W||[]).filter(w=>w[0]===g&&w[1]===u.n).forEach(w=>{ for(let d=w[2];d<=w[3];d=sISO(sT(d)+sDAY)) if(ci(d)>=L&&ci(d)<NC&&!rows[rp][ci(d)]) rows[rp][ci(d)]={v:'',s:sWait};
+        if(ci(w[2])>=L&&!rows[rl][ci(w[2])]) rows[rl][ci(w[2])]={v:`[대기] ${w[4]||''}`.trim(),s:sLabW}; });
+      u.ts.forEach(t=>{ const c0=ci(t[5]); rows[rl][c0]={v:t[4],s:t[7]==='c'?sLabC:t[7]==='p'?sLabP:sLab};
+        for(let d=t[5];d<=t[6];d=sISO(sT(d)+sDAY)) if(ci(d)<NC) rows[rp][ci(d)]={v:'',s:FILL[t[7]]};
+        const o=C.info[T.indexOf(t)]; if(o&&o.as){ const ev=new Set(o.ev.map(e=>e.d)); for(let d=o.as;d<=o.al;d=sISO(sT(d)+sDAY)) if(ci(d)>=L&&ci(d)<NC) rows[ra][ci(d)]={v:'',s:ev.has(d)?sA1:(rows[ra][ci(d)]&&rows[ra][ci(d)].s===sA1?sA1:sA2)}; } }); });
+  });
+  const yBot=rows.length;
+  // 진도선 도형: 기준일 칸 오른쪽 끝을 세로로 내려가다 꺾인 점(편차)에서 좌우로 꺾임
+  PD.forEach(d=>{ const sx=ci(d)+1; if(sx<=L||sx>NC) return; const latest=d===lastP, st={c:latest?'FF0000':'FF8787',w:latest?22225:12700,dash:latest?'':'dash'};
+    const pts=PG[d].items.map(it=>{ const r=(it.n&&unitRow['#'+it.n])!=null?unitRow['#'+it.n]:unitRow[(it.g||'')+'|'+(it.u||'')]; return r==null?null:{y:r+0.5,x:sx+it.d}; }).filter(Boolean).sort((a,b)=>a.y-b.y||a.x-b.x);
+    let cy=yTop; const seg=(x1,y1,x2,y2)=>lines.push({x1,y1,x2,y2,...st});
+    pts.forEach(p=>{ const a=Math.max(cy,p.y-1.6); if(a>cy) seg(sx,cy,sx,a); seg(sx,a,p.x,p.y); const b=p.y+1.6; seg(p.x,p.y,sx,b); cy=b; });
+    if(cy<yBot) seg(sx,cy,sx,yBot); });
+  if(ci(td)>=L&&ci(td)<NC) lines.push({x1:ci(td)+0.5,y1:yTop,x2:ci(td)+0.5,y2:yBot,c:'1C7ED6',w:12700,dash:'sysDash'});
+  B.add('실적 공정표',rows,{cols:[4,9,34].concat(days.map(()=>3.2)),fx:L,fy:FY,ht,merge,lines,dh:16.5});
+  // ② 작업별 실적
+  const sH=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1,w:1}), sC=S({bd:1,h:'center'}), sTx=S({bd:1}), sTw=S({bd:1,sz:9,w:1});
+  const nS=(v)=>S({bd:1,h:'center',b:v?1:0,c:v>0?'E03131':v<0?'1971C2':'495057'});
+  const H2=['No','공종','분야','단위작업','하위작업','구분','계획 시작','계획 종료','계획 일수','오늘 기준(계획)','실적 착수\n(일일작업)','최근 나온 날','나온 일수','착수 차이\n(+늦음)','실적 상태',`진도선\n${lastP?sMD(lastP):''}`,'일일작업 근거(최근)'];
+  const r2=[[{v:'G2R2 SD 본공사 — 작업별 계획 대비 실적',s:sT1}],[{v:'실적 = 일일작업 금일 작업을 공종(Class) + 작업명으로 자동 연결 · 진도선 = 시공사 실적 공정표 빨간 선(+앞섬 −지연, 일)',s:sNote}],H2.map(v=>({v,s:sH}))];
+  C.info.forEach(o=>{ const t=o.t, pv=o.pg&&lastP&&o.pg[lastP]!=null?o.pg[lastP]:'', e=o.ev&&o.ev[o.ev.length-1];
+    r2.push([{v:t[0],s:sC},{v:fpGName(t[1]),s:sTx},{v:t[2],s:sC},{v:t[3],s:sTx},{v:t[4],s:sTx},{v:{c:'Critical Path',p:'POSCO·조업','':'일반'}[t[7]],s:S({bd:1,h:'center',c:t[7]==='c'?'E03131':t[7]==='p'?'1864AB':'495057'})},
+      {v:t[5],s:sC},{v:t[6],s:sC},{v:sDiff(t[5],t[6])+1,s:sC},{v:o.ps==='plan'?'예정':o.ps==='now'?'진행 중':'끝남',s:sC},
+      {v:o.as||'',s:sC},{v:o.al||'',s:sC},{v:o.n||'',s:sC},{v:o.as?o.ds:'',s:nS(o.as?o.ds:0)},{v:o.as?(o.run?'진행 중':'최근 안 나옴'):(o.ps==='plan'?'':'미확인'),s:sC},
+      {v:pv,s:nS(pv===''?0:-pv)},{v:e?`${sMD(e.d)} [${e.x.company||''}] ${e.x.task}`:'',s:sTw}]); });
+  B.add('작업별 실적',r2,{cols:[5,14,6,30,40,11,10,10,6,9,10,10,6,8,10,8,50],fx:5,fy:3,ht:{0:24,2:30}});
+  // ③ 진도선
+  const r3=[[{v:'시공사 실적 공정표 — 빨간 진도선',s:sT1}],[{v:'기준일 = 시공사 실적 기준(목) · 편차 + 앞섬 − 지연(일) · 가리킨 날 = 진도선이 꺾여 닿은 날짜',s:sNote}],['기준일','편차(일)','상태','공종','단위작업','하위작업(연결)','계획 시작','계획 종료','가리킨 날','출처'].map(v=>({v,s:sH}))];
+  const byNo={}; T.forEach(t=>byNo[t[0]]=t);
+  PD.slice().reverse().forEach(d=>PG[d].items.slice().sort((a,b)=>a.d-b.d).forEach(it=>{ const t=byNo[it.n];
+    r3.push([{v:d,s:sC},{v:it.d,s:nS(-it.d)},{v:it.d>0?'앞섬':'지연',s:S({bd:1,h:'center',b:1,c:it.d>0?'1971C2':'E03131'})},{v:fpGName(it.g||(t&&t[1])||''),s:sTx},{v:it.u||'',s:sTx},{v:t?t[4]:'(연결 못 함)',s:sTx},{v:t?t[5]:'',s:sC},{v:t?t[6]:'',s:sC},{v:it.a||'',s:sC},{v:PG[d].src||'',s:S({bd:1,sz:8,c:'868E96'})}]); }));
+  B.add('진도선',r3,{cols:[11,8,7,16,34,40,10,10,10,24],fy:3,ht:{0:24}});
+  return {B,fname:`G2R2_SD_실적공정표_${td}.xlsx`};
+}
+
+/* ================= v6.33 📝 공정관리 리포트 · 임원 보고서(PPT) =================
+ * 크리티컬 패스(기준선 고정) 대비 실적(일일작업 판정)을 공정관리 관점으로 정리:
+ *  ① 경위 — 공정마다 착수·기간·완료가 기준보다 어떻게 달라졌고 그 이유(선행 공정·당겨서 작업·투입 업체)
+ *  ② 전망 — 실적을 반영해 다시 계산한 크리티컬 패스, 개선 시나리오(공정별 단축 일수 입력) 반영 화입
+ *  ③ 연관 공정 — 전체 공정표(시공사 SD 공정표)에서 CP 공정과 같은 시기·같은 부위·같은 장비(대기 구간)인 작업
+ *  ④ 리스크 — CP 착수 지연·기간 초과·진도선 지연(인근)·조기 착수 따른 준비 → 관리 방안
+ * 임원 보고서는 외부 라이브러리 없이 PPTX(OOXML)를 직접 만든다 — A4 가로, 글꼴 맑은 고딕. */
+const RP_PROC=[['① 감지','일일작업 금일 작업(매일)·목요일 시공사 진도선(주 1회)으로 착수·진척 이상을 찾는다'],['② 영향 판정','CP 공정인지, 남은 여유(Total Float)가 몇 일인지 — 여유 0 이하는 화입 직결'],
+  ['③ 원인 분석','4M(인력·장비·자재·작업방법) + POSCO 조업·기상·간섭으로 나눠 책임 부서 지정'],['④ 만회 대책','돌관(인원·장비 추가, 연장·야간), 작업 순서 변경·병행(FS→SS), 선행 준비 분리'],
+  ['⑤ 실행·추적','만회 계획의 일일 목표 물량을 일일작업 공정률로 점검, 주 2회 보고에 반영'],['⑥ 기준선 관리','기준선(Baseline)은 바꾸지 않고 예상 일정만 갱신 — 차이와 추세로 판단']];
+const RP_ACT={
+  late:['선행 작업 완료 조건(작업허가·안전시설·자재 반입) 당일 점검 후 착수일 확정','인원·장비 추가 투입(돌관) 또는 2교대/야간 작업 검토','후속 공정 사전 준비를 병행(SS 전환) 가능한지 협력사와 협의','만회 계획(일일 목표 물량) 수립 → 일일작업 공정률로 매일 점검'],
+  long:['일일 공정률 추세로 잔여 물량·완료일 재산정','병목 장비(크레인·Jet Lance·압쇄기 등) 추가 배치 검토','연장·야간 작업과 작업구역 분할(동시 작업면 확대) 검토','완료 예정일 확정 후 후속 CP 착수 준비 시점 조정'],
+  near:['CP 작업장과 동선·양중(크레인)·화기 간섭 여부 확인','지연 원인(자재·인력·POSCO 조업)별 담당 지정 후 회복 일정 받기','다음 목요일 진도선에서 회복 여부 확인','CP에 영향 가능하면 C.P회의 안건으로 상정'],
+  early:['앞당겨진 만큼 후속 공정의 자재·장비·인원 투입 시점 당기기','검측·검사(품질) 일정 앞당겨 확보','동시 작업 증가에 따른 상하 동시작업·화기작업 안전관리 강화'],
+  fire:['화입 영향 공정의 만회 계획을 임원 보고 안건으로 상정','CP 잔여 공정 중 단축 가능 공정(병행·돌관) 선정 → 개선 시나리오로 효과 검토','주 2회 보고에서 예상 화입 추세 추적']};
+function rpData(){
+  const t=rToday(), J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA), fin=FC.fin, fire0=sPlan.base.fire||S_FIRE;
+  const SC=(sPlan.dscen||[]).filter(x=>x&&sA(x.id)&&+x.days); let FS=null;
+  if(SC.length){ const delay={}; SC.forEach(x=>delay[x.id]=(delay[x.id]||0)-(+x.days)); FS=sRun(sPlan,DA,{delay}); }
+  const S=vsCurve(), L=S[S.length-1]||null, ES=vsES(S), by={}; J.forEach(o=>by[o.a.id]=o);
+  const fd=(R,id)=>{ const r=R&&R.R[id]; return r?[R.cal[r.es],R.cal[r.ef]]:null; };
+  const pred=a=>{ const p=(a.preds||[])[0]; return p?by[p.id]:null; };
+  // ① 경위
+  const hist=J.filter(o=>o.s0||o.k==='done'||o.k==='implied').map(o=>{ const a=o.a, bd=sDiff(o.b[0],o.b[1])+1, f=o.k==='done'?o.f0:null;
+    const ad=f&&o.s0?sDiff(o.s0,f)+1:o.s0?sDiff(o.s0,t)+1:null, ds=o.s0?sDiff(o.b[0],o.s0):null, df=f?sDiff(o.b[1],f):null, dd=f&&ad!=null?ad-bd:null;
+    const cos=o.E?[...new Map(o.E.ev.filter(e=>e.x.company).map(e=>[dCo(e.x.company).replace(/주식회사/g,''),e.x.company.replace(/㈜|\(주\)/g,'').trim()])).values()]:[], P=pred(a), why=[];
+    if(o.k==='implied') why.push(`일일작업에는 안 나왔지만 뒤 공정 '${o.by.a.name}'이(가) ${sMD(o.by.s0)} 시작 → 완료로 봄`);
+    if(ds!=null&&ds<0){ if(P&&P.k==='done'&&P.f0&&sDiff(P.b[1],P.f0)<0) why.push(`선행 '${P.a.name}'이(가) ${-sDiff(P.b[1],P.f0)}일 일찍 끝나 ${-ds}일 앞당겨 착수`);
+      else if(P&&P.s0&&o.s0<=(P.f0||t)) why.push(`선행 '${P.a.name}'과(와) 겹쳐 병행 — ${-ds}일 앞당겨 착수`); else why.push(`기준보다 ${-ds}일 앞당겨 착수`); }
+    if(ds!=null&&ds>0){ if(P&&P.k==='done'&&P.f0&&sDiff(P.b[1],P.f0)>0) why.push(`선행 '${P.a.name}' 완료가 ${sDiff(P.b[1],P.f0)}일 늦어 ${ds}일 늦게 착수`); else why.push(`${ds}일 늦게 착수 — 원인 확인 필요(자재·장비·인원·간섭)`); }
+    if(dd!=null&&dd<0) why.push(`기간 ${-dd}일 단축(기준 ${bd}일 → 실제 ${ad}일)`);
+    if(dd!=null&&dd>0) why.push(`기간 ${dd}일 증가(기준 ${bd}일 → 실제 ${ad}일)${ds!=null&&ds<0?' — 일찍 시작해 작업 기간이 길어진 형태':''}`);
+    if(!f&&o.s0&&ad>bd) why.push(`진행 ${ad}일째 — 기준 기간 ${bd}일 초과`);
+    if(cos.length) why.push(`투입: ${cos.slice(0,3).join(', ')}${cos.length>3?' 외':''} · 금일 작업 근거 ${o.E.n}일`);
+    return {o,id:a.id,name:a.name,cp:!!a.cp,b0:o.b[0],b1:o.b[1],bd,s:o.s0,f,ad,ds,df,dd,k:o.k,cos,why,fc:fd(FC,a.id)}; });
+  const done=hist.filter(h=>h.f), sDs=done.reduce((m,h)=>m+(h.ds||0),0), sDd=done.reduce((m,h)=>m+(h.dd||0),0), fireD=sDiff(fire0,fin), fireS=FS?sDiff(fire0,FS.fin):null;
+  // ② 전망 + ③ 연관 공정
+  const FPL=fpDoc&&fpDoc.plan, Ttot=FPL?FPL.T:[], W=FPL?FPL.W||[]:[], PG=fpDoc&&fpDoc.prog?fpDoc.prog.L:{}, PD=Object.keys(PG||{}).sort(), lastP=PD[PD.length-1];
+  const lastItems=lastP?PG[lastP].items:[];
+  const near=(a,w0,w1,b0,b1)=>{ if(!FPL) return {rel:[],newov:[],wait:[],pg:[]};
+    const rel=Ttot.map(x=>{ if(x[6]<w0||x[5]>w1) return null; const sim=vsScore(a.name,x[3]+' '+x[4]), sc=sim+(x[1]==='1000'?0.12:0)+(x[7]==='c'?0.25:0); return sc>=0.45?{x,sc,sim}:null; }).filter(Boolean).sort((p,q)=>q.sc-p.sc);
+    const newov=(b0&&Math.abs(sDiff(b0,w0))>=5)?Ttot.filter(x=>(x[7]==='p'||(x[7]==='c'&&vsScore(a.name,x[4])<0.5))&&!(x[6]<w0||x[5]>w1)&&(x[6]<b0||x[5]>b1)).slice(0,4):[]; // 일정이 크게 바뀌어 새로 겹치는 POSCO·조업 / 다른 CP 작업
+    const wait=W.filter(w=>!(w[3]<w0||w[2]>w1)&&sDiff(w[2],w[3])<=30).slice(0,3); // 긴 대기(대형 크레인 상주 등)는 늘 겹쳐서 뺌
+    const pg=lastItems.filter(it=>it.d<0&&it.n).map(it=>({it,x:Ttot.find(x=>x[0]===it.n)})).filter(z=>z.x&&!(z.x[6]<sISO(sT(w0)-7*sDAY)||z.x[5]>w1)&&(z.x[1]==='1000'||vsScore(a.name,z.x[3]+' '+z.x[4])>=0.4));
+    return {rel:rel.slice(0,5),newov,wait,pg}; };
+  const next=sPlan.acts.filter(a=>by[a.id]&&!['done','implied','before'].includes(by[a.id].k)).map(a=>{ const o=by[a.id], f=fd(FC,a.id); if(!f||f[0]>sISO(sT(t)+21*sDAY)) return null;
+    const r=FC.R[a.id], fs=FS?fd(FS,a.id):null, sh=sDiff(o.b[0],f[0]), w0=sISO(sT(f[0])-3*sDAY), w1=sISO(sT(f[1])+3*sDAY), N=near(a,w0,w1,o.b[0],o.b[1]), chk=[];
+    if(sh<0) chk.push(`기준(${sMD(o.b[0])})보다 ${-sh}일 빨리 착수 예상 → 자재·장비·인원·작업허가 준비를 ${sMD(f[0])} 이전으로`);
+    if(sh>0) chk.push(`기준보다 ${sh}일 늦게 착수 예상 → 선행 공정 만회 또는 이 공정 기간 단축 필요`);
+    if(r&&r.tf<=0) chk.push(`여유 ${r.tf}일 — 하루 지연이 곧 화입 지연`); else if(r&&r.tf<=2) chk.push(`여유 ${r.tf}일뿐 — 착수 전날 준비 상태 확인`);
+    if(N.wait.length) chk.push(`시공사 공정표상 작업 대기(중단) 구간과 겹침: ${N.wait.map(w=>w[1]+(w[4]?`(${w[4]})`:'')).join(', ')} — 작업장 사용 순서·재개 시점 확인`);
+    if(N.newov.length) chk.push(`일정이 바뀌어 새로 겹치는 작업: ${N.newov.map(x=>x[4]+(x[7]==='p'?'(POSCO)':'')).slice(0,3).join(', ')} — 동시작업 간섭(상하·화기·양중) 점검, POSCO 수행 작업은 조업 협의`);
+    if(N.pg.length) chk.push(`진도선 지연 중인 연관 작업: ${N.pg.map(z=>`${z.x[4]}(${z.it.d}일)`).slice(0,3).join(', ')}`);
+    if(o.k==='pull') chk.push(`이미 ${sMD(o.s0)}부터 당겨서 진행 중 — 완료 인정 기준(검측·품질) 미리 협의`);
+    return {a,o,f,fs,sh,tf:r?r.tf:null,N,chk,sc:SC.filter(x=>x.id===a.id)}; }).filter(Boolean).sort((p,q)=>p.f[0]<q.f[0]?-1:1);
+  // ④ 리스크
+  const risks=[];
+  if(fireD>0) risks.push({lv:'상',area:'화입',title:`예상 화입 ${sMD(fin)} — 기준보다 ${fireD}일 늦음`,detail:'일일작업 실적으로 다시 계산한 크리티컬 패스 기준',act:RP_ACT.fire});
+  J.filter(o=>o.a.cp&&(o.k==='late'||o.k==='nostart')).forEach(o=>risks.push({lv:'상',area:'CP',title:`${o.a.name} ${o.k==='late'?o.ds+'일 늦게 착수':'착수 근거 없음'}`,detail:`기준 ${sMD(o.b[0])}~${sMD(o.b[1])}${o.k==='nostart'?' · 일일작업에 해당 작업이 안 보임(작업명이 달라 빠졌을 수도 있음)':''}`,act:RP_ACT.late}));
+  hist.filter(h=>!h.f&&h.s&&h.ad>h.bd).forEach(h=>risks.push({lv:'상',area:'CP',title:`${h.name} 진행 ${h.ad}일째 (기준 ${h.bd}일)`,detail:`${sMD(h.s)} 착수${h.ds<0?` · ${-h.ds}일 일찍 시작`:''} — 남은 물량에 따라 후속 공정 착수 영향`,act:RP_ACT.long}));
+  hist.filter(h=>h.f&&h.dd>0).slice(-3).forEach(h=>risks.push({lv:'중',area:'CP',title:`${h.name} 기간 ${h.dd}일 증가`,detail:`기준 ${h.bd}일 → 실제 ${h.ad}일 · 완료는 기준 대비 ${h.df>0?h.df+'일 늦음':h.df<0?(-h.df)+'일 빠름':'같음'} — 같은 유형 작업(다음 철거·발파)의 기간 산정에 반영`,act:RP_ACT.long.slice(0,2)}));
+  const nearCP=it=>{ const x=Ttot.find(z=>z[0]===it.n); return x&&(x[1]==='1000'||x[7]==='c'); };
+  lastItems.filter(it=>it.d<=-3).sort((p,q)=>p.d-q.d).slice(0,6).forEach(it=>{ const x=Ttot.find(z=>z[0]===it.n), cp=nearCP(it);
+    risks.push({lv:cp||it.d<=-7?'중':'하',area:cp?'CP 인근':'인근 공정',title:`${fpGName(it.g||(x&&x[1])||'').replace(/^#\d+\s*/,'')} ${it.u||''} ${it.d}일 (진도선 ${sMD(lastP)})`,detail:x?`가리킨 작업: ${x[4]} · 계획 ${sMD(x[5])}~${sMD(x[6])}`:'시공사 진도선 기준',act:RP_ACT.near}); });
+  J.filter(o=>o.k==='pull'||(o.k==='early'&&o.ds<=-3)).forEach(o=>risks.push({lv:'하',area:'준비',title:`${o.a.name} ${-o.ds}일 앞당겨 진행 중`,detail:'후속 공정 준비 시점도 함께 당겨야 효과가 남음',act:RP_ACT.early}));
+  const LVO={상:0,중:1,하:2}; risks.sort((p,q)=>LVO[p.lv]-LVO[q.lv]);
+  // 단계(Phase)별 기준·전망
+  const phase=S_PHASES.map(ph=>{ const ids=sPlan.acts.filter(a=>a.phase===ph.id).map(a=>a.id); const bs=ids.map(id=>sPlan.base.dates[id]).filter(Boolean); if(!bs.length) return null;
+    const rg=R=>{ const v=ids.map(id=>fd(R,id)).filter(Boolean); return v.length?[v.map(x=>x[0]).sort()[0],v.map(x=>x[1]).sort().pop()]:null; };
+    const ac=ids.map(id=>by[id]).filter(o=>o&&o.s0).map(o=>o.s0).sort()[0]||null, dn=ids.every(id=>by[id]&&['done','implied'].includes(by[id].k));
+    return {ph,b:[bs.map(x=>x[0]).sort()[0],bs.map(x=>x[1]).sort().pop()],f:rg(FC),fs:FS?rg(FS):null,as:ac,done:dn}; }).filter(Boolean);
+  // 전체 공정(공종별)
+  let full=null; if(FPL&&vsRecs){ const C=fpCalc(); full={C,gs:[...new Set(Ttot.map(x=>x[1]))].sort().map(g=>{ const I=C.info.filter(o=>o.t[1]===g), it=lastItems.filter(x=>(x.g||'')===g);
+    return {g,n:I.length,now:I.filter(o=>o.ps==='now').length,seen:I.filter(o=>o.ps==='now'&&o.run).length,linked:I.filter(o=>o.as).length,late:it.filter(x=>x.d<0).length,ahead:it.filter(x=>x.d>0).length,worst:it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d)[0]||null}; }),PD,PG}; }
+  const R={t,J,DA,FC,FS,SC,fin,fire0,fireD,fireS,S,L,ES,hist,done,sDs,sDd,next,risks,phase,full,lastP,
+    nDone:J.filter(o=>o.k==='done'||o.k==='implied').length,nRun:J.filter(o=>['pull','early','ok','late'].includes(o.k)).length,nAll:J.length};
+  R.msg=rpMsgs(R); return R;
+}
+function rpMsgs(R){ const m=[], L=R.L;
+  m.push(`예상 화입 ${sFmt(R.fin)} — 기준(${sMD(R.fire0)}) 대비 ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}${R.FS?` · 개선 시나리오 반영 시 ${sMD(R.FS.fin)}(${R.fireS<0?(-R.fireS)+'일 빠름':R.fireS>0?R.fireS+'일 늦음':'기준대로'})`:''}`);
+  if(L) m.push(`공사진도 실적 ${L.a}% / 계획 ${L.p}% (SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p${R.ES?` · 일정 환산 약 ${Math.abs(R.ES.off)}일 ${R.ES.off>=0?'앞섬':'늦음'}`:''})`);
+  m.push(`크리티컬 패스 ${R.nAll}개 중 완료 ${R.nDone} · 진행 ${R.nRun} — 완료 공정 착수 합계 ${R.sDs<=0?(-R.sDs)+'일 앞당김':R.sDs+'일 늦음'}, 기간 합계 ${R.sDd>0?R.sDd+'일 증가':R.sDd<0?(-R.sDd)+'일 단축':'변화 없음'}`);
+  const run=R.hist.filter(h=>!h.f&&h.s); if(run.length) m.push(`진행 중: ${run.map(h=>`${h.name}(${sMD(h.s)}~, ${h.ad}일째${h.ds<0?` · ${-h.ds}일 조기`:h.ds>0?` · ${h.ds}일 지연`:''})`).join(' / ')}`);
+  if(R.lastP&&R.full){ const it=fpDoc.prog.L[R.lastP].items; m.push(`시공사 진도선(${sMD(R.lastP)}) 앞섬 ${it.filter(x=>x.d>0).length} · 지연 ${it.filter(x=>x.d<0).length}건 — 지연은 주로 ${[...new Set(it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,3).map(x=>fpGName(x.g||'').replace(/^#\d+\s*/,'')))].join('·')}`); }
+  const hi=R.risks.filter(r=>r.lv==='상'); m.push(hi.length?`관리 필요(상) ${hi.length}건: ${hi.slice(0,2).map(r=>r.title).join(' / ')}`:'현재 화입에 직결되는 지연(상)은 없음 — 앞당긴 공정의 후속 준비가 관건');
+  return m; }
+// ---------- 실적비교 화면 리포트 ----------
+function rpHTML(R){
+  const own=isOwner(), ed=isEditor(), sg=v=>v==null?'':v>0?`+${v}`:`${v}`;
+  let h=`<div class="vs-h">📝 공정관리 리포트 <small>${sFmt(R.t)} ${dPlus(R.t)} · 기준선 고정 · 일일작업 실적 반영</small></div><div class="rp">`;
+  if(own) h+=`<div class="rp-tools"><button class="btn" id="rpPpt">📊 임원 보고서 PPT 받기</button><button class="btn ghost" id="rpCopy">📋 요약 복사(카톡)</button></div>`;
+  h+=`<div class="rp-box"><b>핵심 요약</b><ul>${R.msg.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  // 개선 시나리오
+  const cand=sPlan.acts.filter(a=>{ const o=R.J.find(z=>z.a.id===a.id); return o&&!['done','implied','before'].includes(o.k); });
+  h+=`<div class="rp-box"><b>🛠 개선 시나리오</b> <small>공정별로 앞으로 줄일(＋) 또는 늘어날(－) 일수를 넣으면 크리티컬 패스를 다시 계산해 보고서 '실적·전망' 간트에 반영합니다 — 기준선은 그대로</small>
+    ${(sPlan.dscen||[]).length?`<table class="rp-t"><tr><th>공정</th><th>일수</th><th>개선 내용</th><th></th></tr>${(sPlan.dscen||[]).map((x,i)=>{ const a=sA(x.id); return `<tr><td>${a?esc(a.id+' '+a.name):'(없는 공정)'}</td><td>${+x.days>0?'−'+x.days+'일 단축':'+'+(-x.days)+'일'}</td><td>${esc(x.note||'')}</td><td>${ed?`<button class="mini-btn" data-rpx="${i}">✕</button>`:''}</td></tr>`; }).join('')}</table>`:''}
+    ${R.FS?`<div class="rp-eff">시나리오 반영 시 예상 화입 <b>${sMD(R.fin)} → ${sMD(R.FS.fin)}</b> (${sDiff(R.fin,R.FS.fin)<0?(-sDiff(R.fin,R.FS.fin))+'일 단축':sDiff(R.fin,R.FS.fin)>0?sDiff(R.fin,R.FS.fin)+'일 늘어남':'변화 없음 — 크리티컬 패스가 아닌 공정이거나 다른 공정이 더 길어 효과가 없음'})</div>`:''}
+    ${ed?`<div class="rp-add"><select class="f-input" id="rpA">${cand.map(a=>`<option value="${a.id}">${esc(a.id+' '+a.name)}</option>`).join('')}</select><input class="f-input" id="rpD" type="number" step="1" placeholder="단축 일수(−는 지연)" style="width:150px;flex:none"><input class="f-input" id="rpN" placeholder="개선 내용 (예: 2교대 전환, 크레인 1대 추가)"><button class="mini-btn" id="rpAdd">＋ 추가</button></div>`:''}</div>`;
+  // ① 경위
+  h+=`<div class="rp-sec">① 지금의 공정이 된 경위 <small>완료·진행 중인 기준 공정 — 착수·기간·완료가 기준보다 어떻게 달라졌나</small></div>`;
+  h+=`<div class="rp-box">완료 ${R.done.length}개 공정 합계: 착수 <b>${R.sDs<=0?(-R.sDs)+'일 앞당김':R.sDs+'일 늦음'}</b> · 기간 <b>${R.sDd>0?R.sDd+'일 증가':R.sDd<0?(-R.sDd)+'일 단축':'변화 없음'}</b> → 남은 공정을 기준 기간대로 하면 예상 화입 <b>${sMD(R.fin)}</b>(${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}).
+    ${R.sDs<0&&R.sDd>0?' 대부분 일찍 시작했지만 작업 기간이 기준보다 길어져, 조기 착수 효과 일부가 기간 증가로 상쇄된 흐름입니다.':''}</div>`;
+  h+=R.hist.map(x=>`<div class="rp-act"><div class="t">${x.cp?'<span class="s-pill crit">CP</span>':''}${esc(x.id+' '+x.name)} <span class="vs-chip ${x.k}">${VS_K[x.k]}</span></div>
+    <div class="d">기준 ${sMD(x.b0)}~${sMD(x.b1)} (${x.bd}일) → 실제 ${x.s?sMD(x.s):'—'}~${x.f?sMD(x.f):x.s?'진행 중':'—'}${x.ad?` (${x.ad}일${x.f?'':'째'})`:''}
+    ${x.ds!=null?` · 착수 <b class="${x.ds<0?'g':x.ds>0?'r':''}">${sg(x.ds)}일</b>`:''}${x.dd!=null?` · 기간 <b class="${x.dd<0?'g':x.dd>0?'r':''}">${sg(x.dd)}일</b>`:''}${x.df!=null?` · 완료 <b class="${x.df<0?'g':x.df>0?'r':''}">${sg(x.df)}일</b>`:''}</div>
+    <ul>${x.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`).join('');
+  // ② 전망·연관
+  h+=`<div class="rp-sec">② 앞으로 3주 크리티컬 패스 전망 · 함께 챙길 공정 <small>실적 반영 재계산 일정 · 전체 공정표(시공사 SD) 기준 연관 작업</small></div>`;
+  h+=R.next.length?R.next.map(n=>`<div class="rp-act"><div class="t">${esc(n.a.id+' '+n.a.name)} <span class="vs-chip ${n.sh<0?'early':n.sh>0?'late':'ok'}">${n.sh<0?(-n.sh)+'일 빠름':n.sh>0?n.sh+'일 늦음':'기준대로'}</span>${n.tf!=null?` <small>여유 ${n.tf}일</small>`:''}</div>
+    <div class="d">기준 ${sMD(n.o.b[0])}~${sMD(n.o.b[1])} → 전망 <b>${sMD(n.f[0])}~${sMD(n.f[1])}</b>${n.fs&&(n.fs[0]!==n.f[0]||n.fs[1]!==n.f[1])?` · 개선 반영 ${sMD(n.fs[0])}~${sMD(n.fs[1])}`:''}</div>
+    ${n.chk.length?`<ul>${n.chk.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+    ${n.N.rel.length?`<div class="rp-nb"><b>함께 챙길 공정</b> ${n.N.rel.map(z=>`<span>${z.x[7]==='c'?'★':''}${esc(fpGName(z.x[1]).replace(/^#\d+\s*/,''))} · ${esc(z.x[4])} <small>${sMD(z.x[5])}~${sMD(z.x[6])}</small></span>`).join('')}</div>`:''}</div>`).join('')
+    :'<div class="paste-hint">3주 안에 시작하는 크리티컬 패스 공정이 없습니다</div>';
+  if(!fpDoc||!fpDoc.plan) h+=`<div class="paste-hint">'🗂 전체 공정' 탭에 시공사 공정표가 올라가 있으면 공정마다 같은 시기·같은 부위 작업을 함께 보여 줍니다</div>`;
+  // ③ 리스크·관리
+  h+=`<div class="rp-sec">③ 지연 리스크와 관리 방안 <small>CP 및 인근 공정 · 등급 상(화입 직결)·중·하</small></div>`;
+  h+=R.risks.length?R.risks.slice(0,12).map(r=>`<div class="rp-risk lv${r.lv}"><div class="t"><span class="lv">${r.lv}</span><span class="ar">${esc(r.area)}</span>${esc(r.title)}</div><div class="d">${esc(r.detail)}</div><ul>${r.act.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`).join(''):'<div class="paste-hint">지금은 눈에 띄는 지연 리스크가 없습니다</div>';
+  h+=`<div class="rp-box"><b>지연 발생 시 관리 절차</b><ol>${RP_PROC.map(p=>`<li><b>${p[0]}</b> ${esc(p[1])}</li>`).join('')}</ol><small>보고 기준: CP 1일 지연 → 현장 대책 · 2일 이상 또는 화입 영향 → 만회 계획 수립 후 임원 보고</small></div>`;
+  return h+'</div>';
+}
+function rpBind(box){
+  if($('rpPpt')) $('rpPpt').onclick=()=>{ try{ const R=rpData(); rpPPT(R).save(); toast('보고서를 만들었습니다'); }catch(e){ console.warn('[보고서]',e); toast('보고서를 만들지 못했습니다 — '+(e.message||e)); } };
+  if($('rpCopy')) $('rpCopy').onclick=async()=>{ const R=rpData(), tx=`[G2R2 공정관리 ${sMD(R.t)} ${dPlus(R.t)}]\n`+R.msg.map(m=>'- '+m).join('\n')+(R.risks.length?`\n\n[관리 필요]\n`+R.risks.slice(0,5).map(r=>`- (${r.lv}) ${r.title}`).join('\n'):'');
+    try{ await navigator.clipboard.writeText(tx); toast('요약을 복사했습니다'); }catch(e){ prompt('복사해서 쓰세요',tx); } };
+  if($('rpAdd')) $('rpAdd').onclick=async()=>{ const id=$('rpA').value, d=Math.round(+$('rpD').value||0), n=$('rpN').value.trim(); if(!id||!d){ toast('공정과 일수를 넣어 주세요'); return; }
+    sPlan.dscen=(sPlan.dscen||[]).concat([{id,days:d,note:n.slice(0,80)}]); if(await sSavePlan()) toast('개선 시나리오를 저장했습니다'); vsRender(); };
+  box.querySelectorAll('[data-rpx]').forEach(b=>b.onclick=async()=>{ sPlan.dscen=(sPlan.dscen||[]).filter((_,i)=>i!==+b.dataset.rpx); if(await sSavePlan()) toast('뺐습니다'); vsRender(); });
+}
+// ---------- PPTX (A4 가로, 맑은 고딕) ----------
+function pxDeck(){
+  const W=297, H=210, EMU=36000, E=v=>Math.round(v*EMU), slides=[];
+  const xe=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'');
+  const FN='<a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/><a:cs typeface="맑은 고딕"/>';
+  const rPr=o=>`<a:rPr lang="ko-KR" altLang="en-US" sz="${Math.round((o.sz||10)*100)}" b="${o.b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${o.c||'222222'}"/></a:solidFill>${FN}</a:rPr>`;
+  const paras=(txt,o)=>{ const P=Array.isArray(txt)?txt:String(txt==null?'':txt).split('\n');
+    return P.map(p=>{ const runs=Array.isArray(p)?p:[p&&typeof p==='object'?p:{t:p}], f=runs[0]||{}, al={l:'l',c:'ctr',r:'r'}[f.al||o.al||'l'], bul=f.bul||o.bul;
+      return `<a:p><a:pPr algn="${al}"${bul?' marL="144000" indent="-144000"':''}>${o.ls?`<a:lnSpc><a:spcPct val="${o.ls}"/></a:lnSpc>`:''}${f.sb?`<a:spcBef><a:spcPts val="${f.sb*100}"/></a:spcBef>`:''}${bul?`<a:buFont typeface="맑은 고딕"/><a:buChar char="${typeof bul==='string'?bul:'•'}"/>`:'<a:buNone/>'}</a:pPr>${runs.map(r=>`<a:r>${rPr({...o,...r})}<a:t>${xe(r.t)}</a:t></a:r>`).join('')}<a:endParaRPr lang="ko-KR" sz="${Math.round((o.sz||10)*100)}" dirty="0">${FN}</a:endParaRPr></a:p>`; }).join(''); };
+  const sp=(S,x,y,w,h,o={})=>{ const id=S.id++, fill=o.fill?`<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>`:'<a:noFill/>';
+    const ln=o.line?`<a:ln w="${Math.round((o.lw||0.75)*12700)}"><a:solidFill><a:srgbClr val="${o.line}"/></a:solidFill>${o.dash?`<a:prstDash val="${o.dash}"/>`:''}</a:ln>`:'<a:ln><a:noFill/></a:ln>';
+    const has=o.text!=null&&o.text!=='';
+    const body=`<p:txBody><a:bodyPr wrap="square" lIns="${E(o.ins!=null?o.ins:1.5)}" tIns="${E(o.iy!=null?o.iy:0.8)}" rIns="${E(o.ins!=null?o.ins:1.5)}" bIns="${E(o.iy!=null?o.iy:0.8)}" anchor="${o.va||'ctr'}" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>${has?paras(o.text,o):`<a:p><a:endParaRPr lang="ko-KR" sz="600" dirty="0">${FN}</a:endParaRPr></a:p>`}</p:txBody>`;
+    S.x.push(`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="s${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(Math.max(w,0.2))}" cy="${E(Math.max(h,0.2))}"/></a:xfrm><a:prstGeom prst="${o.geom||'rect'}"><a:avLst/></a:prstGeom>${fill}${ln}</p:spPr>${body}</p:sp>`); };
+  const ln=(S,x1,y1,x2,y2,o={})=>{ const id=S.id++, x=Math.min(x1,x2), y=Math.min(y1,y2);
+    S.x.push(`<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="l${id}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${x2<x1?' flipH="1"':''}${y2<y1?' flipV="1"':''}><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(Math.abs(x2-x1))}" cy="${E(Math.abs(y2-y1))}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="${Math.round((o.w||0.75)*12700)}"><a:solidFill><a:srgbClr val="${o.c||'333333'}"/></a:solidFill>${o.dash?`<a:prstDash val="${o.dash}"/>`:''}${o.arrow?'<a:tailEnd type="triangle"/>':''}</a:ln></p:spPr></p:cxnSp>`); };
+  const tbl=(S,x,y,cols,rows,o={})=>{ const id=S.id++, tw=cols.reduce((a,b)=>a+b,0), th=rows.reduce((a,r)=>a+(r.h||6),0);
+    const cell=c=>{ c=c&&typeof c==='object'&&!Array.isArray(c)?c:{t:c};
+      return `<a:tc${c.span?` gridSpan="${c.span}"`:''}${c.hm?' hMerge="1"':''}><a:txBody><a:bodyPr/><a:lstStyle/>${paras(c.t==null?'':c.t,{sz:c.sz||o.sz||8,b:c.b,c:c.c,al:c.al||o.al,bul:c.bul})}</a:txBody><a:tcPr marL="${E(1.3)}" marR="${E(1.3)}" marT="${E(0.7)}" marB="${E(0.7)}" anchor="ctr">${['L','R','T','B'].map(k=>`<a:ln${k} w="6350"><a:solidFill><a:srgbClr val="${o.bd||'C5CCD6'}"/></a:solidFill></a:ln${k}>`).join('')}${c.fill?`<a:solidFill><a:srgbClr val="${c.fill}"/></a:solidFill>`:'<a:noFill/>'}</a:tcPr></a:tc>`; };
+    S.x.push(`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="t${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(tw)}" cy="${E(th)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cols.map(w=>`<a:gridCol w="${E(w)}"/>`).join('')}</a:tblGrid>${rows.map(r=>`<a:tr h="${E(r.h||6)}">${r.c.map(cell).join('')}</a:tr>`).join('')}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`);
+    return th; };
+  const slide=()=>{ const S={id:2,x:[]}; slides.push(S); return S; };
+  const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"', X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const M='http://schemas.openxmlformats.org', PT=`${M}/officeDocument/2006/relationships`, CT='application/vnd.openxmlformats-officedocument.presentationml';
+  const theme=`${X}<a:theme xmlns:a="${M}/drawingml/2006/main" name="G2R2"><a:themeElements><a:clrScheme name="G2R2"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="0B2A5B"/></a:dk2><a:lt2><a:srgbClr val="E8EEF6"/></a:lt2><a:accent1><a:srgbClr val="0057A8"/></a:accent1><a:accent2><a:srgbClr val="F08C00"/></a:accent2><a:accent3><a:srgbClr val="2B8A3E"/></a:accent3><a:accent4><a:srgbClr val="E03131"/></a:accent4><a:accent5><a:srgbClr val="7048E8"/></a:accent5><a:accent6><a:srgbClr val="868E96"/></a:accent6><a:hlink><a:srgbClr val="0057A8"/></a:hlink><a:folHlink><a:srgbClr val="7048E8"/></a:folHlink></a:clrScheme><a:fontScheme name="맑은 고딕"><a:majorFont><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/><a:cs typeface="맑은 고딕"/></a:majorFont><a:minorFont><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/><a:cs typeface="맑은 고딕"/></a:minorFont></a:fontScheme><a:fmtScheme name="G2R2"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+  const build=()=>{ const files=[
+    ['[Content_Types].xml',`${X}<Types xmlns="${M}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="${CT}.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${CT}.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${CT}.slideLayout+xml"/>${slides.map((s,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="${CT}.slide+xml"/>`).join('')}<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="${CT}.presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="${CT}.viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="${CT}.tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`],
+    ['_rels/.rels',`${X}<Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${PT}/officeDocument" Target="ppt/presentation.xml"/><Relationship Id="rId2" Type="${M}/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="${PT}/extended-properties" Target="docProps/app.xml"/></Relationships>`],
+    ['docProps/core.xml',`${X}<cp:coreProperties xmlns:cp="${M}/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>G2R2 SD 본공사 공정관리 보고</dc:title><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`],
+    ['docProps/app.xml',`${X}<Properties xmlns="${M}/officeDocument/2006/extended-properties"><Application>G2R2 공정관리</Application><Slides>${slides.length}</Slides></Properties>`],
+    ['ppt/presentation.xml',`${X}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((s,i)=>`<p:sldId id="${256+i}" r:id="rId${i+2}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${E(W)}" cy="${E(H)}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`],
+    ['ppt/_rels/presentation.xml.rels',`${X}<Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${PT}/slideMaster" Target="slideMasters/slideMaster1.xml"/>${slides.map((s,i)=>`<Relationship Id="rId${i+2}" Type="${PT}/slide" Target="slides/slide${i+1}.xml"/>`).join('')}<Relationship Id="rId${slides.length+2}" Type="${PT}/theme" Target="theme/theme1.xml"/><Relationship Id="rId${slides.length+3}" Type="${PT}/presProps" Target="presProps.xml"/><Relationship Id="rId${slides.length+4}" Type="${PT}/viewProps" Target="viewProps.xml"/><Relationship Id="rId${slides.length+5}" Type="${PT}/tableStyles" Target="tableStyles.xml"/></Relationships>`],
+    ['ppt/presProps.xml',`${X}<p:presentationPr ${NS}/>`],
+    ['ppt/viewProps.xml',`${X}<p:viewPr ${NS}><p:gridSpacing cx="72008" cy="72008"/></p:viewPr>`],
+    ['ppt/tableStyles.xml',`${X}<a:tblStyleLst xmlns:a="${M}/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`],
+    ['ppt/theme/theme1.xml',theme],
+    ['ppt/slideMasters/slideMaster1.xml',`${X}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="2400"><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="1400"><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/></a:defRPr></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr><a:defRPr sz="1200"><a:latin typeface="맑은 고딕"/><a:ea typeface="맑은 고딕"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`],
+    ['ppt/slideMasters/_rels/slideMaster1.xml.rels',`${X}<Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${PT}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="${PT}/theme" Target="../theme/theme1.xml"/></Relationships>`],
+    ['ppt/slideLayouts/slideLayout1.xml',`${X}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="빈 화면"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`],
+    ['ppt/slideLayouts/_rels/slideLayout1.xml.rels',`${X}<Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${PT}/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>`],
+    ...slides.flatMap((S,i)=>[[`ppt/slides/slide${i+1}.xml`,`${X}<p:sld ${NS}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${S.x.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`],
+      [`ppt/slides/_rels/slide${i+1}.xml.rels`,`${X}<Relationships xmlns="${M}/package/2006/relationships"><Relationship Id="rId1" Type="${PT}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/></Relationships>`]])];
+    return new Blob([xZip(files)],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}); };
+  return {W,H,slide,sp,ln,tbl,build,slides};
+}
+// 보고서 구성: 표지 · 종합 현황 · CP 계획/실적 간트 · CP 상세 간트 · 공정 경위 · 3주 전망/연관 공정 · 리스크·관리 · 개선 시나리오 · 전체 공정 현황
+function rpPPT(R){
+  const D=pxDeck(), {sp,ln,tbl}=D, NV='0B2A5B', BL='0057A8', LB='E8EEF6', GY='6B7280', RD='E03131', GN='2B8A3E', OR='F08C00', t=R.t;
+  const day=d=>{ const x=new Date(sT(d)); return `${x.getUTCFullYear()}.${String(x.getUTCMonth()+1).padStart(2,'0')}.${String(x.getUTCDate()).padStart(2,'0')}(${'일월화수목금토'[x.getUTCDay()]})`; };
+  let pg=0; const head=(title,sub)=>{ const S=D.slide(); pg++;
+    sp(S,0,0,297,3,{fill:NV}); sp(S,12,8,4,9,{fill:BL}); sp(S,18,6.5,200,12,{text:title,sz:18,b:1,c:NV,va:'ctr',ins:0});
+    if(sub) sp(S,170,7,115,11,{text:sub,sz:8.5,c:GY,al:'r',va:'ctr',ins:0}); ln(S,12,20,285,20,{c:BL,w:1.25});
+    ln(S,12,201,285,201,{c:'C5CCD6',w:0.5}); sp(S,12,202,200,6,{text:`광양 2고로 2차 개수 · SD 본공사 공정관리 보고 · ${day(t)} ${dPlus(t)}`,sz:7,c:GY,ins:0});
+    sp(S,250,202,35,6,{text:String(pg),sz:7.5,b:1,c:NV,al:'r',ins:0}); return S; };
+  const sg=v=>v==null?'':v>0?`+${v}`:`${v}`, col=v=>v==null||v===0?'333333':v<0?GN:RD;
+  // 1. 표지
+  { const S=D.slide(); pg++; sp(S,0,0,297,210,{fill:'FFFFFF'}); sp(S,0,0,297,6,{fill:NV}); sp(S,22,44,5,40,{fill:BL});
+    sp(S,32,42,240,10,{text:'광양 2고로 2차 개수 · SD 본공사',sz:15,c:GY,ins:0}); sp(S,32,54,250,18,{text:'공정관리 보고',sz:34,b:1,c:NV,ins:0});
+    sp(S,32,74,250,9,{text:`${day(t)} · SD ${dPlus(t)} · 주 2회 정기 보고 (Critical Path 기준선 고정 · 일일작업 실적 반영)`,sz:11,c:'333333',ins:0});
+    sp(S,0,128,297,82,{fill:NV});
+    const L=R.L, cards=[['기준 화입',sFmt(R.fire0,1),'고정 기준선'],['예상 화입',sFmt(R.fin,1),R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'],['공사진도 실적/계획',L?`${L.a}% / ${L.p}%`:'—',L?`SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p`:''],['Critical Path',`${R.nDone} / ${R.nAll}`,`완료 · 진행 ${R.nRun}`]];
+    cards.forEach((c,i)=>{ const x=22+i*65; sp(S,x,142,58,8,{text:c[0],sz:10,c:'AFC4E3',ins:0}); sp(S,x,151,62,14,{text:c[1],sz:20,b:1,c:'FFFFFF',ins:0}); sp(S,x,166,58,8,{text:c[2],sz:10,c:i===1&&R.fireD>0?'FFA8A8':i===1&&R.fireD<0?'8CE99A':'D0DCF0',ins:0}); if(i) ln(S,x-4,144,x-4,174,{c:'3C5A8A',w:0.75}); });
+    sp(S,22,186,250,8,{text:'작성: G2R2 공정관리 앱(일일작업·시공사 실적 공정표 자동 분석) · 수치는 보고일 기준',sz:8,c:'AFC4E3',ins:0}); }
+  // 2. 종합 현황
+  { const S=head('종합 현황 (Executive Summary)',`${day(t)} 기준`); const L=R.L, E=R.ES;
+    const K=[['예상 화입',sMD(R.fin),`기준 ${sMD(R.fire0)} · ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}`,R.fireD>0?RD:GN],
+      ['공사진도',L?L.a+'%':'—',L?`계획 ${L.p}% · SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p`:'',L&&L.a>=L.p?GN:RD],
+      ['일정 성과(ES)',E?`${E.off>=0?'+':''}${E.off}일`:'—',E?`SPI ${(E.spi||0).toFixed(3)} · 진도 환산`:'',E&&E.off>=0?GN:RD],
+      ['CP 완료',`${R.nDone}/${R.nAll}`,`진행 ${R.nRun} · 착수 합계 ${sg(R.sDs)}일`,NV],
+      ['CP 기간 변화',`${sg(R.sDd)}일`,`완료 ${R.done.length}개 공정 합계`,R.sDd>0?RD:GN],
+      ['시공사 진도선',R.lastP?sMD(R.lastP):'—',R.full&&R.lastP?`앞섬 ${R.full.gs.reduce((m,g)=>m+g.ahead,0)} · 지연 ${R.full.gs.reduce((m,g)=>m+g.late,0)}`:'전체 공정 미등록',NV]];
+    K.forEach((k,i)=>{ const x=12+i*45.8; sp(S,x,25,43,26,{fill:'F5F7FA',line:'D5DBE3',lw:0.5}); sp(S,x,25,43,1.4,{fill:k[3]}); sp(S,x+1,28,41,6,{text:k[0],sz:8,c:GY,ins:1}); sp(S,x+1,34,41,9,{text:k[1],sz:16,b:1,c:k[3],ins:1}); sp(S,x+1,43,41,7,{text:k[2],sz:7,c:'444444',ins:1}); });
+    sp(S,12,56,150,7,{text:'핵심 메시지',sz:11,b:1,c:NV,ins:0}); ln(S,12,63.5,160,63.5,{c:'C5CCD6'});
+    sp(S,12,65,148,88,{text:R.msg.map(m=>({t:m,bul:true,sb:3})),sz:9.5,c:'222222',va:'t',ins:1,ls:'110000'});
+    // 공사진도 곡선
+    sp(S,168,56,117,7,{text:'공사진도 추이 (실적 vs 계획, %)',sz:11,b:1,c:NV,ins:0}); ln(S,168,63.5,285,63.5,{c:'C5CCD6'});
+    const C=R.S; if(C.length>1){ const x0=178,x1=283,y0=68,y1=148, vs=C.flatMap(c=>[c.a,c.p]), lo=Math.floor(Math.min(...vs)-1), hi=Math.ceil(Math.max(...vs)+1), X=i=>x0+(x1-x0)*i/(C.length-1), Y=v=>y1-(y1-y0)*(v-lo)/(hi-lo||1);
+      for(let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4, y=Y(v); ln(S,x0,y,x1,y,{c:'E5E8EC',w:0.5}); sp(S,166,y-2.5,11,5,{text:Math.round(v*10)/10+'',sz:6.5,c:GY,al:'r',ins:0}); }
+      for(let i=1;i<C.length;i++){ ln(S,X(i-1),Y(C[i-1].p),X(i),Y(C[i].p),{c:'9AA5B1',w:1.5,dash:'dash'}); ln(S,X(i-1),Y(C[i-1].a),X(i),Y(C[i].a),{c:BL,w:2.25}); }
+      [0,Math.floor((C.length-1)/2),C.length-1].forEach(i=>sp(S,X(i)-8,y1+1,16,5,{text:sMD(C[i].d),sz:6.5,c:GY,al:'c',ins:0}));
+      sp(S,x0,y1+7,105,5,{text:[[{t:'━ 실적 ',c:BL,b:1},{t:'┅ 계획',c:'9AA5B1',b:1}]],sz:7,ins:0}); }
+    else sp(S,168,70,117,20,{text:'공사진도 기록이 이틀 이상 쌓이면 곡선을 그립니다',sz:9,c:GY});
+    const top=R.risks.slice(0,3); sp(S,12,158,273,7,{text:'이번 보고 관리 포인트',sz:11,b:1,c:NV,ins:0}); ln(S,12,165.5,285,165.5,{c:'C5CCD6'});
+    if(top.length) top.forEach((r,i)=>{ const x=12+i*91.7; sp(S,x,168,88,30,{fill:r.lv==='상'?'FFF0F0':r.lv==='중'?'FFF8E6':'F1F6FD',line:r.lv==='상'?'FFC9C9':r.lv==='중'?'FFE08A':'C9DAF2',lw:0.5,
+      text:[[{t:`[${r.lv}] ${r.area} `,b:1,c:r.lv==='상'?RD:r.lv==='중'?OR:BL},{t:r.title,b:1}],{t:r.detail,c:GY,sz:7},...r.act.slice(0,3).map((a,k)=>({t:'→ '+a,sb:k?0:2}))],sz:7.5,va:'t',ins:2,iy:1.5}); });
+    else sp(S,12,168,273,12,{text:'화입에 직결되는 지연 리스크 없음',sz:9,c:GN}); }
+  // 3. CP 계획 vs 실적 간트(단계)
+  { const S=head('Critical Path — 계획 vs 실적·전망',R.FS?'개선 시나리오 반영':'일일작업 실적 반영 재계산');
+    const dd=[...R.phase.flatMap(p=>[p.b[0],p.b[1],p.f&&p.f[0],p.f&&p.f[1],p.fs&&p.fs[1]]),R.fire0,R.fin,R.FS&&R.FS.fin].filter(Boolean).sort(), d0=sISO(sT(dd[0])-2*sDAY), d1=sISO(sT(dd[dd.length-1])+3*sDAY);
+    const x0=72, x1=258, N=sDiff(d0,d1)+1, X=d=>x0+(x1-x0)*sDiff(d0,d)/N, Wd=(a,b)=>Math.max(0.6,(x1-x0)*(sDiff(a,b)+1)/N);
+    const ms=(S2,x,y,txt,c)=>{ sp(S2,x-2,y+0.5,4,4,{geom:'diamond',fill:c}); sp(S2,x+2.5,y,60,5,{text:txt,sz:7,b:1,c,ins:0}); };
+    const axis=(y,h)=>{ for(let d=d0;d<=d1;d=sISO(sT(d)+sDAY)){ if(d.slice(8)==='01'||d===d0){ ln(S,X(d),y,X(d),y+h,{c:'D5DBE3',w:0.5}); sp(S,X(d)+0.5,y-5,22,4.5,{text:`${+d.slice(5,7)}월`,sz:7,b:1,c:GY,ins:0}); } else if(new Date(sT(d)).getUTCDay()===1) ln(S,X(d),y,X(d),y+h,{c:'F0F2F5',w:0.4}); } };
+    const rh=6.2, nP=R.phase.length, yA=33, yB=yA+nP*rh+24;
+    sp(S,12,23,120,6,{text:'① Critical Path 계획 (기준선 · 고정)',sz:10,b:1,c:NV,ins:0}); axis(yA,nP*rh);
+    R.phase.forEach((p,i)=>{ const y=yA+i*rh, w=Wd(p.b[0],p.b[1]), lb=`${sMD(p.b[0])}~${sMD(p.b[1])} (${sDiff(p.b[0],p.b[1])+1}일)`; sp(S,12,y,58,rh,{text:`${p.ph.name}`,sz:7.5,c:'333333',ins:0.5});
+      if(w>=26) sp(S,X(p.b[0]),y+1.3,w,rh-2.6,{fill:'C92A2A',text:lb,sz:6.5,c:'FFFFFF',b:1,ins:0.5,al:'c'}); else { sp(S,X(p.b[0]),y+1.3,w,rh-2.6,{fill:'C92A2A'}); sp(S,X(p.b[0])+w+0.8,y,30,rh,{text:lb,sz:6.5,b:1,c:'C92A2A',ins:0}); } });
+    ms(S,X(R.fire0),yA+nP*rh,`기준 화입 ${sMD(R.fire0)}`,RD);
+    const FSx=!!R.FS; sp(S,12,yB-14,230,6,{text:`② 실적 + 전망${FSx?' (개선 시나리오 반영)':''} — 진한 막대 = 실제 진행, 옅은 막대 = 남은 기간 전망`,sz:10,b:1,c:NV,ins:0}); axis(yB,nP*rh);
+    R.phase.forEach((p,i)=>{ const y=yB+i*rh, f=(FSx&&p.fs)||p.f; sp(S,12,y,58,rh,{text:`${p.ph.name}${p.done?' ✓':''}`,sz:7.5,c:'333333',b:p.done?1:0,ins:0.5}); if(!f) return;
+      const s=p.as&&p.as<f[0]?p.as:f[0], e=f[1], cut=t<s?null:t>e?e:t;
+      sp(S,X(p.b[0]),y+0.6,Wd(p.b[0],p.b[1]),rh-1.2,{line:'C92A2A',lw:0.5,dash:'dash'});
+      if(cut) sp(S,X(s),y+1.3,Wd(s,cut),rh-2.6,{fill:p.done?GN:BL});
+      if(!cut||cut<e) sp(S,X(cut?sISO(sT(cut)+sDAY):s),y+1.3,Wd(cut?sISO(sT(cut)+sDAY):s,e),rh-2.6,{fill:FSx&&p.fs&&p.fs[1]!==p.f[1]?'FFD8A8':'A5C8EE'});
+      const dv=sDiff(p.b[1],e); sp(S,X(e)+Wd(e,e)+0.8,y,26,rh,{text:`${sMD(e)} ${dv?(dv<0?'▼'+(-dv):'▲'+dv):'±0'}`,sz:6.5,b:1,c:dv<0?GN:dv>0?RD:GY,ins:0}); });
+    const fx=FSx?R.FS.fin:R.fin; ms(S,X(fx),yB+nP*rh,`예상 화입 ${sMD(fx)}${FSx?' (개선 반영)':''}`,FSx?OR:BL); if(FSx) ms(S,X(R.fin),yB+nP*rh+5,`개선 전 ${sMD(R.fin)}`,'9AA5B1');
+    if(X(t)>=x0&&X(t)<=x1){ ln(S,X(t),yA-1,X(t),yB+nP*rh+1,{c:RD,w:1,dash:'dash'}); sp(S,X(t)-8,yB+nP*rh+5,16,4.5,{text:`오늘 ${sMD(t)}`,sz:6.5,b:1,c:RD,al:'c',ins:0}); }
+    const yN=yB+nP*rh+11; sp(S,12,yN,273,201-yN-2,{fill:'F5F7FA',line:'D5DBE3',lw:0.5,va:'t',ins:2.5,iy:1.5,sz:8,
+      text:[{t:'변화 요약',b:1,c:NV},{t:`완료 ${R.done.length}개 공정은 착수 합계 ${sg(R.sDs)}일 · 기간 합계 ${sg(R.sDd)}일 — 예상 화입 ${sMD(R.fin)} (${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'})`,bul:true},
+        ...(R.FS?[{t:`개선 시나리오: ${R.SC.map(x=>`${sA(x.id).name} ${+x.days>0?'−'+x.days:'+'+(-x.days)}일${x.note?'('+x.note+')':''}`).join(' · ')} → 예상 화입 ${sMD(R.FS.fin)}`,bul:true,c:OR,b:1}]:[{t:'개선 시나리오는 앱 실적비교 > 공정관리 리포트에서 공정별 단축 일수를 넣으면 이 간트에 반영됩니다',bul:true,c:GY}]),
+        ...R.phase.filter(p=>p.f&&sDiff(p.b[1],p.f[1])).slice(0,6).map(p=>({t:`${p.ph.name}: 기준 완료 ${sMD(p.b[1])} → 전망 ${sMD(p.f[1])} (${sg(sDiff(p.b[1],p.f[1]))}일)`,bul:true}))]}); }
+  // 4. CP 상세 간트(최근 2주 ~ 앞으로 5주)
+  { const S=head('Critical Path 상세 — 최근 2주 · 향후 5주','회색 테두리 = 기준 · 색 막대 = 실적/전망'); const w0=sISO(sT(t)-14*sDAY), w1=sISO(sT(t)+35*sDAY), x0=88, x1=262, N=sDiff(w0,w1)+1;
+    const X=d=>x0+(x1-x0)*Math.max(0,Math.min(N,sDiff(w0,d)))/N, Wd=(a,b)=>Math.max(0.5,X(sISO(sT(b)+sDAY))-X(a));
+    const fdR=(Rr,id)=>{ const r=Rr&&Rr.R[id]; return r?[Rr.cal[r.es],Rr.cal[r.ef]]:null; };
+    const rows=R.J.filter(o=>{ const f=fdR(R.FS||R.FC,o.a.id); return !(o.b[1]<w0&&(!f||f[1]<w0))&&!(o.b[0]>w1&&(!f||f[0]>w1)); }).slice(0,22), rh=Math.min(7,150/Math.max(1,rows.length)), y0=33;
+    for(let d=w0;d<=w1;d=sISO(sT(d)+sDAY)){ const wk=new Date(sT(d)).getUTCDay()===1; if(wk){ ln(S,X(d),y0-1,X(d),y0+rows.length*rh,{c:'E5E8EC',w:0.5}); sp(S,X(d)-6,y0-6,12,4.5,{text:sMD(d),sz:6.5,c:GY,al:'c',ins:0}); } }
+    sp(S,12,y0-6,75,4.5,{text:'공정 (기준 순서)',sz:7,b:1,c:GY,ins:0}); sp(S,264,y0-6,22,4.5,{text:'완료 차이',sz:7,b:1,c:GY,al:'r',ins:0});
+    rows.forEach((o,i)=>{ const y=y0+i*rh, f=fdR(R.FC,o.a.id), fs=R.FS?fdR(R.FS,o.a.id):null, sc=R.SC.find(x=>x.id===o.a.id); if(i%2===0) sp(S,12,y,273,rh,{fill:'F8F9FB'});
+      sp(S,12,y,76,rh,{text:[[{t:o.a.cp?'● ':'○ ',c:o.a.cp?RD:GY},{t:`${o.a.id} ${o.a.name}`}]],sz:6.8,ins:0.5});
+      if(o.b[1]>=w0&&o.b[0]<=w1){ const a=o.b[0]<w0?w0:o.b[0], b=o.b[1]>w1?w1:o.b[1]; sp(S,X(a),y+0.6,Wd(a,b),rh-1.2,{line:'868E96',lw:0.75}); }
+      const ff=fs||f; if(ff){ const s=o.s0&&o.s0<ff[0]?o.s0:ff[0], e=ff[1], a=s<w0?w0:s, b=e>w1?w1:e, done=o.k==='done'||o.k==='implied';
+        if(a<=b){ const cut=t<a?null:t>b?b:t; if(done) sp(S,X(a),y+1.6,Wd(a,b),rh-3.2,{fill:GN}); else { if(cut) sp(S,X(a),y+1.6,Wd(a,cut),rh-3.2,{fill:BL}); if(!cut||cut<b){ const c2=cut?sISO(sT(cut)+sDAY):a; sp(S,X(c2),y+1.6,Wd(c2,b),rh-3.2,{fill:sc?'FFD8A8':'A5C8EE'}); } } }
+        const df=sDiff(o.b[1],e); sp(S,264,y,22,rh,{text:`${df<0?'▼'+(-df):df>0?'▲'+df:'±0'}${sc?' 개선':''}`,sz:6.8,b:1,c:df<0?GN:df>0?RD:GY,al:'r',ins:0}); } });
+    ln(S,X(t),y0-1,X(t),y0+rows.length*rh,{c:RD,w:1,dash:'dash'}); sp(S,X(t)-7,y0+rows.length*rh+0.5,14,4,{text:'오늘',sz:6.5,b:1,c:RD,al:'c',ins:0});
+    sp(S,12,192,273,6,{text:[[{t:'■',c:GN},{t:' 완료  '},{t:'■',c:BL},{t:' 진행(실적)  '},{t:'■',c:'A5C8EE'},{t:' 남은 기간 전망  '},{t:'■',c:'FFD8A8'},{t:' 개선 시나리오 반영 공정  '},{t:'□',c:'868E96'},{t:' 기준(고정)  ● CP 공정  ▼ 빨라짐 ▲ 늦어짐(완료일 기준)'}]],sz:7,c:'444444',ins:0}); }
+  // 5. 공정 경위
+  const H=R.hist; for(let p=0;p<Math.max(1,Math.ceil(H.length/11));p++){ const S=head('공정 경위 — 어떻게 지금의 공정이 되었나',H.length>11?`${p+1}/${Math.ceil(H.length/11)}`:'기준 대비 착수·기간·완료'); const part=H.slice(p*11,p*11+11);
+    const hd=['공정','기준','실적','착수','기간','완료','경위 · 원인'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
+    const rows=[{h:7,c:hd}].concat(part.map(x=>({h:13.5,c:[{t:[[{t:x.cp?'● ':'',c:RD},{t:x.id+' ',b:1},{t:x.name}]],sz:7.5},{t:`${sMD(x.b0)}~${sMD(x.b1)}\n(${x.bd}일)`,al:'c',sz:7.5},{t:x.s?`${sMD(x.s)}~${x.f?sMD(x.f):'진행'}\n(${x.ad?x.ad+'일':'—'})`:'근거 없음',al:'c',sz:7.5},
+      {t:x.ds==null?'—':sg(x.ds),al:'c',b:1,c:col(x.ds)},{t:x.dd==null?(x.f?'':'—'):sg(x.dd),al:'c',b:1,c:col(x.dd)},{t:x.df==null?'—':sg(x.df),al:'c',b:1,c:col(x.df)},{t:x.why.slice(0,3).map(w=>({t:w,bul:true})),sz:7}]})));
+    if(!part.length) rows.push({h:10,c:[{t:'아직 착수한 기준 공정이 없습니다',span:7},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1}]});
+    tbl(S,12,25,[52,20,24,13,13,13,138],rows,{sz:7.5});
+    if(p===0) sp(S,12,186,273,13,{fill:'F1F6FD',line:'C9DAF2',lw:0.5,sz:8,ins:2,text:`요약: 완료 ${R.done.length}개 공정 착수 합계 ${sg(R.sDs)}일, 기간 합계 ${sg(R.sDd)}일.${R.sDs<0&&R.sDd>0?' 대부분 선행 공정을 앞당겨 일찍 착수했으나 작업 기간이 기준보다 길어 조기 착수 효과 일부가 상쇄됨 → 같은 유형(철거·소출) 공정의 기간 관리가 핵심.':''} (− 빠름/단축 · + 늦음/증가, 단위: 일)`}); }
+  // 6. 3주 전망 · 연관 공정
+  { const S=head('향후 3주 Critical Path 전망 · 함께 챙길 공정','전체 공정표(시공사 SD) 기준 연관 작업');
+    const hd=['CP 공정','기준 → 전망','차이','여유','함께 챙길 공정 (같은 시기·부위·장비)','체크포인트'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
+    const rows=[{h:7,c:hd}].concat(R.next.slice(0,8).map(n=>({h:19,c:[{t:[[{t:n.a.id+' ',b:1},{t:n.a.name}]],sz:7.5},{t:`${sMD(n.o.b[0])}~${sMD(n.o.b[1])}\n→ ${sMD(n.f[0])}~${sMD(n.f[1])}${n.fs&&(n.fs[0]!==n.f[0]||n.fs[1]!==n.f[1])?`\n개선 ${sMD(n.fs[0])}~${sMD(n.fs[1])}`:''}`,al:'c',sz:7},
+      {t:sg(n.sh)||'±0',al:'c',b:1,c:col(n.sh)},{t:n.tf==null?'—':n.tf+'일',al:'c',b:1,c:n.tf!=null&&n.tf<=1?RD:'333333'},
+      {t:n.N.rel.length?n.N.rel.slice(0,3).map(z=>({t:`${z.x[7]==='c'?'★':''}${fpGName(z.x[1]).replace(/^#\d+\s*/,'')} · ${z.x[4]} (${sMD(z.x[5])}~${sMD(z.x[6])})`,bul:true})):'(연관 작업 없음 / 전체 공정 미등록)',sz:6.8},
+      {t:n.chk.length?n.chk.slice(0,3).map(c=>({t:c,bul:true})):'준비 상태 정상',sz:6.8}]})));
+    if(!R.next.length) rows.push({h:10,c:[{t:'3주 안에 시작하는 CP 공정 없음',span:6},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1}]});
+    tbl(S,12,25,[44,30,11,11,88,89],rows,{sz:7}); }
+  // 7. 리스크 · 관리 방안
+  { const S=head('지연 리스크와 관리 방안','CP 및 인근 공정 · 등급: 상(화입 직결) 중 하');
+    const hd=['등급','구분','내용','관리 방안','담당 / 기한'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
+    const rk=R.risks.slice(0,7), rows=[{h:7,c:hd}].concat(rk.map(r=>({h:14.5,c:[{t:r.lv,al:'c',b:1,c:'FFFFFF',fill:r.lv==='상'?RD:r.lv==='중'?OR:'5C7CFA'},{t:r.area,al:'c',sz:7},{t:[{t:r.title,b:1},{t:r.detail,c:GY}],sz:7},{t:r.act.slice(0,3).map(a=>({t:a,bul:true})),sz:6.8},{t:'',sz:7}]})));
+    if(!rk.length) rows.push({h:9,c:[{t:'현재 관리가 필요한 지연 리스크 없음',span:5},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1},{t:'',hm:1}]});
+    const th=tbl(S,12,25,[11,18,92,122,30],rows,{sz:7});
+    const yP=Math.min(150,25+th+5); sp(S,12,yP,200,6,{text:'지연 발생 시 관리 절차',sz:10,b:1,c:NV,ins:0});
+    RP_PROC.forEach((p,i)=>{ const x=12+i*45.8, y=yP+8; sp(S,x,y,42,9,{fill:i<2?BL:i<4?NV:'495057',text:p[0],sz:9,b:1,c:'FFFFFF',al:'c',geom:'homePlate'}); sp(S,x,y+10,42,201-y-12,{text:p[1],sz:7,c:'333333',va:'t',ins:0.8}); });
+    sp(S,150,yP,135,6,{text:'보고 기준: CP 1일 지연 → 현장 대책 · 2일 이상/화입 영향 → 만회 계획 + 임원 보고',sz:7.5,b:1,c:RD,al:'r',ins:0}); }
+  // 8. 개선 시나리오
+  if(R.SC.length){ const S=head('개선 시나리오 — 적용 시 공정 변화','앱에서 입력한 공정별 단축 일수로 CP 재계산');
+    const rows=[{h:7,c:['공정','기준','현재 전망','개선 후','변화','개선 내용'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}))}].concat(R.SC.map(x=>{ const a=sA(x.id), b=sPlan.base.dates[x.id], f=R.FC.R[x.id], g=R.FS.R[x.id];
+      return {h:9,c:[{t:`${a.id} ${a.name}`,b:1},{t:b?`${sMD(b[0])}~${sMD(b[1])}`:'—',al:'c'},{t:f?`${sMD(R.FC.cal[f.es])}~${sMD(R.FC.cal[f.ef])}`:'—',al:'c'},{t:g?`${sMD(R.FS.cal[g.es])}~${sMD(R.FS.cal[g.ef])}`:'—',al:'c',b:1,c:OR},{t:`${+x.days>0?'−'+x.days:'+'+(-x.days)}일`,al:'c',b:1,c:+x.days>0?GN:RD},{t:x.note||''}]}; }));
+    const th=tbl(S,12,25,[60,28,28,28,18,111],rows,{sz:8});
+    sp(S,12,25+th+6,273,22,{fill:'FFF4E6',line:'FFD8A8',lw:0.5,ins:3,sz:10,text:[{t:`예상 화입: ${sFmt(R.fin)} → ${sFmt(R.FS.fin)}  (${sDiff(R.fin,R.FS.fin)<0?(-sDiff(R.fin,R.FS.fin))+'일 단축':sDiff(R.fin,R.FS.fin)>0?sDiff(R.fin,R.FS.fin)+'일 늘어남':'변화 없음'})`,b:1,c:OR},{t:'개선이 크리티컬 패스 공정에 적용될 때만 화입이 당겨집니다. 다른 경로가 더 길면 효과가 없거나 일부만 남습니다 — 실행 전 자원(인원·장비)·안전·품질 조건 확인.',sz:8,c:'444444',sb:3}]}); }
+  // 9. 전체 공정 현황
+  if(R.full){ const S=head('전체 공정 현황 (시공사 SD 공정표 · 공종별)',`작업 ${fpDoc.plan.T.length}건 · 진도선 ${R.full.PD.map(sMD).join('·')}`);
+    const hd=['공종','작업 수','오늘 계획상 진행','그중 일일작업 확인','일일작업 연결(누계)','진도선 앞섬','진도선 지연','가장 큰 지연'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
+    const rows=[{h:8,c:hd}].concat(R.full.gs.map(g=>({h:8,c:[{t:fpGName(g.g),b:1},{t:g.n,al:'c'},{t:g.now,al:'c'},{t:g.seen,al:'c',c:g.now&&g.seen<g.now/2?RD:'333333'},{t:g.linked,al:'c'},{t:g.ahead,al:'c',c:BL,b:1},{t:g.late,al:'c',c:g.late?RD:'333333',b:1},{t:g.worst?`${g.worst.u} ${g.worst.d}일`:'—',sz:7}]})));
+    const th=tbl(S,12,25,[45,16,24,26,26,20,20,96],rows,{sz:8});
+    const yC=25+th+8, P=R.full.PD; sp(S,12,yC,150,6,{text:'주간 진도선 추이 (시공사 실적, 목요일)',sz:10,b:1,c:NV,ins:0});
+    const wl=P.length?R.full.PG[P[P.length-1]].items.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,7):[];
+    if(wl.length) sp(S,170,yC+8,115,196-yC-8,{fill:'FFF5F5',line:'FFC9C9',lw:0.5,va:'t',ins:2.5,iy:1.5,sz:7.5,text:[{t:`최근 진도선(${sMD(P[P.length-1])}) 지연 상위`,b:1,c:RD},...wl.map(x=>({t:`${fpGName(x.g||'').replace(/^#\d+\s*/,'')} · ${x.u} ${x.d}일`,bul:true})),{t:'→ CP 인접 여부 확인, 담당 지정 후 다음 목요일 회복 확인',c:GY,sb:3}]});
+    if(P.length){ const mx=Math.max(1,...P.map(d=>R.full.PG[d].items.length)), bw=Math.min(13,140/P.length/2.6), hh=196-yC-14;
+      P.forEach((d,i)=>{ const it=R.full.PG[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, x=20+i*bw*2.6, yb=yC+10+hh;
+        sp(S,x,yb-hh*a/mx,bw,hh*a/mx,{fill:BL}); sp(S,x+bw,yb-hh*b/mx,bw,hh*b/mx,{fill:RD}); sp(S,x,yb-hh*a/mx-4.5,bw,4,{text:a,sz:7,b:1,c:BL,al:'c',ins:0}); sp(S,x+bw,yb-hh*b/mx-4.5,bw,4,{text:b,sz:7,b:1,c:RD,al:'c',ins:0}); sp(S,x-2,yb+0.5,bw*2+4,4.5,{text:sMD(d),sz:7,c:GY,al:'c',ins:0}); });
+      ln(S,16,yC+10+hh,20+P.length*bw*2.6,yC+10+hh,{c:'9AA5B1',w:0.75}); sp(S,80,yC,85,6,{text:[[{t:'■',c:BL},{t:' 앞섬  '},{t:'■',c:RD},{t:' 지연 (꺾인 곳 수)'}]],sz:7.5,ins:0,al:'r'}); } }
+  return {save:()=>{ const b=D.build(), a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`G2R2_공정관리보고_${t}.pptx`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000); }, blob:()=>D.build(), n:D.slides.length};
+}
+
 /* v6.32: 개선 간트형 ④ — 처음 정한 크리티컬 패스 기준선(고정) vs 실적(실적비교와 같은 자동 판정 + 공정표 실적 우선)
    공정마다 [기준] [실적] 두 줄 간트 + 일수·차이 숫자 · 실적 줄: 진한 칸 = 금일 작업에 나온 날(●), 옅은 칸 = 착수~완료 사이, 주황 = 남은 기간 예상 · 맨 아래 중분류별 요약 */
 function dxCpSheet(B){
@@ -7540,7 +8191,7 @@ window.addEventListener('popstate',e=>{
   navIdx=st.idx||0; navSilent=true;
   try{
     const hh=decodeURIComponent(location.hash.slice(1));
-    if(['gantt','list','look','vs','config'].includes(hh)){ if(navCurPg()!=='pgGantt'||sGv!==hh){ sGv=hh; showPage('pgGantt'); } }
+    if(['gantt','list','look','vs','full','config'].includes(hh)){ if(navCurPg()!=='pgGantt'||sGv!==hh){ sGv=hh; showPage('pgGantt'); } }
     else { const pg=Object.keys(PG_HASH).find(k=>PG_HASH[k]===hh)||'pgSched'; if(navCurPg()!==pg) showPage(pg); }
     // 점검메모 읽기·수정 화면 → 한 단계 앞으로
     if(navCurPg()==='pgMemo'&&typeof mView!=='undefined'&&mView!=='list'&&st.mv!==mView){
@@ -7557,7 +8208,7 @@ document.querySelectorAll('.modal-bg').forEach(m=>navModalObs.observe(m,{attribu
 $('btnBack').onclick=navBack;
 function fromHash(){
   const hh=decodeURIComponent(location.hash.slice(1));
-  if(['gantt','list','look','vs','config'].includes(hh)){ sGv=hh; showPage('pgGantt'); return true; }
+  if(['gantt','list','look','vs','full','config'].includes(hh)){ sGv=hh; showPage('pgGantt'); return true; }
   const pg=Object.keys(PG_HASH).find(k=>PG_HASH[k]===hh); if(pg){ showPage(pg); return true; }
   return false;
 }
