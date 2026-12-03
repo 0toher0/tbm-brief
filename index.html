@@ -1800,7 +1800,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.36.1',
+  version : '6.37.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4704,6 +4704,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.37.0',d:'12/3',items:[
+    ['📄','원본 공정표 모양','전체 공정에 \'📄 원본 공정표\' 보기 추가 — 시공사 SD 공정표 엑셀처럼 공종 머리줄 없이 원본 행 순서대로 단위작업 줄(작업명 + 막대)을 이어서 그리고, 진도선·찾기·확대도 그대로'],
+    ['🔴','Critical Path만 보기','간트·원본 공정표·작업 목록에서 \'🔴 Critical Path만\'을 누르면 크리티컬 패스 작업만 남겨 보여 줍니다'],
+  ]},
   {v:'6.36.1',d:'12/3',items:[
     ['📋','작업 목록 공종별 펼침','전체 공정 > 작업 목록에서 \'전체\'를 골라도 공종 머리(#1000 등)만 접혀 나오지 않고 공종별 작업이 모두 펼쳐져 보입니다. 공종 이름을 누르면 접기, \'모두 접기/펼치기\' 버튼 추가'],
     ['✏️','실적 진도선 정확도 개선','일일작업 ↔ 공정표 연결에서 철거 작업을 설치 작업에 붙이는 등 반대 작업 연결과 3주 넘게 앞선 작업 연결을 막고, 진도선은 비계·점검·측량·반입 같은 준비 작업과 하루만 나온 큰 앞섬을 착수로 보지 않도록 바꿨습니다'],
@@ -6810,9 +6814,9 @@ function fpRender(){
   if(P.length>1){ h+=`<div class="vs-h">주간 진도선 추이 <small>목요일 시공사 실적 · '앱'은 일일작업 실적으로 그은 선</small></div><div class="fp-trend">${P.map(d=>{ const it=fpDoc.prog.L[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, sd=it.filter(x=>x.d<0).reduce((m,x)=>m+x.d,0);
     return `<div><b>${sMD(d)}</b>${fpDoc.prog.L[d].auto?'<small> 앱</small>':''}<span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><small>지연 합 ${Math.round(sd*10)/10}일</small></div>`; }).join('')}</div>`; }
   // v6.34: 간트 / 목록
-  h+=`<div class="fp-seg"><button class="mini-btn${fpMode==='gantt'?' on':''}" data-fpmode="gantt">📊 간트 (진도선)</button><button class="mini-btn${fpMode==='list'?' on':''}" data-fpmode="list">📋 작업 목록</button></div>`;
-  if(fpMode==='gantt'){ const gs0=[...new Set(T.map(t=>t[1]))].sort();
-    h+=`<div class="vs-flt">${[[8,'좁게'],[14,'보통'],[22,'넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button><button class="mini-btn${fpPV?' on':''}" data-fpal="1" style="border-color:#e03131;color:#c92a2a;font-weight:800">✏️ 실적 진도선 긋기</button></div>${fpALHTML()}
+  h+=`<div class="fp-seg"><button class="mini-btn${fpMode==='gantt'?' on':''}" data-fpmode="gantt">📊 간트 (공종별)</button><button class="mini-btn${fpMode==='orig'?' on':''}" data-fpmode="orig">📄 원본 공정표</button><button class="mini-btn${fpMode==='list'?' on':''}" data-fpmode="list">📋 작업 목록</button></div>`;
+  if(fpMode!=='list'){ const gs0=[...new Set(T.map(t=>t[1]))].sort();
+    h+=`<div class="vs-flt">${[[8,'좁게'],[14,'보통'],[22,'넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn${fpGCP?' on':''}" data-fpgcp="1" style="font-weight:800">🔴 Critical Path만</button>${fpMode==='gantt'?`<button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button>`:''}<button class="mini-btn${fpPV?' on':''}" data-fpal="1" style="border-color:#e03131;color:#c92a2a;font-weight:800">✏️ 실적 진도선 긋기</button></div>${fpALHTML()}
     <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs0.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select></div>
     <div class="fp-find"><input class="f-input" id="fpQ" placeholder="🔍 작업 찾기 (작업명·단위작업·비고)" value="${esc(fpQ)}" enterkeyhint="search"><button class="mini-btn" id="fpQGo">찾기</button>${fpQ.trim()?(()=>{ const n=fpGHits().length; return `<span class="fp-fn">${n?`${fpGHit>=0?fpGHit+1:'-'} / ${n}건`:'없음'}</span>${n?'<button class="mini-btn" id="fpQPrev">◀</button><button class="mini-btn" id="fpQNext">▶</button>':''}<button class="mini-btn${fpGOnly?' on':''}" id="fpQOnly">찾은 것만</button><button class="mini-btn" id="fpQClr">✕</button>`; })():''}</div>
     <div class="fp-leg"><span><i style="background:#495057"></i>일반</span><span><i style="background:#e03131"></i>Critical Path</span><span><i style="background:#74c0fc"></i>POSCO·조업</span><span><i style="background:#dee2e6"></i>대기</span>${fpGAct?'<span><i style="background:#2f9e44;height:4px"></i>일일작업 나온 날</span>':''}<span><i class="ln"></i>진도선 ${fpPV?sMD(fpPV.d)+' 미리보기':S.lastP?sMD(S.lastP):''}(오른쪽 앞섬 · 왼쪽 지연)</span>${fpGOld&&P.length>1?'<span><i class="ln old"></i>이전 진도선</span>':''}<span><i class="ln td"></i>오늘</span></div>`;
@@ -6824,9 +6828,10 @@ function fpRender(){
   h+=`<div class="vs-h">작업 목록 <small>작업을 누르면 일일작업 근거</small></div><div class="vs-flt">${Object.keys(M).map(k=>`<button class="mini-btn${fpM===k?' on':''}" data-fpm="${k}">${M[k]}</button>`).join('')}</div>
     <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select><input class="f-input" id="fpQ" placeholder="작업명 찾기" value="${esc(fpQ)}"></div>`;
   const q=fpQ.trim().toLowerCase(), missSet=new Set(S.miss.map(o=>o.i));
-  const ok=o=>{ const t=o.t; if(fpG&&t[1]!==fpG) return false; if(q&&!(t[3]+' '+t[4]).toLowerCase().includes(q)) return false;
+  const ok=o=>{ const t=o.t; if(fpG&&t[1]!==fpG) return false; if(fpGCP&&t[7]!=='c') return false; if(q&&!(t[3]+' '+t[4]).toLowerCase().includes(q)) return false;
     return fpM==='all'||(fpM==='now'&&o.ps==='now')||(fpM==='seen'&&o.as)||(fpM==='pg'&&o.pg)||(fpM==='miss'&&missSet.has(o.i))||(fpM==='cp'&&t[7]==='c'); };
   const sel=C.info.filter(ok), byG={}; sel.forEach(o=>(byG[o.t[1]]=byG[o.t[1]]||[]).push(o));
+  h+=`<div style="margin:-2px 0 6px"><button class="mini-btn${fpGCP?' on':''}" data-fpgcp="1" style="font-weight:800">🔴 Critical Path만</button></div>`;
   h+=Object.keys(byG).length>1?`<div style="text-align:right;margin:-2px 0 6px"><button class="mini-btn" data-fplall="1">${Object.keys(byG).some(g=>!fpOpenG[g])?'모두 접기':'모두 펼치기'}</button></div>`:'';
   h+=Object.keys(byG).sort().map(g=>{ const L=byG[g], open=!fpOpenG[g];
     let b=`<div class="fp-g"><div class="fp-gh" data-fpg="${g}"><span>${esc(fpGName(g))}</span><small>${L.length}건 ${open?'▲':'▼'}</small></div>`;
@@ -6861,10 +6866,11 @@ function fpBind(){
   document.querySelectorAll('#gvFull [data-fpga]').forEach(b=>b.onclick=()=>{ fpGAct=!fpGAct; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpal]').forEach(b=>b.onclick=()=>{ fpPV=fpPV?null:{d:fpALDef()}; if(fpPV){ fpGPos=null; fpGJumpD=fpPV.d; } fpRender(); });
   document.querySelectorAll('#gvFull [data-fplall]').forEach(b=>b.onclick=()=>{ const gs=[...new Set(fpDoc.plan.T.map(t=>t[1]))], c=gs.some(g=>!fpOpenG[g]); gs.forEach(g=>fpOpenG[g]=c); fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpgcp]').forEach(b=>b.onclick=()=>{ fpGCP=!fpGCP; fpGPos=null; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpgall]').forEach(b=>b.onclick=()=>{ if(Object.values(fpGC).some(Boolean)) fpGC={}; else (fpDoc.plan.T||[]).forEach(t=>fpGC[t[1]]=true); fpRender(); });
 }
 // v6.34: 전체 공정 간트 — 시공사 공정표 모양(공종 > 단위작업 줄, 작업명 + 막대) 위에 목요일 빨간 진도선을 꺾은선 그대로 그림
-let fpMode='gantt', fpZ=14, fpGOnly=false, fpGHit=-1, fpGOld=true, fpGAct=true, fpGC={}, fpGSel=null, fpGPos=null;
+let fpGCP=false, fpMode='gantt', fpZ=14, fpGOnly=false, fpGHit=-1, fpGOld=true, fpGAct=true, fpGC={}, fpGSel=null, fpGPos=null;
 const fpCW=(ch,fs)=>/[\u1100-\uffef]/.test(ch)?fs*1.04:fs*0.62, fpTW=(s,fs)=>{ let w=0; for(const ch of String(s||'')) w+=fpCW(ch,fs); return w; };
 const fpFit=(s,px,fs)=>{ s=String(s||''); let w=0,o=''; for(const ch of s){ const cw=fpCW(ch,fs); if(w+cw>px) return o.length>1?o.slice(0,-1)+'…':''; w+=cw; o+=ch; } return o; };
 function fpGantt(C){
@@ -6875,13 +6881,18 @@ function fpGantt(C){
   const q=fpQ.trim().toLowerCase(), qf=fpGOnly?q:'', hit=i=>!!q&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q), gs=[...new Set(T.map(t=>t[1]))].sort().filter(g=>!fpG||g===fpG);
   const rows=[], unitY={}; let y=0;
   const cpOk=!!(sPlan&&sPlan.base&&sPlan.base.dates&&!qf&&!fpG); if(cpOk){ rows.push({k:'cp',y,h:GH}); y+=GH; }
-  gs.forEach(g=>{ const ts=[]; T.forEach((t,i)=>{ if(t[1]===g&&(!qf||hit(i))) ts.push(i); }); if(!ts.length) return;
+  const okT=i=>(!qf||hit(i))&&(!fpGCP||T[i][7]==='c');
+  // 같은 단위작업 안에서 기간·작업명이 겹치는 작업은 줄(레인)을 나눠 그림
+  const addU=(g,u,sep)=>{ const ends=[]; u.ln={}; u.st=u.ts.slice().sort((a,b)=>T[a][5]<T[b][5]?-1:T[a][5]>T[b][5]?1:a-b);
+    u.st.forEach(i=>{ const t=T[i], x=X(t[5]), e=Math.max(X(t[6])+DW,x+Math.min(fpTW(t[4],9),110))+6; let k=ends.findIndex(v=>v<=x); if(k<0){ k=ends.length; ends.push(0); } ends[k]=e; u.ln[i]=k; });
+    const h=10+Math.max(1,ends.length)*LH; rows.push({k:'u',g,u,y,h,sep}); u.ts.forEach(i=>unitY['#'+T[i][0]]=y+6+u.ln[i]*LH); if(unitY[g+'|'+u.n]==null) unitY[g+'|'+u.n]=y+6; y+=h; };
+  if(fpMode==='orig'){ // v6.37: 시공사 원본 공정표 모양 — 공종 머리줄 없이 원본 행(단위작업 묶음) 순서대로
+    const bl={}; T.forEach((t,i)=>{ if((fpG&&t[1]!==fpG)||!okT(i)) return; const k=t[9]?'r'+t[9]:'n'+t[0]; (bl[k]=bl[k]||[]).push(i); });
+    let pg=null; Object.values(bl).sort((a,b)=>(T[a[0]][9]||1e9)-(T[b[0]][9]||1e9)||T[a[0]][0]-T[b[0]][0]).forEach(ts=>{ const t=T[ts[0]]; addU(t[1],{n:t[3],f:t[2],ts},pg!=null&&pg!==t[1]); pg=t[1]; }); }
+  else gs.forEach(g=>{ const ts=[]; T.forEach((t,i)=>{ if(t[1]===g&&okT(i)) ts.push(i); }); if(!ts.length) return;
     const col=!!fpGC[g]&&!(q&&ts.some(hit)); rows.push({k:'g',g,y,h:GH,ts,col}); y+=GH; if(col) return;
     const units=[]; ts.forEach(i=>{ const t=T[i]; let u=units.find(x=>x.n===t[3]&&x.f===t[2]); if(!u) units.push(u={n:t[3],f:t[2],ts:[]}); u.ts.push(i); });
-    // 같은 단위작업 안에서 기간·작업명이 겹치는 작업은 줄(레인)을 나눠 그림
-    units.forEach(u=>{ const ends=[]; u.ln={}; u.st=u.ts.slice().sort((a,b)=>T[a][5]<T[b][5]?-1:T[a][5]>T[b][5]?1:a-b);
-      u.st.forEach(i=>{ const t=T[i], x=X(t[5]), e=Math.max(X(t[6])+DW,x+Math.min(fpTW(t[4],9),110))+6; let k=ends.findIndex(v=>v<=x); if(k<0){ k=ends.length; ends.push(0); } ends[k]=e; u.ln[i]=k; });
-      const h=10+Math.max(1,ends.length)*LH; rows.push({k:'u',g,u,y,h}); u.ts.forEach(i=>unitY['#'+T[i][0]]=y+6+u.ln[i]*LH); if(unitY[g+'|'+u.n]==null) unitY[g+'|'+u.n]=y+6; y+=h; }); });
+    units.forEach(u=>addU(g,u)); });
   const H=Math.max(y,40), bg=[], fg=[], lb=[], hd=[];
   // 머리: 월 · 일(진도선 기준일 빨강, 오늘 파랑)
   let ms=0; days.forEach((d,i)=>{ const nx=days[i+1]; if(!nx||nx.slice(5,7)!==d.slice(5,7)){ const x0=ms*DW, w=(i-ms+1)*DW;
@@ -6908,8 +6919,8 @@ function fpGantt(C){
       if(r.col) r.ts.forEach(i=>fg.push(bar(i,r.y+7,8,' opacity=".85"')));
       return; }
     const u=r.u, yb=r.y+6+15;
-    bg.push(`<line x1="0" y1="${r.y+r.h}" x2="${W}" y2="${r.y+r.h}" stroke="#f1f3f5"/>`);
-    lb.push(`<line x1="0" y1="${r.y+r.h}" x2="${LW}" y2="${r.y+r.h}" stroke="#f1f3f5"/><text x="10" y="${r.y+18}" font-size="10.5" font-weight="700" fill="#212529">${esc(fpFit(u.n,LW-16,10.5))}<title>${esc(u.n)}</title></text><text x="10" y="${r.y+31}" font-size="8.5" fill="#868e96">${esc(fpFit(u.f,LW-16,8.5))}</text>`);
+    bg.push(`<line x1="0" y1="${r.y+r.h}" x2="${W}" y2="${r.y+r.h}" stroke="#f1f3f5"/>`); if(r.sep){ bg.push(`<line x1="0" y1="${r.y}" x2="${W}" y2="${r.y}" stroke="#868e96" stroke-width="1.2"/>`); lb.push(`<line x1="0" y1="${r.y}" x2="${LW}" y2="${r.y}" stroke="#868e96" stroke-width="1.2"/>`); }
+    lb.push(`<line x1="0" y1="${r.y+r.h}" x2="${LW}" y2="${r.y+r.h}" stroke="#f1f3f5"/><text x="10" y="${r.y+18}" font-size="10.5" font-weight="700" fill="#212529">${esc(fpFit(u.n,LW-16,10.5))}<title>${esc(u.n)}</title></text><text x="10" y="${r.y+31}" font-size="8.5" fill="#868e96">${esc(fpFit((fpMode==='orig'?fpGName(r.g).replace(/_?\[R\d+\]/,'')+' · ':'')+u.f,LW-16,8.5))}</text>`);
     (fpDoc.plan.W||[]).filter(w=>w[0]===r.g&&w[1]===u.n).forEach(w=>{ const x=X(w[2]), ww=(sDiff(w[2],w[3])+1)*DW; bg.push(`<rect x="${x}" y="${yb+3}" width="${ww}" height="5" fill="#dee2e6"><title>${esc(`[대기] ${w[4]||''} ${sMD(w[2])}~${sMD(w[3])}`)}</title></rect>`); });
     u.st.forEach((i,k)=>{ const t=T[i], x=X(t[5]), yb=r.y+6+15+u.ln[i]*LH, nj=u.st.slice(k+1).find(j=>u.ln[j]===u.ln[i]), room=nj!=null?X(T[nj][5])-x-6:300, hq=hit(i);
       if(hq) fg.push(`<rect x="${x-2}" y="${yb-14}" width="${Math.max((sDiff(t[5],t[6])+1)*DW,Math.min(fpTW(t[4],9),room))+4}" height="${LH-4}" rx="4" fill="#fff3bf" stroke="#fab005" stroke-width="1"${fpGHit>=0&&fpGHits()[fpGHit]===i?' stroke-width="2.5"':''} pointer-events="none"/>`);
@@ -6933,13 +6944,13 @@ function fpGantt(C){
     fg.push(`<polyline points="${pts.map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join(' ')}" fill="none" stroke="${latest?'#e03131':'#ff8787'}" stroke-width="${latest?2:1.2}"${latest?'':' stroke-dasharray="5 3" opacity=".75"'} stroke-linejoin="round" pointer-events="none"/>`); });
   const svg=(w,h,body,id)=>`<svg ${id?`id="${id}" `:''}width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
   return `<div class="fp-gw" id="fpGW"><div class="fp-gg"><div class="fp-gr hdr">
-    <div class="c0" style="width:${LW}px;height:${HH}px">공종 · 단위작업<br><small>${N}일 · ${sMD(d0)}~${sMD(d1)}</small></div>
+    <div class="c0" style="width:${LW}px;height:${HH}px">${fpMode==='orig'?'단위작업 (원본 순서)':'공종 · 단위작업'}${fpGCP?' · CP':''}<br><small>${N}일 · ${sMD(d0)}~${sMD(d1)}</small></div>
     <div class="hd">${svg(W,HH,hd.join(''))}</div></div><div class="fp-gr">
     <div class="lb">${svg(LW,H,lb.join(''),'fpGL')}</div>
     <div class="bd">${svg(W,H,bg.join('')+fg.join(''),'fpGB')}</div></div></div></div>`;
 }
 function fpGHits(){ const q=fpQ.trim().toLowerCase(); if(!q||!fpDoc||!fpDoc.plan) return []; const T=fpDoc.plan.T;
-  return T.map((t,i)=>i).filter(i=>(!fpG||T[i][1]===fpG)&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q)).sort((a,b)=>T[a][1]<T[b][1]?-1:T[a][1]>T[b][1]?1:a-b); }
+  return T.map((t,i)=>i).filter(i=>(!fpG||T[i][1]===fpG)&&(!fpGCP||T[i][7]==='c')&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q)).sort((a,b)=>T[a][1]<T[b][1]?-1:T[a][1]>T[b][1]?1:a-b); }
 function fpGGo(k){ const H=fpGHits(); if(!H.length) return; fpGHit=(k+H.length)%H.length; const i=H[fpGHit]; fpGSel=i; fpOpenR=i; fpGPos=null; fpGJump=i; fpRender(); }
 let fpGJump=null, fpGJumpD=null;
 // v6.36: ✏️ 실적 진도선 긋기 — 고른 날까지 일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 진도선을 계산해 그림
