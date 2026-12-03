@@ -1800,7 +1800,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.36.0',
+  version : '6.36.1',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4704,6 +4704,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.36.1',d:'12/3',items:[
+    ['📋','작업 목록 공종별 펼침','전체 공정 > 작업 목록에서 \'전체\'를 골라도 공종 머리(#1000 등)만 접혀 나오지 않고 공종별 작업이 모두 펼쳐져 보입니다. 공종 이름을 누르면 접기, \'모두 접기/펼치기\' 버튼 추가'],
+    ['✏️','실적 진도선 정확도 개선','일일작업 ↔ 공정표 연결에서 철거 작업을 설치 작업에 붙이는 등 반대 작업 연결과 3주 넘게 앞선 작업 연결을 막고, 진도선은 비계·점검·측량·반입 같은 준비 작업과 하루만 나온 큰 앞섬을 착수로 보지 않도록 바꿨습니다'],
+  ]},
   {v:'6.36.0',d:'12/3',items:[
     ['✏️','실적 진도선 긋기','공정표 > 전체 공정 간트에서 버튼 하나로 고른 날(기본: 최근 일일작업일)까지의 일일작업 실적을 기준으로 빨간 진도선을 바로 그어 줍니다. 단위작업마다 계획보다 일찍 착수하면 오른쪽(앞섬), 늦게 착수하거나 계획 종료를 넘겨 계속 중이면 왼쪽(지연)으로 꺾고, 빨간 점에 근거 표시. 총괄 관리자는 진도선으로 저장(시공사 목요일 진도선과 함께 추이에 쌓임)'],
   ]},
@@ -6752,11 +6756,12 @@ function fpCalc(){
   const T=fpDoc.plan.T, td=rToday(), days=vsRecs?vsDays:[], key=[fpDoc.planAt,fpDoc.progAt,days.length,days[days.length-1],td].join('|');
   if(fpCache&&fpCache.key===key) return fpCache;
   const ov=(A,X)=>{ if(!A.size) return 0; let h=0; A.forEach(b=>{ if(X.has(b)) h++; }); return h/A.size; };
+  const fpVk=x=>{ x=String(x||''); const d=/철거|해체|절단|깨기|탈거/.test(x), b=/설치|신설|시공|조립|타설|포설|부설/.test(x); return d&&!b?'d':b&&!d?'b':''; }, kS=T.map(t=>fpVk(t[4]));
   const bS=T.map(t=>vsBg(vsNz(t[4]))), bU=T.map(t=>vsBg(vsNz(t[3]))), nS=T.map(t=>vsNz(t[4]).length), byG={}; T.forEach((t,i)=>(byG[t[1]]=byG[t[1]]||[]).push(i));
   const A=T.map(()=>null);
   days.forEach(d=>(vsRecs[d].today||[]).forEach(x=>{ if(!x||!x.task) return; const cand=byG[String(x.cls||'').trim()]; if(!cand) return;
-    const tb=vsBg(vsNz(x.task)); let best=-1, bs=0;
-    cand.forEach(i=>{ const t=T[i], out=d<t[5]?sDiff(d,t[5]):d>t[6]?sDiff(t[6],d):0; if(out>40) return;
+    const tb=vsBg(vsNz(x.task)), kx=fpVk(x.task); let best=-1, bs=0;
+    cand.forEach(i=>{ const t=T[i], out=d<t[5]?sDiff(d,t[5]):d>t[6]?sDiff(t[6],d):0; if(out>40||(d<t[5]&&out>21)||(kS[i]&&kx&&kS[i]!==kx)) return;
       const s1=ov(bS[i],tb), u=ov(bU[i],tb); if(s1<0.5||(nS[i]<5&&u<0.5)) return; // 하위작업 낱말이 절반 넘게 들어 있어야(짧은 이름 '가설'·'양생' 등은 단위작업도 맞아야)
       const sc=s1+0.25*u-out*0.004; if(sc>bs){ bs=sc; best=i; } });
     if(best>=0&&bs>=0.7){ const o=A[best]||(A[best]={days:[],ev:[]}); if(o.days[o.days.length-1]!==d) o.days.push(d); o.ev.push({d,x}); } }));
@@ -6822,8 +6827,8 @@ function fpRender(){
   const ok=o=>{ const t=o.t; if(fpG&&t[1]!==fpG) return false; if(q&&!(t[3]+' '+t[4]).toLowerCase().includes(q)) return false;
     return fpM==='all'||(fpM==='now'&&o.ps==='now')||(fpM==='seen'&&o.as)||(fpM==='pg'&&o.pg)||(fpM==='miss'&&missSet.has(o.i))||(fpM==='cp'&&t[7]==='c'); };
   const sel=C.info.filter(ok), byG={}; sel.forEach(o=>(byG[o.t[1]]=byG[o.t[1]]||[]).push(o));
-  const many=fpM==='all'&&!q&&!fpG;
-  h+=Object.keys(byG).sort().map(g=>{ const L=byG[g], open=!many||fpOpenG[g];
+  h+=Object.keys(byG).length>1?`<div style="text-align:right;margin:-2px 0 6px"><button class="mini-btn" data-fplall="1">${Object.keys(byG).some(g=>!fpOpenG[g])?'모두 접기':'모두 펼치기'}</button></div>`:'';
+  h+=Object.keys(byG).sort().map(g=>{ const L=byG[g], open=!fpOpenG[g];
     let b=`<div class="fp-g"><div class="fp-gh" data-fpg="${g}"><span>${esc(fpGName(g))}</span><small>${L.length}건 ${open?'▲':'▼'}</small></div>`;
     if(open){ let pu=null; L.forEach(o=>{ const t=o.t; if(t[3]!==pu){ pu=t[3]; b+=`<div class="fp-u">${esc(t[3])} <small>${esc(t[2])}</small></div>`; } b+=fpRow(o); }); }
     return b+'</div>'; }).join('')||'<div class="k-empty">조건에 맞는 작업이 없습니다</div>';
@@ -6855,6 +6860,7 @@ function fpBind(){
   document.querySelectorAll('#gvFull [data-fpgo]').forEach(b=>b.onclick=()=>{ fpGOld=!fpGOld; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpga]').forEach(b=>b.onclick=()=>{ fpGAct=!fpGAct; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpal]').forEach(b=>b.onclick=()=>{ fpPV=fpPV?null:{d:fpALDef()}; if(fpPV){ fpGPos=null; fpGJumpD=fpPV.d; } fpRender(); });
+  document.querySelectorAll('#gvFull [data-fplall]').forEach(b=>b.onclick=()=>{ const gs=[...new Set(fpDoc.plan.T.map(t=>t[1]))], c=gs.some(g=>!fpOpenG[g]); gs.forEach(g=>fpOpenG[g]=c); fpRender(); });
   document.querySelectorAll('#gvFull [data-fpgall]').forEach(b=>b.onclick=()=>{ if(Object.values(fpGC).some(Boolean)) fpGC={}; else (fpDoc.plan.T||[]).forEach(t=>fpGC[t[1]]=true); fpRender(); });
 }
 // v6.34: 전체 공정 간트 — 시공사 공정표 모양(공종 > 단위작업 줄, 작업명 + 막대) 위에 목요일 빨간 진도선을 꺾은선 그대로 그림
@@ -6938,32 +6944,36 @@ function fpGGo(k){ const H=fpGHits(); if(!H.length) return; fpGHit=(k+H.length)%
 let fpGJump=null, fpGJumpD=null;
 // v6.36: ✏️ 실적 진도선 긋기 — 고른 날까지 일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 진도선을 계산해 그림
 // 단위작업마다 꺾인 점 하나(시공사 진도선과 같은 단위): 기준일 무렵(최근 3 일일작업일) 일일작업에 나온 작업의 편차 = 계획 착수 − 실제 착수(일찍 착수 +, 늦게 −),
-// 계획 종료를 넘겨 아직 계속 중이면 넘긴 일수만큼 −. 한 단위작업에 여러 작업이면 계획상 진행 중인 작업 우선, 그 가운데 값(중앙값). ±30일로 자름.
+// 계획 종료를 넘겨 아직 계속 중이면 넘긴 일수만큼 −. 한 단위작업에 여러 작업이면 가장 앞선 작업(v6.36.1 — 시공사 진도선 방식, 11/16·19·26 대조 오차 최소). ±30일로 자름. 단위 안에서 계획 종료를 5일 넘긴 작업은 패널에 따로(over).
 // (일일작업 진도율 %는 일일작업 항목 기준이라 공정표 하위작업과 범위가 달라 쓰지 않음 — 11/19·11/26 시공사 진도선과 대조해 착수 차이가 더 잘 맞음)
 // 계획상 진행 중인데 일일작업에 안 나온 작업은 판단할 실적이 없어 뺌(미확인).
+// v6.36.1: 비계·점검·측량·반입 등 준비 작업은 착수로 안 봄(공정표 작업 자체가 그런 작업이면 예외), 7일 넘는 앞섬은 일일작업에 2일 이상 나와야 인정.
 let fpPV=null;
 const fpALDef=()=>{ const td=rToday(), ds=(vsDays||[]).filter(d=>d<=td); return ds[ds.length-1]||td; };
 function fpAutoLine(d){
   const C=fpCalc(), rec=(C.days||[]).filter(x=>x<=d), recent=rec[Math.max(0,rec.length-3)]||d, U={}; let miss=0;
-  C.info.forEach(o=>{ const t=o.t; if(t[7]==='p') return; const s=t[5], f=t[6], ev=(o.ev||[]).filter(e=>e.d<=d);
+  const prep=/비계|점검|측량|반입|하역|가설재|준비|청소|양생|확인|협의|access/i;
+  C.info.forEach(o=>{ const t=o.t; if(t[7]==='p') return; const s=t[5], f=t[6], pp=prep.test(t[4]), ev=(o.ev||[]).filter(e=>e.d<=d&&(pp||!prep.test(String(e.x.task||'')))), nd=new Set(ev.map(e=>e.d)).size;
     const run=ev.length&&ev[ev.length-1].d>=recent; if(!run){ if(!ev.length&&s<=d&&f>=d) miss++; return; }
-    const as=ev[0].d, v=Math.max(-30,Math.min(30,Math.min(sDiff(as,s),sDiff(d,f))));
+    const as=ev[0].d, v=Math.max(-30,Math.min(30,Math.min(sDiff(as,s),sDiff(d,f)))); if(v>7&&nd<2) return; // 하루만 나온 큰 앞섬은 근거 부족
     const why=d>f?`계획 ${sMD(s)}~${sMD(f)} · 종료 넘겨 계속 중 (실제 착수 ${sMD(as)})`:`계획 착수 ${sMD(s)} · 실제 착수 ${sMD(as)}`;
     const k=t[1]+'|'+t[3]; (U[k]=U[k]||[]).push({t,v,act:s<=d&&f>=d,why}); });
   const items=[]; let z=0;
-  Object.keys(U).forEach(k=>{ const L=U[k], A=L.filter(x=>x.act), Q=(A.length?A:L).slice().sort((p,q)=>p.v-q.v), m=Q[Math.floor((Q.length-1)/2)], t=m.t;
+  Object.keys(U).forEach(k=>{ const L=U[k], Q=L.slice().sort((p,q)=>p.v-q.v||(p.act?1:0)-(q.act?1:0)), m=Q[Q.length-1], t=m.t;
     if(!m.v){ z++; return; }
-    items.push({r:0,d:m.v,a:sISO(sT(d)+m.v*sDAY),n:t[0],u:t[3],g:t[1],nm:t[4],why:m.why+(L.length>1?` · 같은 단위작업 진행 ${L.length}건 중 가운데 값`:'')}); });
-  return {items:items.sort((a,b)=>a.d-b.d),n:Object.keys(U).length,z,miss,stop:0};
+    items.push({r:0,d:m.v,a:sISO(sT(d)+m.v*sDAY),n:t[0],u:t[3],g:t[1],nm:t[4],why:m.why+(L.length>1?` · 같은 단위작업 진행 ${L.length}건 중 가장 앞선 작업(시공사 진도선 방식)`:'')}); });
+  const over=[]; Object.values(U).forEach(L=>L.forEach(x=>{ const o=sDiff(x.t[6],d); if(o>=5) over.push({t:x.t,o}); })); over.sort((a,b)=>b.o-a.o);
+  return {items:items.sort((a,b)=>a.d-b.d),n:Object.keys(U).length,z,miss,stop:0,over};
 }
 function fpALHTML(){
   if(!fpPV) return ''; const d=fpPV.d, R=fpAutoLine(d), own=isOwner(), L=fpDoc.prog.L, ex=L[d], a=R.items.filter(x=>x.d>0).length, b=R.items.filter(x=>x.d<0).length;
   const autos=Object.keys(L).filter(k=>L[k].auto).sort(), nm=x=>`${esc(fpGName(x.g||'').replace(/^#\d+\s*/,''))} ${esc(x.u||'')} · ${esc(x.nm||'')}`;
-  return `<div class="fp-al"><b>✏️ 실적 진도선 긋기</b><small>일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 기준일 진도선을 긋습니다. 단위작업마다 계획보다 일찍 착수했으면 오른쪽(앞섬), 늦게 착수했거나 계획 종료를 넘겨 계속 중이면 왼쪽(지연)으로 꺾입니다. 빨간 점에 마우스를 올리면 근거가 보입니다.</small>
+  return `<div class="fp-al"><b>✏️ 실적 진도선 긋기</b><small>일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 기준일 진도선을 긋습니다. 단위작업마다(시공사 진도선처럼 그 단위에서 가장 앞선 작업 기준) 계획보다 일찍 착수했으면 오른쪽(앞섬), 늦게 착수했거나 계획 종료를 넘겨 계속 중이면 왼쪽(지연)으로 꺾입니다(비계·점검·측량·반입 같은 준비 작업은 착수로 안 봄). 빨간 점에 마우스를 올리면 근거가 보입니다.</small>
     <div class="fp-al-c"><span>기준일</span><input type="date" class="f-input" id="fpALd" value="${d}" max="${rToday()}"><button class="mini-btn" id="fpALp">◀</button><button class="mini-btn" id="fpALn">▶</button><button class="mini-btn" id="fpALr">최근 일일작업일</button></div>
     <div class="fp-al-s">기준일 무렵 일일작업에 나온 단위작업 <b>${R.n}개</b> → <span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><span class="fp-ch">계획대로 ${R.z}</span></div>
     ${b?`<div class="fp-al-w"><b style="color:#c92a2a">가장 늦음</b><br>${R.items.filter(x=>x.d<0).slice(0,5).map(x=>`· ${nm(x)} <b>${x.d}일</b>`).join('<br>')}</div>`:''}
     ${a?`<div class="fp-al-w"><b style="color:#2b8a3e">가장 앞섬</b><br>${R.items.filter(x=>x.d>0).slice(-3).reverse().map(x=>`· ${nm(x)} <b>+${x.d}일</b>`).join('<br>')}</div>`:''}
+    ${R.over.length?`<div class="fp-al-w"><b style="color:#c92a2a">계획 종료를 넘겨 계속 중</b> <small>(단위작업 점은 가장 앞선 작업 기준이라 선에 안 드러날 수 있음)</small><br>${R.over.slice(0,6).map(x=>`· ${esc(fpGName(x.t[1]).replace(/^#\d+\s*/,''))} ${esc(x.t[3])} · ${esc(x.t[4])} <b>${x.o}일 넘김</b> <small>(계획 종료 ${sMD(x.t[6])})</small>`).join('<br>')}${R.over.length>6?`<br>… 외 ${R.over.length-6}건`:''}</div>`:''}
     <div class="fp-al-w">계획상 진행 중인데 일일작업에 안 나온 작업 ${R.miss}건은 판단할 실적이 없어 선에서 뺐습니다. 일일작업 기준 추정이므로 시공사 목요일 진도선이 오면 그것이 공식입니다.</div>
     ${ex&&!ex.auto?`<div class="vs-warn">${sMD(d)}에는 시공사 진도선이 있어 이 날짜로는 저장하지 않습니다(미리보기만).</div>`:''}
     <div class="fp-tools">${own?(ex&&!ex.auto?'':`<button class="btn" id="fpALs">💾 ${sMD(d)} 진도선으로 저장</button>`):'<small style="color:var(--steel)">지금 선은 미리보기 — 진도선 저장은 총괄 관리자만</small>'}<button class="btn ghost" id="fpALx">닫기</button></div>
