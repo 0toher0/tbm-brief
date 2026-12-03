@@ -638,6 +638,9 @@ table.s-t tr[data-act]{cursor:pointer}
 .tg-log{margin-top:10px;font-size:.7rem;line-height:1.6;color:var(--ink2)}.tg-log b{color:#0b2a5b}.tg-log small{color:var(--steel)}
 /* v6.33: 🗂 전체 공정 */
 .fp-seg{display:flex;gap:4px;margin:12px 0 6px}
+.fp-al{border:1.5px solid #ffa8a8;background:#fff5f5;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:.78rem}.fp-al>small{display:block;color:var(--ink2);margin:2px 0 6px}
+.fp-al-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.fp-al-c .f-input{width:150px}.fp-al-s{margin-bottom:6px;line-height:1.9}.fp-al-w{color:var(--ink2);font-size:.72rem;margin-bottom:6px;line-height:1.5}
+.fp-al-l{margin-top:6px;font-size:.72rem;color:var(--ink2)}.fp-al-l span{display:inline-flex;align-items:center;gap:3px;margin-right:8px}
 .fp-find{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}.fp-find .f-input{flex:1;min-width:160px}.fp-fn{font-size:.72rem;font-weight:800;color:#e67700}
 .fp-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.66rem;color:var(--ink2);margin:0 2px 6px}
 .fp-leg span{display:inline-flex;align-items:center;gap:4px}.fp-leg i{display:inline-block;width:14px;height:7px;border-radius:2px}
@@ -1797,7 +1800,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.35.0',
+  version : '6.36.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4701,6 +4704,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.36.0',d:'12/3',items:[
+    ['✏️','실적 진도선 긋기','공정표 > 전체 공정 간트에서 버튼 하나로 고른 날(기본: 최근 일일작업일)까지의 일일작업 실적을 기준으로 빨간 진도선을 바로 그어 줍니다. 단위작업마다 계획보다 일찍 착수하면 오른쪽(앞섬), 늦게 착수하거나 계획 종료를 넘겨 계속 중이면 왼쪽(지연)으로 꺾고, 빨간 점에 근거 표시. 총괄 관리자는 진도선으로 저장(시공사 목요일 진도선과 함께 추이에 쌓임)'],
+  ]},
   {v:'6.35.0',d:'12/3',items:[
     ['🎯','CP 목표 일정 조정','실적비교 > 공정관리 리포트에서 크리티컬 패스 공정의 목표 착수일을 ◀ ▶(하루씩)·날짜로 앞뒤로 옮기면 뒤 공정과 예상 화입을 바로 다시 계산. 앱 분석(실적 반영) 착수일 한 번에 맞추기, 선행 공정과 겹치는 일수 경고'],
     ['💾','목표 저장·결정 이력','저장한 목표 일정은 공정표 간트·공정 화면·임원 보고서 PPT에 반영(기준선은 고정, 실제 착수하면 실적 우선). 누가 언제 왜 바꿨는지와 화입 변화를 이력으로 남김']]},
@@ -6763,7 +6769,7 @@ function fpCalc(){
   const first=days[0]||td, inWin=o=>o.t[5]<=sISO(sT(td)-2*sDAY)&&o.t[6]>=first;
   const S={nNow:info.filter(o=>o.ps==='now').length, nNowSeen:info.filter(o=>o.ps==='now'&&o.a!==null&&o.run).length,
     nLinked:info.filter(o=>o.as).length, nEarly:info.filter(o=>o.as&&o.ds<-1).length, nLateS:info.filter(o=>o.as&&o.ds>1).length,
-    miss:info.filter(o=>!o.as&&inWin(o)&&o.t[7]!=='p'), lastP, P};
+    miss:info.filter(o=>!o.as&&inWin(o)&&o.t[7]!=='p'), lastP, P, lastC:P.filter(d=>!fpDoc.prog.L[d].auto).pop()};
   S.nNowSeen=info.filter(o=>o.ps==='now'&&o.run).length;
   if(lastP){ const it=fpDoc.prog.L[lastP].items; S.ahead=it.filter(x=>x.d>0).length; S.delay=it.filter(x=>x.d<0).length; S.worst=it.filter(x=>x.d<0).sort((a,b)=>a.d-b.d); S.best=it.filter(x=>x.d>0).sort((a,b)=>b.d-a.d); }
   return fpCache={key,info,S,days};
@@ -6790,23 +6796,23 @@ function fpRender(){
   const kpi=(cls,l,v,s)=>`<div class="vs-k ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   h+=`<div class="paste-hint" style="margin-top:8px">시공사 SD 본공사 공정표 <b>전체 작업 ${T.length}건</b>(${esc(fpDoc.plan.src||'')}${fpDoc.planAt?' · '+esc(fpDoc.planAt.slice(0,10)):''}). 매주 목요일 시공사 실적의 <b>빨간 진도선</b>(+앞섬 −지연)과, 일일작업 <b>금일 작업</b>을 공정표 작업에 자동으로 연결한 실적을 함께 봅니다.</div>`;
   h+=`<div class="vs-kpi">`
-    +kpi(S.lastP?(S.delay>S.ahead?'bad':'good'):'',`진도선 ${S.lastP?sMD(S.lastP)+'(목)':''}`,S.lastP?`앞섬 ${S.ahead}<small> · 지연 ${S.delay}</small>`:'—',S.lastP?(S.worst[0]?`가장 늦음: ${esc(S.worst[0].u||'')} ${S.worst[0].d}일`:'지연 없음'):'시공사 실적을 올리면 보입니다')
+    +kpi(S.lastP?(S.delay>S.ahead?'bad':'good'):'',`진도선 ${S.lastP?sMD(S.lastP)+(fpDoc.prog.L[S.lastP].auto?'(앱 실적)':'(목)'):''}`,S.lastP?`앞섬 ${S.ahead}<small> · 지연 ${S.delay}</small>`:'—',S.lastP?(S.worst[0]?`가장 늦음: ${esc(S.worst[0].u||'')} ${S.worst[0].d}일`:'지연 없음'):'시공사 실적을 올리면 보입니다')
     +kpi('','오늘 계획상 진행',`${S.nNow}<small>건</small>`,`그중 최근 일일작업에 나온 작업 ${S.nNowSeen}건`)
     +kpi('','일일작업과 연결',`${S.nLinked}<small> / ${T.length}</small>`,`앞당겨 착수 ${S.nEarly} · 늦게 착수 ${S.nLateS} (2일 이상)`)
     +kpi(S.miss.length?'bad':'good','일일작업 미확인',`${S.miss.length}<small>건</small>`,'계획상 시작했는데 금일 작업에 안 보임(POSCO 수행 제외)')+`</div>`;
-  if(S.lastP&&S.lastP<thu) h+=`<div class="vs-warn">이번 주 목요일(${sMD(thu)}) 실적이 아직 없습니다 — 최근 진도선 ${sMD(S.lastP)}${own?' · 위 📈 버튼으로 올려 주세요':''}</div>`;
+  if(S.lastC&&S.lastC<thu) h+=`<div class="vs-warn">이번 주 목요일(${sMD(thu)}) 시공사 실적이 아직 없습니다 — 최근 시공사 진도선 ${sMD(S.lastC)}${own?' · 위 📈 버튼으로 올려 주세요':''}</div>`;
   if(S.lastP&&S.worst.length) h+=`<div class="vs-warn"><b>진도선 지연 (${sMD(S.lastP)})</b><br>${S.worst.slice(0,6).map(x=>`· ${esc(fpGName(x.g||'').replace(/^#\d+\s*/,''))} ${esc(x.u||'')} <b>${x.d}일</b>`).join('<br>')}${S.worst.length>6?`<br>… 외 ${S.worst.length-6}건`:''}</div>`;
-  if(P.length>1){ h+=`<div class="vs-h">주간 진도선 추이 <small>목요일마다 시공사 실적 기준</small></div><div class="fp-trend">${P.map(d=>{ const it=fpDoc.prog.L[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, sd=it.filter(x=>x.d<0).reduce((m,x)=>m+x.d,0);
-    return `<div><b>${sMD(d)}</b><span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><small>지연 합 ${Math.round(sd*10)/10}일</small></div>`; }).join('')}</div>`; }
+  if(P.length>1){ h+=`<div class="vs-h">주간 진도선 추이 <small>목요일 시공사 실적 · '앱'은 일일작업 실적으로 그은 선</small></div><div class="fp-trend">${P.map(d=>{ const it=fpDoc.prog.L[d].items, a=it.filter(x=>x.d>0).length, b=it.filter(x=>x.d<0).length, sd=it.filter(x=>x.d<0).reduce((m,x)=>m+x.d,0);
+    return `<div><b>${sMD(d)}</b>${fpDoc.prog.L[d].auto?'<small> 앱</small>':''}<span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><small>지연 합 ${Math.round(sd*10)/10}일</small></div>`; }).join('')}</div>`; }
   // v6.34: 간트 / 목록
   h+=`<div class="fp-seg"><button class="mini-btn${fpMode==='gantt'?' on':''}" data-fpmode="gantt">📊 간트 (진도선)</button><button class="mini-btn${fpMode==='list'?' on':''}" data-fpmode="list">📋 작업 목록</button></div>`;
   if(fpMode==='gantt'){ const gs0=[...new Set(T.map(t=>t[1]))].sort();
-    h+=`<div class="vs-flt">${[[8,'좁게'],[14,'보통'],[22,'넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button></div>
+    h+=`<div class="vs-flt">${[[8,'좁게'],[14,'보통'],[22,'넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button><button class="mini-btn${fpPV?' on':''}" data-fpal="1" style="border-color:#e03131;color:#c92a2a;font-weight:800">✏️ 실적 진도선 긋기</button></div>${fpALHTML()}
     <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs0.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select></div>
     <div class="fp-find"><input class="f-input" id="fpQ" placeholder="🔍 작업 찾기 (작업명·단위작업·비고)" value="${esc(fpQ)}" enterkeyhint="search"><button class="mini-btn" id="fpQGo">찾기</button>${fpQ.trim()?(()=>{ const n=fpGHits().length; return `<span class="fp-fn">${n?`${fpGHit>=0?fpGHit+1:'-'} / ${n}건`:'없음'}</span>${n?'<button class="mini-btn" id="fpQPrev">◀</button><button class="mini-btn" id="fpQNext">▶</button>':''}<button class="mini-btn${fpGOnly?' on':''}" id="fpQOnly">찾은 것만</button><button class="mini-btn" id="fpQClr">✕</button>`; })():''}</div>
-    <div class="fp-leg"><span><i style="background:#495057"></i>일반</span><span><i style="background:#e03131"></i>Critical Path</span><span><i style="background:#74c0fc"></i>POSCO·조업</span><span><i style="background:#dee2e6"></i>대기</span>${fpGAct?'<span><i style="background:#2f9e44;height:4px"></i>일일작업 나온 날</span>':''}<span><i class="ln"></i>진도선 ${S.lastP?sMD(S.lastP):''}(오른쪽 앞섬 · 왼쪽 지연)</span>${fpGOld&&P.length>1?'<span><i class="ln old"></i>이전 진도선</span>':''}<span><i class="ln td"></i>오늘</span></div>`;
+    <div class="fp-leg"><span><i style="background:#495057"></i>일반</span><span><i style="background:#e03131"></i>Critical Path</span><span><i style="background:#74c0fc"></i>POSCO·조업</span><span><i style="background:#dee2e6"></i>대기</span>${fpGAct?'<span><i style="background:#2f9e44;height:4px"></i>일일작업 나온 날</span>':''}<span><i class="ln"></i>진도선 ${fpPV?sMD(fpPV.d)+' 미리보기':S.lastP?sMD(S.lastP):''}(오른쪽 앞섬 · 왼쪽 지연)</span>${fpGOld&&P.length>1?'<span><i class="ln old"></i>이전 진도선</span>':''}<span><i class="ln td"></i>오늘</span></div>`;
     h+=fpGantt(C)+'<div id="fpGI" style="margin-top:6px"></div>';
-    box.innerHTML=h; fpBind(); fpGBind(C); return; }
+    box.innerHTML=h; fpBind(); fpGBind(C); fpALBind(); return; }
   // 필터
   const M={now:'오늘 진행(계획)',seen:'일일작업 확인',pg:'진도선 표시',miss:'미확인',cp:'Critical Path',all:'전체'};
   const gs=[...new Set(T.map(t=>t[1]))].sort();
@@ -6848,6 +6854,7 @@ function fpBind(){
   document.querySelectorAll('#gvFull [data-fpz]').forEach(b=>b.onclick=()=>{ fpZ=+b.dataset.fpz; fpGPos=null; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpgo]').forEach(b=>b.onclick=()=>{ fpGOld=!fpGOld; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpga]').forEach(b=>b.onclick=()=>{ fpGAct=!fpGAct; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpal]').forEach(b=>b.onclick=()=>{ fpPV=fpPV?null:{d:fpALDef()}; if(fpPV){ fpGPos=null; fpGJumpD=fpPV.d; } fpRender(); });
   document.querySelectorAll('#gvFull [data-fpgall]').forEach(b=>b.onclick=()=>{ if(Object.values(fpGC).some(Boolean)) fpGC={}; else (fpDoc.plan.T||[]).forEach(t=>fpGC[t[1]]=true); fpRender(); });
 }
 // v6.34: 전체 공정 간트 — 시공사 공정표 모양(공종 > 단위작업 줄, 작업명 + 막대) 위에 목요일 빨간 진도선을 꺾은선 그대로 그림
@@ -6855,7 +6862,7 @@ let fpMode='gantt', fpZ=14, fpGOnly=false, fpGHit=-1, fpGOld=true, fpGAct=true, 
 const fpCW=(ch,fs)=>/[\u1100-\uffef]/.test(ch)?fs*1.04:fs*0.62, fpTW=(s,fs)=>{ let w=0; for(const ch of String(s||'')) w+=fpCW(ch,fs); return w; };
 const fpFit=(s,px,fs)=>{ s=String(s||''); let w=0,o=''; for(const ch of s){ const cw=fpCW(ch,fs); if(w+cw>px) return o.length>1?o.slice(0,-1)+'…':''; w+=cw; o+=ch; } return o; };
 function fpGantt(C){
-  const T=fpDoc.plan.T, td=rToday(), PG=fpDoc.prog.L, PD=Object.keys(PG).sort(), lastP=PD[PD.length-1];
+  const T=fpDoc.plan.T, td=rToday(), PG=fpPV?{...fpDoc.prog.L,[fpPV.d]:{auto:1,pv:1,items:fpAutoLine(fpPV.d).items}}:fpDoc.prog.L, PD=Object.keys(PG).sort(), lastP=fpPV?fpPV.d:PD[PD.length-1];
   const d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31'), d1=[S_FIRE,td,...T.map(t=>t[6])].sort().pop();
   const N=sDiff(d0,d1)+1, DW=fpZ, W=N*DW, LW=innerWidth<600?118:210, X=d=>sDiff(d0,d)*DW, LH=34, GH=26, HH=44;
   const hol=sPlan?sHolSet(sPlan):new Set(), days=[]; for(let i=0;i<N;i++) days.push(sISO(sT(d0)+i*sDAY));
@@ -6909,12 +6916,12 @@ function fpGantt(C){
   if(td>=d0&&td<=d1) fg.push(`<line x1="${X(td)+DW/2}" y1="0" x2="${X(td)+DW/2}" y2="${H}" stroke="#1c7ed6" stroke-width="1.2" stroke-dasharray="4 3"/>`);
   // 빨간 진도선: 기준일 칸 오른쪽 끝(등뼈)을 따라 내려가다 단위작업 줄에서 편차만큼 좌(지연)·우(앞섬)로 꺾임
   const K=15;
-  (fpGOld?PD:PD.slice(-1)).forEach(d=>{ if(d<d0||d>d1) return; const sx=X(d)+DW, latest=d===lastP, by={};
+  (fpGOld?PD:[lastP]).forEach(d=>{ if(!d||d<d0||d>d1) return; const sx=X(d)+DW, latest=d===lastP, by={}, ap=PG[d].auto;
     PG[d].items.forEach(it=>{ const yy=(it.n&&unitY['#'+it.n]!=null)?unitY['#'+it.n]:unitY[(it.g||'')+'|'+(it.u||'')]; if(yy==null) return; (by[yy]=by[yy]||[]).push(it); });
     const pts=[[sx,0]]; let cy=0;
     Object.keys(by).map(Number).sort((a,b)=>a-b).forEach(yy=>{ const yc=yy+20.5, a=Math.max(cy,yc-K); pts.push([sx,a]);
       by[yy].slice().sort((p,q)=>q.d-p.d).forEach(it=>{ const px=sx+it.d*DW; pts.push([px,yc]);
-        if(latest) fg.push(`<circle cx="${px}" cy="${yc}" r="3.2" fill="#e03131"><title>${esc(`${sMD(d)} 진도선 · ${it.u||''} ${it.d>0?'+':''}${it.d}일 (${it.d>0?'앞섬':'지연'})`)}</title></circle>`); });
+        if(latest) fg.push(`<circle cx="${px}" cy="${yc}" r="3.2" fill="#e03131"><title>${esc(`${sMD(d)} ${ap?(PG[d].pv?'실적 진도선 미리보기':'앱 실적 진도선'):'진도선'} · ${it.u||''}${it.nm?' · '+it.nm:''} ${it.d>0?'+':''}${it.d}일 (${it.d>0?'앞섬':'지연'})${it.why?'\n'+it.why:''}`)}</title></circle>`); });
       cy=yc+K; pts.push([sx,cy]); });
     pts.push([sx,H]);
     fg.push(`<polyline points="${pts.map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join(' ')}" fill="none" stroke="${latest?'#e03131':'#ff8787'}" stroke-width="${latest?2:1.2}"${latest?'':' stroke-dasharray="5 3" opacity=".75"'} stroke-linejoin="round" pointer-events="none"/>`); });
@@ -6928,12 +6935,64 @@ function fpGantt(C){
 function fpGHits(){ const q=fpQ.trim().toLowerCase(); if(!q||!fpDoc||!fpDoc.plan) return []; const T=fpDoc.plan.T;
   return T.map((t,i)=>i).filter(i=>(!fpG||T[i][1]===fpG)&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q)).sort((a,b)=>T[a][1]<T[b][1]?-1:T[a][1]>T[b][1]?1:a-b); }
 function fpGGo(k){ const H=fpGHits(); if(!H.length) return; fpGHit=(k+H.length)%H.length; const i=H[fpGHit]; fpGSel=i; fpOpenR=i; fpGPos=null; fpGJump=i; fpRender(); }
-let fpGJump=null;
+let fpGJump=null, fpGJumpD=null;
+// v6.36: ✏️ 실적 진도선 긋기 — 고른 날까지 일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 진도선을 계산해 그림
+// 단위작업마다 꺾인 점 하나(시공사 진도선과 같은 단위): 기준일 무렵(최근 3 일일작업일) 일일작업에 나온 작업의 편차 = 계획 착수 − 실제 착수(일찍 착수 +, 늦게 −),
+// 계획 종료를 넘겨 아직 계속 중이면 넘긴 일수만큼 −. 한 단위작업에 여러 작업이면 계획상 진행 중인 작업 우선, 그 가운데 값(중앙값). ±30일로 자름.
+// (일일작업 진도율 %는 일일작업 항목 기준이라 공정표 하위작업과 범위가 달라 쓰지 않음 — 11/19·11/26 시공사 진도선과 대조해 착수 차이가 더 잘 맞음)
+// 계획상 진행 중인데 일일작업에 안 나온 작업은 판단할 실적이 없어 뺌(미확인).
+let fpPV=null;
+const fpALDef=()=>{ const td=rToday(), ds=(vsDays||[]).filter(d=>d<=td); return ds[ds.length-1]||td; };
+function fpAutoLine(d){
+  const C=fpCalc(), rec=(C.days||[]).filter(x=>x<=d), recent=rec[Math.max(0,rec.length-3)]||d, U={}; let miss=0;
+  C.info.forEach(o=>{ const t=o.t; if(t[7]==='p') return; const s=t[5], f=t[6], ev=(o.ev||[]).filter(e=>e.d<=d);
+    const run=ev.length&&ev[ev.length-1].d>=recent; if(!run){ if(!ev.length&&s<=d&&f>=d) miss++; return; }
+    const as=ev[0].d, v=Math.max(-30,Math.min(30,Math.min(sDiff(as,s),sDiff(d,f))));
+    const why=d>f?`계획 ${sMD(s)}~${sMD(f)} · 종료 넘겨 계속 중 (실제 착수 ${sMD(as)})`:`계획 착수 ${sMD(s)} · 실제 착수 ${sMD(as)}`;
+    const k=t[1]+'|'+t[3]; (U[k]=U[k]||[]).push({t,v,act:s<=d&&f>=d,why}); });
+  const items=[]; let z=0;
+  Object.keys(U).forEach(k=>{ const L=U[k], A=L.filter(x=>x.act), Q=(A.length?A:L).slice().sort((p,q)=>p.v-q.v), m=Q[Math.floor((Q.length-1)/2)], t=m.t;
+    if(!m.v){ z++; return; }
+    items.push({r:0,d:m.v,a:sISO(sT(d)+m.v*sDAY),n:t[0],u:t[3],g:t[1],nm:t[4],why:m.why+(L.length>1?` · 같은 단위작업 진행 ${L.length}건 중 가운데 값`:'')}); });
+  return {items:items.sort((a,b)=>a.d-b.d),n:Object.keys(U).length,z,miss,stop:0};
+}
+function fpALHTML(){
+  if(!fpPV) return ''; const d=fpPV.d, R=fpAutoLine(d), own=isOwner(), L=fpDoc.prog.L, ex=L[d], a=R.items.filter(x=>x.d>0).length, b=R.items.filter(x=>x.d<0).length;
+  const autos=Object.keys(L).filter(k=>L[k].auto).sort(), nm=x=>`${esc(fpGName(x.g||'').replace(/^#\d+\s*/,''))} ${esc(x.u||'')} · ${esc(x.nm||'')}`;
+  return `<div class="fp-al"><b>✏️ 실적 진도선 긋기</b><small>일일작업 금일 작업(공정표 작업에 자동 연결된 실적)으로 기준일 진도선을 긋습니다. 단위작업마다 계획보다 일찍 착수했으면 오른쪽(앞섬), 늦게 착수했거나 계획 종료를 넘겨 계속 중이면 왼쪽(지연)으로 꺾입니다. 빨간 점에 마우스를 올리면 근거가 보입니다.</small>
+    <div class="fp-al-c"><span>기준일</span><input type="date" class="f-input" id="fpALd" value="${d}" max="${rToday()}"><button class="mini-btn" id="fpALp">◀</button><button class="mini-btn" id="fpALn">▶</button><button class="mini-btn" id="fpALr">최근 일일작업일</button></div>
+    <div class="fp-al-s">기준일 무렵 일일작업에 나온 단위작업 <b>${R.n}개</b> → <span class="fp-ch ahead">앞섬 ${a}</span><span class="fp-ch late">지연 ${b}</span><span class="fp-ch">계획대로 ${R.z}</span></div>
+    ${b?`<div class="fp-al-w"><b style="color:#c92a2a">가장 늦음</b><br>${R.items.filter(x=>x.d<0).slice(0,5).map(x=>`· ${nm(x)} <b>${x.d}일</b>`).join('<br>')}</div>`:''}
+    ${a?`<div class="fp-al-w"><b style="color:#2b8a3e">가장 앞섬</b><br>${R.items.filter(x=>x.d>0).slice(-3).reverse().map(x=>`· ${nm(x)} <b>+${x.d}일</b>`).join('<br>')}</div>`:''}
+    <div class="fp-al-w">계획상 진행 중인데 일일작업에 안 나온 작업 ${R.miss}건은 판단할 실적이 없어 선에서 뺐습니다. 일일작업 기준 추정이므로 시공사 목요일 진도선이 오면 그것이 공식입니다.</div>
+    ${ex&&!ex.auto?`<div class="vs-warn">${sMD(d)}에는 시공사 진도선이 있어 이 날짜로는 저장하지 않습니다(미리보기만).</div>`:''}
+    <div class="fp-tools">${own?(ex&&!ex.auto?'':`<button class="btn" id="fpALs">💾 ${sMD(d)} 진도선으로 저장</button>`):'<small style="color:var(--steel)">지금 선은 미리보기 — 진도선 저장은 총괄 관리자만</small>'}<button class="btn ghost" id="fpALx">닫기</button></div>
+    ${autos.length?`<div class="fp-al-l">저장된 앱 실적 진도선: ${autos.map(k=>`<span>${sMD(k)}${own?`<button class="mini-btn" data-fpald="${k}" title="이 진도선 지우기">🗑</button>`:''}</span>`).join('')}</div>`:''}</div>`;
+}
+async function fpALSave(L,msg){ try{ await kApi('master',{key:'prog',data:{...fpDoc.prog,L}}); await fpLoad(); toast(msg); return true; }catch(e){ toast(kErr(e)); return false; } }
+function fpALBind(){
+  if(!fpPV) return; const go=d=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return; fpPV={d:d>rToday()?rToday():d}; fpGPos=null; fpGJumpD=fpPV.d; fpRender(); };
+  if($('fpALd')) $('fpALd').onchange=e=>go(e.target.value);
+  if($('fpALp')) $('fpALp').onclick=()=>go(sISO(sT(fpPV.d)-sDAY));
+  if($('fpALn')) $('fpALn').onclick=()=>go(sISO(sT(fpPV.d)+sDAY));
+  if($('fpALr')) $('fpALr').onclick=()=>go(fpALDef());
+  if($('fpALx')) $('fpALx').onclick=()=>{ fpPV=null; fpRender(); };
+  if($('fpALs')) $('fpALs').onclick=async()=>{ if(!isOwner()) return; const d=fpPV.d, L={...fpDoc.prog.L}, R=fpAutoLine(d);
+    if(L[d]&&!L[d].auto) return; if(!R.items.length&&!confirm('앞섬·지연인 작업이 없습니다(모두 계획대로). 그래도 저장할까요?')) return;
+    if(!confirm(`${sMD(d)} 일일작업 실적 진도선(앞섬 ${R.items.filter(x=>x.d>0).length} · 지연 ${R.items.filter(x=>x.d<0).length})을 저장할까요?${L[d]?'\n이미 있는 같은 날 앱 진도선은 바꿉니다.':''}`)) return;
+    L[d]={src:'일일작업 실적(앱)',auto:1,at:rToday(),items:R.items};
+    if(await fpALSave(L,`${sMD(d)} 실적 진도선을 저장했습니다`)){ fpPV=null; fpRender(); } };
+  document.querySelectorAll('#gvFull [data-fpald]').forEach(b=>b.onclick=async()=>{ if(!isOwner()) return; const d=b.dataset.fpald, L={...fpDoc.prog.L};
+    if(!L[d]||!L[d].auto||!confirm(`${sMD(d)} 앱 실적 진도선을 지울까요? (서버에 이전본은 보관됩니다)`)) return; delete L[d];
+    if(await fpALSave(L,`${sMD(d)} 앱 진도선을 지웠습니다`)) fpRender(); });
+}
+
 function fpGBind(C){
   const w=$('fpGW'); if(!w) return;
   const td=rToday(), T=fpDoc.plan.T, d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31');
   if(fpGJump!=null){ const el=w.querySelector(`#fpGB [data-fi="${fpGJump}"]`); fpGJump=null; if(el){ const bx=+el.getAttribute('x'), by=+el.getAttribute('y'); w.scrollLeft=Math.max(0,bx-Math.min(200,w.clientWidth*0.3)); w.scrollTop=Math.max(0,by-w.clientHeight*0.35); fpGPos=[w.scrollLeft,w.scrollTop]; const r=w.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.5) w.scrollIntoView({block:'start',behavior:'smooth'}); } }
-  else if(fpGPos){ w.scrollLeft=fpGPos[0]; w.scrollTop=fpGPos[1]; } else w.scrollLeft=Math.max(0,sDiff(d0,td)*fpZ-Math.min(260,w.clientWidth*0.4));
+  else if(fpGPos){ w.scrollLeft=fpGPos[0]; w.scrollTop=fpGPos[1]; } else w.scrollLeft=Math.max(0,sDiff(d0,fpGJumpD||td)*fpZ-Math.min(260,w.clientWidth*0.4));
+  fpGJumpD=null;
   w.onscroll=()=>{ fpGPos=[w.scrollLeft,w.scrollTop]; };
   w.querySelectorAll('[data-fpgc]').forEach(g=>g.onclick=()=>{ fpGC[g.dataset.fpgc]=!fpGC[g.dataset.fpgc]; fpRender(); });
   const B=$('fpGB'); if(B) B.onclick=e=>{ const el=e.target.closest('[data-fi]'); if(!el) return; const i=+el.dataset.fi; fpGSel=fpGSel===i?null:i; fpOpenR=fpGSel; fpGInfo(C); };
@@ -6961,7 +7020,7 @@ function fpBuildX(){
   const push=(r,h)=>{ rows.push(r); if(h) ht[rows.length-1]=h; return rows.length-1; };
   const nP=C.info.filter(o=>o.as).length;
   push([{v:'G2R2 SD 본공사 — 실적 공정표 (계획 대비 실적)',s:sT1}],24);
-  push([{v:`출력 ${td} · 공정표 ${PL.src||''} · 전체 작업 ${T.length}건 중 일일작업과 연결 ${nP}건 · 일일작업 ${C.days.length}일치(${sMD(C.days[0]||td)}~${sMD(C.days[C.days.length-1]||td)})${lastP?` · 시공사 진도선 ${PD.map(sMD).join('·')}`:''}`,s:sNote}]);
+  push([{v:`출력 ${td} · 공정표 ${PL.src||''} · 전체 작업 ${T.length}건 중 일일작업과 연결 ${nP}건 · 일일작업 ${C.days.length}일치(${sMD(C.days[0]||td)}~${sMD(C.days[C.days.length-1]||td)})${lastP?` · 진도선 ${PD.map(d=>sMD(d)+(PG[d].auto?'(앱)':'')).join('·')}`:''}`,s:sNote}]);
   push([{v:'막대: 검정 = 일반 작업 · 빨강 = Critical Path · 하늘 = POSCO·조업 · 연회색 = 대기 · 초록(진) = 그날 일일작업 금일 작업에 나온 날 · 초록(연) = 처음~마지막으로 나온 날 사이 · 빨간 꺾은선 = 시공사 진도선(오른쪽 꺾임 앞섬, 왼쪽 지연 / 최근 것 진하게) · 파란 점선 = 오늘',s:sNote}]);
   // 머리 4줄: 월 · 일 · 요일 · SD D-Day
   const rM=push(blank()), rD=push(blank()), rW=push(blank()), rX=push(blank(),22);
@@ -7102,7 +7161,7 @@ function rpMsgs(R){ const m=[], L=R.L;
   if(L) m.push(`공사진도 실적 ${L.a}% / 계획 ${L.p}% (SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p${R.ES?` · 일정 환산 약 ${Math.abs(R.ES.off)}일 ${R.ES.off>=0?'앞섬':'늦음'}`:''})`);
   m.push(`크리티컬 패스 ${R.nAll}개 중 완료 ${R.nDone} · 진행 ${R.nRun} — 완료 공정 착수 합계 ${R.sDs<=0?(-R.sDs)+'일 앞당김':R.sDs+'일 늦음'}, 기간 합계 ${R.sDd>0?R.sDd+'일 증가':R.sDd<0?(-R.sDd)+'일 단축':'변화 없음'}`);
   const run=R.hist.filter(h=>!h.f&&h.s); if(run.length) m.push(`진행 중: ${run.map(h=>`${h.name}(${sMD(h.s)}~, ${h.ad}일째${h.ds<0?` · ${-h.ds}일 조기`:h.ds>0?` · ${h.ds}일 지연`:''})`).join(' / ')}`);
-  if(R.lastP&&R.full){ const it=fpDoc.prog.L[R.lastP].items; m.push(`시공사 진도선(${sMD(R.lastP)}) 앞섬 ${it.filter(x=>x.d>0).length} · 지연 ${it.filter(x=>x.d<0).length}건 — 지연은 주로 ${[...new Set(it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,3).map(x=>fpGName(x.g||'').replace(/^#\d+\s*/,'')))].join('·')}`); }
+  if(R.lastP&&R.full){ const it=fpDoc.prog.L[R.lastP].items; m.push(`${fpDoc.prog.L[R.lastP].auto?'앱 실적':'시공사'} 진도선(${sMD(R.lastP)}) 앞섬 ${it.filter(x=>x.d>0).length} · 지연 ${it.filter(x=>x.d<0).length}건 — 지연은 주로 ${[...new Set(it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,3).map(x=>fpGName(x.g||'').replace(/^#\d+\s*/,'')))].join('·')}`); }
   if(R.TG.length) m.push(`목표 일정 ${R.TG.length}건: ${R.TG.map(z=>`${z.a.name} 착수 ${sMD(z.x.s)}${z.f?`(분석 ${sMD(z.f[0])})`:''}${z.ov?` — 선행 ${z.ov}일 겹침`:''}`).join(' / ')}`);
   const hi=R.risks.filter(r=>r.lv==='상'); m.push(hi.length?`관리 필요(상) ${hi.length}건: ${hi.slice(0,2).map(r=>r.title).join(' / ')}`:'현재 화입에 직결되는 지연(상)은 없음 — 앞당긴 공정의 후속 준비가 관건');
   return m; }
@@ -7280,7 +7339,7 @@ function rpPPT(R){
       ['일정 성과(ES)',E?`${E.off>=0?'+':''}${E.off}일`:'—',E?`SPI ${(E.spi||0).toFixed(3)} · 진도 환산`:'',E&&E.off>=0?GN:RD],
       ['CP 완료',`${R.nDone}/${R.nAll}`,`진행 ${R.nRun} · 착수 합계 ${sg(R.sDs)}일`,NV],
       ['CP 기간 변화',`${sg(R.sDd)}일`,`완료 ${R.done.length}개 공정 합계`,R.sDd>0?RD:GN],
-      ['시공사 진도선',R.lastP?sMD(R.lastP):'—',R.full&&R.lastP?`앞섬 ${R.full.gs.reduce((m,g)=>m+g.ahead,0)} · 지연 ${R.full.gs.reduce((m,g)=>m+g.late,0)}`:'전체 공정 미등록',NV]];
+      [R.lastP&&fpDoc.prog.L[R.lastP]&&fpDoc.prog.L[R.lastP].auto?'진도선(앱 실적)':'시공사 진도선',R.lastP?sMD(R.lastP):'—',R.full&&R.lastP?`앞섬 ${R.full.gs.reduce((m,g)=>m+g.ahead,0)} · 지연 ${R.full.gs.reduce((m,g)=>m+g.late,0)}`:'전체 공정 미등록',NV]];
     K.forEach((k,i)=>{ const x=12+i*45.8; sp(S,x,25,43,26,{fill:'F5F7FA',line:'D5DBE3',lw:0.5}); sp(S,x,25,43,1.4,{fill:k[3]}); sp(S,x+1,28,41,6,{text:k[0],sz:8,c:GY,ins:1}); sp(S,x+1,34,41,9,{text:k[1],sz:16,b:1,c:k[3],ins:1}); sp(S,x+1,43,41,7,{text:k[2],sz:7,c:'444444',ins:1}); });
     sp(S,12,56,150,7,{text:'핵심 메시지',sz:11,b:1,c:NV,ins:0}); ln(S,12,63.5,160,63.5,{c:'C5CCD6'});
     sp(S,12,65,148,88,{text:R.msg.map(m=>({t:m,bul:true,sb:3})),sz:9.5,c:'222222',va:'t',ins:1,ls:'110000'});
