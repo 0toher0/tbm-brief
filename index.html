@@ -625,6 +625,17 @@ table.s-t tr[data-act]{cursor:pointer}
 .rp-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:.72rem}.rp-t th,.rp-t td{border-top:1px solid #e9ecef;padding:4px 5px;text-align:left}
 .rp-add{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rp-add .f-input{flex:1;min-width:120px}
 .rp-eff{margin-top:6px;font-weight:800;color:#e8590c}
+.rp-box.tg{border:1.5px solid #ffc078;background:#fffaf3}
+.tg-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.tg-sum>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}
+.tg-sum small{font-size:.64rem;color:var(--steel)}.tg-sum b{font-size:1.05rem;font-family:var(--num)}.tg-sum i{font-style:normal;font-size:.68rem;font-weight:800;color:var(--steel)}
+.tg-sum .hl{border-color:#ff922b;background:#fff4e6}.tg-sum i.g,.tg-l i.g{color:#2b8a3e}.tg-sum i.r,.tg-l i.r{color:#e03131}
+.tg-r{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px}.tg-r.on{border-left:4px solid #ff922b}.tg-r.dr{background:#fff9db;border-color:#fcc419}
+.tg-n{font-size:.8rem}.tg-n small{font-size:.62rem;font-weight:700;color:var(--steel)}.tg-n .tg-c{color:#c92a2a}.tg-n .tg-d{color:#e67700}.tg-n .tg-s{color:#d9480f}
+.tg-l{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.72rem;color:var(--ink2);margin-top:3px}.tg-l b{font-family:var(--num)}.tg-l i{font-style:normal;font-weight:800;margin-left:2px}.tg-l .tg-g b{color:#d9480f}
+.tg-ctl{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.tg-ctl input{width:140px;flex:none;padding:4px 6px}
+.tg-w{margin-top:5px;font-size:.7rem;line-height:1.5;color:#5c3d00;background:#fff3bf;border-radius:8px;padding:5px 8px}
+.tg-save{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed #ffc078}.tg-save .f-input{flex:1;min-width:180px}
+.tg-log{margin-top:10px;font-size:.7rem;line-height:1.6;color:var(--ink2)}.tg-log b{color:#0b2a5b}.tg-log small{color:var(--steel)}
 /* v6.33: 🗂 전체 공정 */
 .fp-seg{display:flex;gap:4px;margin:12px 0 6px}
 .fp-find{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}.fp-find .f-input{flex:1;min-width:160px}.fp-fn{font-size:.72rem;font-weight:800;color:#e67700}
@@ -1786,7 +1797,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.34.0',
+  version : '6.35.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4690,6 +4701,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.35.0',d:'12/3',items:[
+    ['🎯','CP 목표 일정 조정','실적비교 > 공정관리 리포트에서 크리티컬 패스 공정의 목표 착수일을 ◀ ▶(하루씩)·날짜로 앞뒤로 옮기면 뒤 공정과 예상 화입을 바로 다시 계산. 앱 분석(실적 반영) 착수일 한 번에 맞추기, 선행 공정과 겹치는 일수 경고'],
+    ['💾','목표 저장·결정 이력','저장한 목표 일정은 공정표 간트·공정 화면·임원 보고서 PPT에 반영(기준선은 고정, 실제 착수하면 실적 우선). 누가 언제 왜 바꿨는지와 화입 변화를 이력으로 남김']]},
   {v:'6.34.0',d:'12/2',items:[
     ['📊','전체 공정 간트','공정표 > 전체 공정에 간트 보기 추가 — 시공사 공정표처럼 공종 > 단위작업 줄에 작업명·막대를 그리고, 목요일 빨간 진도선을 꺾은선 그대로(오른쪽 앞섬 · 왼쪽 지연) 겹쳐 보여 줍니다. 이전 진도선·일일작업 실적 켜고 끄기, 확대·축소, 공종 접기, 막대 누르면 근거'],
     ['🔍','작업 찾기','간트에서 작업명·단위작업·비고로 찾으면 노랗게 표시하고 ◀ ▶로 하나씩 그 자리로 이동, \'찾은 것만\'으로 거르기']]},
@@ -4910,7 +4924,7 @@ function sSetBaseline(plan, ids, at){
   ids.forEach(id=>{ const x=r.R[id]; if(x) plan.base.dates[id]=[r.cal[x.es],r.cal[x.ef]]; });
   if(at){ plan.base.at=at; plan.base.fire=r.fin; }
 }
-/* CPM — opt.delay {id:n}: 시뮬레이터, opt.noActual: 실적 무시(기준선 계산) */
+/* CPM — opt.delay {id:n}: 시뮬레이터, opt.noActual: 실적 무시(기준선 계산), opt.noTgt: 목표 착수일(plan.dtgt) 무시, opt.tgt {id:날짜}: 목표 착수일 대신 쓸 목록 */
 function sRun(plan, actual, opt={}){
   const {cal,wi,wiF,hol}=sCal(plan), acts=plan.acts, by={}; acts.forEach(a=>by[a.id]=a);
   const succ={}; acts.forEach(a=>(a.preds||[]).forEach(p=>{ if(by[p.id]) (succ[p.id]=succ[p.id]||[]).push({id:a.id,type:p.type,lag:+p.lag||0}); }));
@@ -4919,14 +4933,16 @@ function sRun(plan, actual, opt={}){
   while(q.length){ const id=q.shift(); order.push(id); (succ[id]||[]).forEach(s=>{ if(--indeg[s.id]===0) q.push(s.id); }); }
   const cyc=acts.length!==order.length;
   const today=wi((plan&&plan.statusDate)||sToday||sISO(Date.now()+9*3600e3)), p0=wi(plan.start), R={};
+  const TG={}; if(opt.tgt) Object.assign(TG,opt.tgt); else if(!opt.noTgt&&!opt.noActual) (plan.dtgt||[]).forEach(x=>{ if(x&&x.id&&x.s) TG[x.id]=x.s; }); // v6.35 목표 착수일
   for(const id of order){
     const a=by[id], fx=a.fix&&a.fix.s&&a.fix.f?a.fix:null; // v6.21.0: 날짜로 넣은 공정 — 선행과 상관없이 그 날짜(작업일 칸), 반나절은 그리기·표시만
     const fdur=fx?Math.max(1,wiF(fx.f)-wi(fx.s)+1):0;
     const dur=Math.max(1,(fx?fdur:(+a.dur||1))+((opt.delay&&opt.delay[id])||0)), ac=opt.noActual?null:actual[id];
-    let es=p0;
+    let es=p0, pb=null;
     if(fx) es=wi(fx.s);
     else (a.preds||[]).forEach(p=>{ const r=R[p.id]; if(!r) return; const lag=+p.lag||0;
-      if(p.type==='SS') es=Math.max(es,r.es+lag); else if(p.type==='FF') es=Math.max(es,r.ef+lag-dur+1); else es=Math.max(es,r.ef+1+lag); });
+      const v=p.type==='SS'?r.es+lag:p.type==='FF'?r.ef+lag-dur+1:r.ef+1+lag; if(v>es){ es=v; pb=p.id; } });
+    const tgi=!fx&&TG[id]?wi(TG[id]):null, pes=es; if(tgi!=null) es=tgi; // 목표 착수일: 선행과 상관없이 그날(선행이 덜 끝나면 겹침 = pes-es)
     let ef, rem=dur, state;
     if(ac&&ac.f){ es=ac.s?wi(ac.s):Math.min(es,wiF(ac.f)); ef=wiF(ac.f); rem=0; state='done'; }
     else if(ac&&ac.s){ es=wi(ac.s);
@@ -4935,7 +4951,7 @@ function sRun(plan, actual, opt={}){
       state='run'; }
     else { ef=es+dur-1; state= opt.noActual?'plan' : ef<today?'done*': es<=today?'run*':'plan';
       if(state==='run*') rem=ef-today+1; if(state==='done*') rem=0; }
-    R[id]={es,ef,rem,state,dur};
+    R[id]={es,ef,rem,state,dur}; if(tgi!=null&&!(ac&&(ac.s||ac.f))){ R[id].tg=1; R[id].pes=pes; R[id].pb=pb; }
   }
   const fin=order.length?Math.max(...order.map(id=>R[id].ef)):p0;
   // 후진 계산: 기준 화입일에 맞춰 여유 — 늦어지면 주공정 여유가 음수
@@ -5658,7 +5674,7 @@ function vsActual(J){ const m={...sAct};
     else if(o.s0&&(o.k==='early'||o.k==='ok'||o.k==='late')) m[id]={s:o.s0}; });
   return m; }
 function vsSim(J,DA,now){ const delay={}; J.forEach(o=>{ if(o.k==='pull'&&o.aheadSim>0) delay[o.a.id]=-o.aheadSim; }); if(!Object.keys(delay).length) return null;
-  const r=sRun(sPlan,DA,{delay}); return {fin:r.fin,now,gain:sDiff(r.fin,now),n:Object.keys(delay).length}; }
+  const r=sRun(sPlan,DA,{delay,noTgt:true}); return {fin:r.fin,now,gain:sDiff(r.fin,now),n:Object.keys(delay).length}; }
 function vsCurve(){ return vsDays.map(d=>{ const o=vsRecs[d].overall||{}, a=parseFloat(o.actual), p=parseFloat(o.plan); return isFinite(a)&&isFinite(p)?{d,a,p}:null; }).filter(Boolean); }
 // Earned Schedule: 지금 실적 진도가 계획 곡선에서 며칠째 값인지 → 그 날과 오늘의 차이 = 일정 앞섬(+)/늦음(-)
 function vsES(S){ if(!S.length) return null; const L=S[S.length-1], at=sDiff(SD_DAY1,L.d)+1; let es=null;
@@ -5691,7 +5707,7 @@ async function vsView(){
 }
 function vsRender(){
   const box=$('gvVs'), t=rToday(), C=sCalc, ed=isEditor();
-  const J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA), fin=FC.fin;
+  const J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA,{noTgt:true}), fin=FC.fin;
   const S=vsCurve(), L=S[S.length-1], E=vsES(S), sim=vsSim(J,DA,fin), fireD=sDiff(sPlan.base.fire||S_FIRE,fin);
   const nEv=J.filter(o=>o.E).length, nDone=J.filter(o=>o.k==='done'||o.k==='implied').length, nRun=J.filter(o=>['pull','early','ok','late'].includes(o.k)).length;
   const pulls=J.filter(o=>o.k==='pull'), need=J.filter(o=>o.k==='nostart'||o.k==='late');
@@ -5845,7 +5861,7 @@ function sGantt(){
       const hf=sHalf(a), L=xs(sDate(r.es))+hf.s*dw, Wd=xs(sDate(r.ef))-xs(sDate(r.es))+dw-(hf.s+hf.f)*dw;
       const pct=done?100:r.state==='run'&&ac&&ac.pct!=null?ac.pct:r.state==='run*'?Math.round((r.dur-r.rem)/r.dur*100):0;
       const ev=sEvOf(a);
-      rows+=`<div class="s-gr" data-act="${a.id}"><div class="s-gl" title="${esc(a.name)} (${sDurTxt(a)})${ev?' · '+ev.t:''}"><small class="gid">${a.id}</small>${ev?`<span class="s-gic">${S_EV_SVG[ev.k]}</span>`:''}<span class="gnm">${esc(a.name)}</span><span class="gdur">(${sDurTxt(a)})</span></div><div class="s-gt" style="width:${W}px">
+      rows+=`<div class="s-gr" data-act="${a.id}"><div class="s-gl" title="${esc(a.name)} (${sDurTxt(a)})${ev?' · '+ev.t:''}${r.tg?` · 🎯 목표 착수 ${sMD(sDate(r.es))}`:''}"><small class="gid">${a.id}</small>${r.tg?'<span title="목표 착수일">🎯</span>':''}${ev?`<span class="s-gic">${S_EV_SVG[ev.k]}</span>`:''}<span class="gnm">${esc(a.name)}</span><span class="gdur">(${sDurTxt(a)})</span></div><div class="s-gt" style="width:${W}px">
         ${b?`<div class="s-gbase" style="left:${xs(sDate(b[0]))}px;width:${xs(sDate(b[1]))-xs(sDate(b[0]))+dw}px"></div>`:''}
         <div class="s-gb ${done?'done':isCrit?'crit':''}" style="left:${L}px;width:${Wd}px" title="${esc(a.name)} ${sMD(sDate(r.es))}${hf.s?' 오후':''}~${sMD(sDate(r.ef))}${hf.f?' 오전':''} · 여유 ${r.tf}"><i class="pf" style="width:${pct}%"></i>${Wd>=30?`<span>${sDurTxt(a)}</span>`:''}</div>
         ${ev?`<span class="s-gev" style="left:${Math.max(0,L-11)}px" title="${esc(ev.t)}">${S_EV_SVG[ev.k]}</span>`:''}
@@ -7018,12 +7034,13 @@ const RP_ACT={
   early:['앞당겨진 만큼 후속 공정의 자재·장비·인원 투입 시점 당기기','검측·검사(품질) 일정 앞당겨 확보','동시 작업 증가에 따른 상하 동시작업·화기작업 안전관리 강화'],
   fire:['화입 영향 공정의 만회 계획을 임원 보고 안건으로 상정','CP 잔여 공정 중 단축 가능 공정(병행·돌관) 선정 → 개선 시나리오로 효과 검토','주 2회 보고에서 예상 화입 추세 추적']};
 function rpData(){
-  const t=rToday(), J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA), fin=FC.fin, fire0=sPlan.base.fire||S_FIRE;
+  const t=rToday(), J=vsJudgeAll(), DA=vsActual(J), FC=sRun(sPlan,DA,{noTgt:true}), fin=FC.fin, fire0=sPlan.base.fire||S_FIRE;
   const SC=(sPlan.dscen||[]).filter(x=>x&&sA(x.id)&&+x.days); let FS=null;
-  if(SC.length){ const delay={}; SC.forEach(x=>delay[x.id]=(delay[x.id]||0)-(+x.days)); FS=sRun(sPlan,DA,{delay}); }
+  if(SC.length||(sPlan.dtgt||[]).length){ const delay={}; SC.forEach(x=>delay[x.id]=(delay[x.id]||0)-(+x.days)); FS=sRun(sPlan,DA,{delay}); }
   const S=vsCurve(), L=S[S.length-1]||null, ES=vsES(S), by={}; J.forEach(o=>by[o.a.id]=o);
   const fd=(R,id)=>{ const r=R&&R.R[id]; return r?[R.cal[r.es],R.cal[r.ef]]:null; };
   const pred=a=>{ const p=(a.preds||[])[0]; return p?by[p.id]:null; };
+  const TG=(sPlan.dtgt||[]).filter(x=>x&&sA(x.id)&&!(DA[x.id]&&DA[x.id].s)).map(x=>{ const r=FS&&FS.R[x.id]; return {x,a:sA(x.id),b:sPlan.base.dates[x.id],f:fd(FC,x.id),g:FS?fd(FS,x.id):null,ov:r&&r.pes>r.es?r.pes-r.es:0,pr:r&&r.pb?sA(r.pb):null}; }); // v6.35 목표 착수일
   // ① 경위
   const hist=J.filter(o=>o.s0||o.k==='done'||o.k==='implied').map(o=>{ const a=o.a, bd=sDiff(o.b[0],o.b[1])+1, f=o.k==='done'?o.f0:null;
     const ad=f&&o.s0?sDiff(o.s0,f)+1:o.s0?sDiff(o.s0,t)+1:null, ds=o.s0?sDiff(o.b[0],o.s0):null, df=f?sDiff(o.b[1],f):null, dd=f&&ad!=null?ad-bd:null;
@@ -7076,16 +7093,17 @@ function rpData(){
   // 전체 공정(공종별)
   let full=null; if(FPL&&vsRecs){ const C=fpCalc(); full={C,gs:[...new Set(Ttot.map(x=>x[1]))].sort().map(g=>{ const I=C.info.filter(o=>o.t[1]===g), it=lastItems.filter(x=>(x.g||'')===g);
     return {g,n:I.length,now:I.filter(o=>o.ps==='now').length,seen:I.filter(o=>o.ps==='now'&&o.run).length,linked:I.filter(o=>o.as).length,late:it.filter(x=>x.d<0).length,ahead:it.filter(x=>x.d>0).length,worst:it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d)[0]||null}; }),PD,PG}; }
-  const R={t,J,DA,FC,FS,SC,fin,fire0,fireD,fireS,S,L,ES,hist,done,sDs,sDd,next,risks,phase,full,lastP,
+  const R={t,J,DA,FC,FS,SC,TG,fin,fire0,fireD,fireS,S,L,ES,hist,done,sDs,sDd,next,risks,phase,full,lastP,
     nDone:J.filter(o=>o.k==='done'||o.k==='implied').length,nRun:J.filter(o=>['pull','early','ok','late'].includes(o.k)).length,nAll:J.length};
   R.msg=rpMsgs(R); return R;
 }
 function rpMsgs(R){ const m=[], L=R.L;
-  m.push(`예상 화입 ${sFmt(R.fin)} — 기준(${sMD(R.fire0)}) 대비 ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}${R.FS?` · 개선 시나리오 반영 시 ${sMD(R.FS.fin)}(${R.fireS<0?(-R.fireS)+'일 빠름':R.fireS>0?R.fireS+'일 늦음':'기준대로'})`:''}`);
+  m.push(`예상 화입 ${sFmt(R.fin)} — 기준(${sMD(R.fire0)}) 대비 ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}${R.FS?` · 목표 일정·개선 반영 시 ${sMD(R.FS.fin)}(${R.fireS<0?(-R.fireS)+'일 빠름':R.fireS>0?R.fireS+'일 늦음':'기준대로'})`:''}`);
   if(L) m.push(`공사진도 실적 ${L.a}% / 계획 ${L.p}% (SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p${R.ES?` · 일정 환산 약 ${Math.abs(R.ES.off)}일 ${R.ES.off>=0?'앞섬':'늦음'}`:''})`);
   m.push(`크리티컬 패스 ${R.nAll}개 중 완료 ${R.nDone} · 진행 ${R.nRun} — 완료 공정 착수 합계 ${R.sDs<=0?(-R.sDs)+'일 앞당김':R.sDs+'일 늦음'}, 기간 합계 ${R.sDd>0?R.sDd+'일 증가':R.sDd<0?(-R.sDd)+'일 단축':'변화 없음'}`);
   const run=R.hist.filter(h=>!h.f&&h.s); if(run.length) m.push(`진행 중: ${run.map(h=>`${h.name}(${sMD(h.s)}~, ${h.ad}일째${h.ds<0?` · ${-h.ds}일 조기`:h.ds>0?` · ${h.ds}일 지연`:''})`).join(' / ')}`);
   if(R.lastP&&R.full){ const it=fpDoc.prog.L[R.lastP].items; m.push(`시공사 진도선(${sMD(R.lastP)}) 앞섬 ${it.filter(x=>x.d>0).length} · 지연 ${it.filter(x=>x.d<0).length}건 — 지연은 주로 ${[...new Set(it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,3).map(x=>fpGName(x.g||'').replace(/^#\d+\s*/,'')))].join('·')}`); }
+  if(R.TG.length) m.push(`목표 일정 ${R.TG.length}건: ${R.TG.map(z=>`${z.a.name} 착수 ${sMD(z.x.s)}${z.f?`(분석 ${sMD(z.f[0])})`:''}${z.ov?` — 선행 ${z.ov}일 겹침`:''}`).join(' / ')}`);
   const hi=R.risks.filter(r=>r.lv==='상'); m.push(hi.length?`관리 필요(상) ${hi.length}건: ${hi.slice(0,2).map(r=>r.title).join(' / ')}`:'현재 화입에 직결되는 지연(상)은 없음 — 앞당긴 공정의 후속 준비가 관건');
   return m; }
 // ---------- 실적비교 화면 리포트 ----------
@@ -7094,6 +7112,7 @@ function rpHTML(R){
   let h=`<div class="vs-h">📝 공정관리 리포트 <small>${sFmt(R.t)} ${dPlus(R.t)} · 기준선 고정 · 일일작업 실적 반영</small></div><div class="rp">`;
   if(own) h+=`<div class="rp-tools"><button class="btn" id="rpPpt">📊 임원 보고서 PPT 받기</button><button class="btn ghost" id="rpCopy">📋 요약 복사(카톡)</button></div>`;
   h+=`<div class="rp-box"><b>핵심 요약</b><ul>${R.msg.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  h+='<div id="rpTgt"></div>'; // v6.35 🎯 목표 일정 조정
   // 개선 시나리오
   const cand=sPlan.acts.filter(a=>{ const o=R.J.find(z=>z.a.id===a.id); return o&&!['done','implied','before'].includes(o.k); });
   h+=`<div class="rp-box"><b>🛠 개선 시나리오</b> <small>공정별로 앞으로 줄일(＋) 또는 늘어날(－) 일수를 넣으면 크리티컬 패스를 다시 계산해 보고서 '실적·전망' 간트에 반영합니다 — 기준선은 그대로</small>
@@ -7123,12 +7142,73 @@ function rpHTML(R){
   return h+'</div>';
 }
 function rpBind(box){
+  try{ rpTgtHTML(); }catch(e){ console.warn('[목표 일정]',e); }
   if($('rpPpt')) $('rpPpt').onclick=()=>{ try{ const R=rpData(); rpPPT(R).save(); toast('보고서를 만들었습니다'); }catch(e){ console.warn('[보고서]',e); toast('보고서를 만들지 못했습니다 — '+(e.message||e)); } };
   if($('rpCopy')) $('rpCopy').onclick=async()=>{ const R=rpData(), tx=`[G2R2 공정관리 ${sMD(R.t)} ${dPlus(R.t)}]\n`+R.msg.map(m=>'- '+m).join('\n')+(R.risks.length?`\n\n[관리 필요]\n`+R.risks.slice(0,5).map(r=>`- (${r.lv}) ${r.title}`).join('\n'):'');
     try{ await navigator.clipboard.writeText(tx); toast('요약을 복사했습니다'); }catch(e){ prompt('복사해서 쓰세요',tx); } };
   if($('rpAdd')) $('rpAdd').onclick=async()=>{ const id=$('rpA').value, d=Math.round(+$('rpD').value||0), n=$('rpN').value.trim(); if(!id||!d){ toast('공정과 일수를 넣어 주세요'); return; }
     sPlan.dscen=(sPlan.dscen||[]).concat([{id,days:d,note:n.slice(0,80)}]); if(await sSavePlan()) toast('개선 시나리오를 저장했습니다'); vsRender(); };
   box.querySelectorAll('[data-rpx]').forEach(b=>b.onclick=async()=>{ sPlan.dscen=(sPlan.dscen||[]).filter((_,i)=>i!==+b.dataset.rpx); if(await sSavePlan()) toast('뺐습니다'); vsRender(); });
+}
+// ---------- v6.35 🎯 CP 목표 일정 조정 — 공정 착수 목표일을 앞뒤로 옮기면 뒤 공정·화입을 다시 계산 ----------
+// sPlan.dtgt=[{id,s(목표 착수일),note,at}] · sPlan.dtlog=[{id,from,to,note,at,f0,f1}] (결정 이력)
+// 목표 착수일은 선행 공정과 상관없이 그날 시작으로 보고(선행이 덜 끝나면 '겹침'으로 표시) 뒤 공정은 선후행대로 따라 움직임. 실제 착수하면 실적이 우선.
+let rpTD={}, rpTAll=false;
+const rpDl=()=>{ const dl={}; (sPlan.dscen||[]).forEach(x=>{ if(x&&sA(x.id)&&+x.days) dl[x.id]=(dl[x.id]||0)-(+x.days); }); return dl; };
+const rpTgtMap=(extra)=>{ const m={}; (sPlan.dtgt||[]).forEach(x=>{ if(x&&x.id&&x.s&&sA(x.id)) m[x.id]=x.s; }); Object.keys(extra||{}).forEach(k=>{ if(extra[k]) m[k]=extra[k]; else delete m[k]; }); return m; };
+// 목표(+초안) 반영 계산: {FC 앱 분석(실적만), FT 목표 반영, rows}
+function rpTgtCalc(DA, J){
+  const t=rToday(), dl=rpDl();
+  const FC=sRun(sPlan,DA,{noTgt:true}), TM=rpTgtMap(rpTD), FT=sRun(sPlan,DA,{tgt:TM,delay:dl}), by={}; J.forEach(o=>by[o.a.id]=o);
+  const fd=(R,id)=>{ const r=R.R[id]; return r?[R.cal[r.es],R.cal[r.ef]]:null; };
+  const rows=sPlan.acts.filter(a=>{ const o=by[a.id]; return o&&!['done','implied','before'].includes(o.k)&&!(DA[a.id]&&DA[a.id].s); }).map(a=>{
+    const o=by[a.id], b=o.b, f=fd(FC,a.id), g=fd(FT,a.id), r=FT.R[a.id], tg=TM[a.id]||null, saved=(sPlan.dtgt||[]).find(x=>x.id===a.id), dr=a.id in rpTD;
+    let ov=0, pn=null; if(tg&&r&&r.pes!=null&&r.pes>r.es){ ov=r.pes-r.es; pn=r.pb; }
+    const pr=pn?sA(pn):null, prf=pn?fd(FT,pn):null;
+    return {a,o,b,f,g,tg,saved,dr,ov,pr,prf,tf:r?r.tf:null,crit:r?r.crit:false,mv:g&&f?sDiff(f[0],g[0]):0}; });
+  return {FC,FT,rows,TM,fin0:FC.fin,fin1:FT.fin,t};
+}
+function rpTgtHTML(){
+  const box=$('rpTgt'); if(!box) return; const ed=isEditor(), J=vsJudgeAll(), DA=vsActual(J), K=rpTgtCalc(DA,J), sg=v=>v>0?`+${v}`:`${v}`;
+  const dFire=sDiff(K.fin0,K.fin1), nDraft=Object.keys(rpTD).length, fire0=sPlan.base.fire||S_FIRE;
+  const list=rpTAll?K.rows:K.rows.filter((x,i)=>i<8||x.tg||x.dr);
+  let h=`<div class="rp-box tg"><b>🎯 CP 목표 일정 조정</b> <small>공정의 목표 착수일을 ◀ ▶로 앞뒤로 옮기면 뒤 공정이 선후행대로 따라 움직이고 예상 화입을 바로 다시 계산합니다. 저장하면 공정표 간트·공정 화면·보고서에 '목표 일정'으로 반영(기준선은 고정, 실제 착수하면 실적 우선).</small>
+    <div class="tg-sum"><div><small>기준 화입</small><b>${sMD(fire0)}</b></div><div><small>앱 분석(실적만)</small><b>${sMD(K.fin0)}</b><i class="${sDiff(fire0,K.fin0)<0?'g':sDiff(fire0,K.fin0)>0?'r':''}">${sDiff(fire0,K.fin0)?sg(sDiff(fire0,K.fin0))+'일':'±0'}</i></div>
+      <div class="hl"><small>목표 반영${nDraft?' (초안 포함)':''}</small><b>${sMD(K.fin1)}</b><i class="${sDiff(fire0,K.fin1)<0?'g':sDiff(fire0,K.fin1)>0?'r':''}">기준 ${sDiff(fire0,K.fin1)?sg(sDiff(fire0,K.fin1))+'일':'±0'}${dFire?` · 분석 대비 ${sg(dFire)}일`:''}</i></div></div>`;
+  h+=list.map(x=>{ const a=x.a, sug=x.f&&x.f[0]<x.b[0]?x.f[0]:null, warn=[];
+    if(x.tg&&x.ov>0&&x.pr) warn.push(`선행 '${x.pr.name}'이(가) ${x.prf?sMD(x.prf[1]):'—'}에 끝날 예상 → <b>${x.ov}일 겹침</b>: 선행을 ${x.ov}일 당겨 끝내거나 병행 작업 계획 필요`);
+    if(x.tg&&x.f&&x.tg<x.f[0]) warn.push(`앱 분석(실적 반영) 착수 ${sMD(x.f[0])}보다 ${sDiff(x.tg,x.f[0])}일 더 이른 목표`);
+    else if(x.tg&&x.f&&x.tg>x.f[0]) warn.push(`앱 분석으로는 ${sMD(x.f[0])}부터 가능 — 목표가 ${sDiff(x.f[0],x.tg)}일 여유 있게 잡힘`);
+    else if(x.tg&&x.f&&x.tg===x.f[0]) warn.push('앱 분석(실적 반영) 착수일과 같음');
+    if(!x.tg&&x.mv) warn.push(`앞 공정 목표 때문에 ${x.mv<0?(-x.mv)+'일 당겨짐':x.mv+'일 밀림'}`);
+    const g=x.g||x.f, ds=g?sDiff(x.b[0],g[0]):0;
+    return `<div class="tg-r${x.tg?' on':''}${x.dr?' dr':''}"><div class="tg-n">${a.cp?'<span class="s-pill crit">CP</span>':''}<b>${esc(a.id)}</b> ${esc(a.name)}${x.crit?' <small class="tg-c">주공정</small>':''}${x.tf!=null?` <small>화입까지 여유 ${x.tf}일</small>`:''}${x.dr?' <small class="tg-d">초안</small>':x.saved?` <small class="tg-s">목표${x.saved.note?' · '+esc(x.saved.note):''}</small>`:''}</div>
+      <div class="tg-l"><span>기준 <b>${sMD(x.b[0])}~${sMD(x.b[1])}</b></span><span>앱 분석 <b>${x.f?sMD(x.f[0])+'~'+sMD(x.f[1]):'—'}</b></span><span class="tg-g">${x.tg?'목표':'반영'} <b>${g?sMD(g[0])+'~'+sMD(g[1]):'—'}</b> <i class="${ds<0?'g':ds>0?'r':''}">${ds?sg(ds)+'일':'±0'}</i></span></div>
+      ${ed?`<div class="tg-ctl"><button class="mini-btn" data-tgm="${a.id}" data-v="-1">◀ 1일</button><input type="date" class="f-input" data-tgd="${a.id}" value="${x.tg||(g?g[0]:'')}"><button class="mini-btn" data-tgm="${a.id}" data-v="1">1일 ▶</button>${sug&&sug!==x.tg?`<button class="mini-btn" data-tgs="${a.id}" data-v="${sug}" title="실적 반영 앱 분석 착수일">✨ 분석대로 ${sMD(sug)}</button>`:''}${x.tg||x.dr?`<button class="mini-btn" data-tgx="${a.id}">↺ 목표 해제</button>`:''}</div>`:''}
+      ${warn.length?`<div class="tg-w">${warn.map(w=>'· '+w).join('<br>')}</div>`:''}</div>`; }).join('')||'<div class="paste-hint">옮길 수 있는(아직 착수 전) 공정이 없습니다</div>';
+  if(K.rows.length>list.length||rpTAll) h+=`<button class="mini-btn" id="tgAll" style="margin-top:6px">${rpTAll?'가까운 공정만 보기':`남은 공정 모두 보기 (${K.rows.length})`}</button>`;
+  if(ed&&nDraft) h+=`<div class="tg-save"><input class="f-input" id="tgNote" placeholder="변경 사유 (예: 전체 3일 단축 추세 반영, C.P회의 결정)"><button class="btn" id="tgSave">💾 목표 ${nDraft}건 저장</button><button class="btn ghost" id="tgCancel">초안 취소</button></div>`;
+  const lg=(sPlan.dtlog||[]).slice(-6).reverse();
+  if(lg.length) h+=`<div class="tg-log"><b>결정 이력</b>${lg.map(l=>{ const a=sA(l.id); return `<div>${esc(l.at||'')} · ${esc(a?a.id+' '+a.name:l.id)} ${l.to?`착수 ${l.from?sMD(l.from)+' → ':''}<b>${sMD(l.to)}</b>`:'목표 해제'}${l.f0&&l.f1&&l.f0!==l.f1?` · 공정표 화입 ${sMD(l.f0)} → ${sMD(l.f1)}`:''}${l.note?` <small>(${esc(l.note)})</small>`:''}</div>`; }).join('')}</div>`;
+  box.innerHTML=h+'</div>'; rpTgtBind(K);
+}
+function rpTgtBind(K){
+  const box=$('rpTgt'); if(!box) return;
+  const cur=id=>{ const x=K.rows.find(r=>r.a.id===id); return x?(x.tg||(x.g&&x.g[0])||(x.f&&x.f[0])):null; };
+  box.querySelectorAll('[data-tgm]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tgm, c=cur(id); if(!c) return; rpTD[id]=sISO(sT(c)+(+b.dataset.v)*sDAY); rpTgtHTML(); });
+  box.querySelectorAll('[data-tgd]').forEach(i=>i.onchange=()=>{ const id=i.dataset.tgd; if(/^\d{4}-\d{2}-\d{2}$/.test(i.value)) rpTD[id]=i.value; rpTgtHTML(); });
+  box.querySelectorAll('[data-tgs]').forEach(b=>b.onclick=()=>{ rpTD[b.dataset.tgs]=b.dataset.v; rpTgtHTML(); });
+  box.querySelectorAll('[data-tgx]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tgx; if((sPlan.dtgt||[]).some(x=>x.id===id)) rpTD[id]=''; else delete rpTD[id]; rpTgtHTML(); });
+  if($('tgAll')) $('tgAll').onclick=()=>{ rpTAll=!rpTAll; rpTgtHTML(); };
+  if($('tgCancel')) $('tgCancel').onclick=()=>{ rpTD={}; rpTgtHTML(); };
+  if($('tgSave')) $('tgSave').onclick=async()=>{ const note=($('tgNote').value||'').trim().slice(0,80), at=rToday(), J=vsJudgeAll(), DA=vsActual(J);
+    const M0=sRun(sPlan,sAct), f0=M0.fin, old=JSON.parse(JSON.stringify(sPlan.dtgt||[])), oldLog=(sPlan.dtlog||[]).slice();
+    let L=(sPlan.dtgt||[]).slice(); const logs=[];
+    Object.keys(rpTD).forEach(id=>{ const v=rpTD[id], p=L.find(x=>x.id===id), m=M0.R[id], from=p?p.s:m?M0.cal[m.es]:'';
+      L=L.filter(x=>x.id!==id); if(v) L.push({id,s:v,note,at}); logs.push({id,from,to:v||'',note,at}); });
+    sPlan.dtgt=L; const f1=sRun(sPlan,sAct).fin; logs.forEach(l=>{ l.f0=f0; l.f1=f1; }); sPlan.dtlog=oldLog.concat(logs).slice(-60);
+    if(await sSavePlan()){ rpTD={}; toast(`목표 일정 ${logs.length}건 저장 — 예상 화입 ${sMD(f1)}`); sRenderAll(); vsRender(); }
+    else { sPlan.dtgt=old; sPlan.dtlog=oldLog; rpTgtHTML(); } };
 }
 // ---------- PPTX (A4 가로, 맑은 고딕) ----------
 function pxDeck(){
@@ -7217,7 +7297,7 @@ function rpPPT(R){
       text:[[{t:`[${r.lv}] ${r.area} `,b:1,c:r.lv==='상'?RD:r.lv==='중'?OR:BL},{t:r.title,b:1}],{t:r.detail,c:GY,sz:7},...r.act.slice(0,3).map((a,k)=>({t:'→ '+a,sb:k?0:2}))],sz:7.5,va:'t',ins:2,iy:1.5}); });
     else sp(S,12,168,273,12,{text:'화입에 직결되는 지연 리스크 없음',sz:9,c:GN}); }
   // 3. CP 계획 vs 실적 간트(단계)
-  { const S=head('Critical Path — 계획 vs 실적·전망',R.FS?'개선 시나리오 반영':'일일작업 실적 반영 재계산');
+  { const S=head('Critical Path — 계획 vs 실적·전망',R.FS?'목표 일정·개선 시나리오 반영':'일일작업 실적 반영 재계산');
     const dd=[...R.phase.flatMap(p=>[p.b[0],p.b[1],p.f&&p.f[0],p.f&&p.f[1],p.fs&&p.fs[1]]),R.fire0,R.fin,R.FS&&R.FS.fin].filter(Boolean).sort(), d0=sISO(sT(dd[0])-2*sDAY), d1=sISO(sT(dd[dd.length-1])+3*sDAY);
     const x0=72, x1=258, N=sDiff(d0,d1)+1, X=d=>x0+(x1-x0)*sDiff(d0,d)/N, Wd=(a,b)=>Math.max(0.6,(x1-x0)*(sDiff(a,b)+1)/N);
     const ms=(S2,x,y,txt,c)=>{ sp(S2,x-2,y+0.5,4,4,{geom:'diamond',fill:c}); sp(S2,x+2.5,y,60,5,{text:txt,sz:7,b:1,c,ins:0}); };
@@ -7227,18 +7307,19 @@ function rpPPT(R){
     R.phase.forEach((p,i)=>{ const y=yA+i*rh, w=Wd(p.b[0],p.b[1]), lb=`${sMD(p.b[0])}~${sMD(p.b[1])} (${sDiff(p.b[0],p.b[1])+1}일)`; sp(S,12,y,58,rh,{text:`${p.ph.name}`,sz:7.5,c:'333333',ins:0.5});
       if(w>=26) sp(S,X(p.b[0]),y+1.3,w,rh-2.6,{fill:'C92A2A',text:lb,sz:6.5,c:'FFFFFF',b:1,ins:0.5,al:'c'}); else { sp(S,X(p.b[0]),y+1.3,w,rh-2.6,{fill:'C92A2A'}); sp(S,X(p.b[0])+w+0.8,y,30,rh,{text:lb,sz:6.5,b:1,c:'C92A2A',ins:0}); } });
     ms(S,X(R.fire0),yA+nP*rh,`기준 화입 ${sMD(R.fire0)}`,RD);
-    const FSx=!!R.FS; sp(S,12,yB-14,230,6,{text:`② 실적 + 전망${FSx?' (개선 시나리오 반영)':''} — 진한 막대 = 실제 진행, 옅은 막대 = 남은 기간 전망`,sz:10,b:1,c:NV,ins:0}); axis(yB,nP*rh);
+    const FSx=!!R.FS; sp(S,12,yB-14,230,6,{text:`② 실적 + 전망${FSx?' (목표 일정·개선 반영)':''} — 진한 막대 = 실제 진행, 옅은 막대 = 남은 기간 전망`,sz:10,b:1,c:NV,ins:0}); axis(yB,nP*rh);
     R.phase.forEach((p,i)=>{ const y=yB+i*rh, f=(FSx&&p.fs)||p.f; sp(S,12,y,58,rh,{text:`${p.ph.name}${p.done?' ✓':''}`,sz:7.5,c:'333333',b:p.done?1:0,ins:0.5}); if(!f) return;
       const s=p.as&&p.as<f[0]?p.as:f[0], e=f[1], cut=t<s?null:t>e?e:t;
       sp(S,X(p.b[0]),y+0.6,Wd(p.b[0],p.b[1]),rh-1.2,{line:'C92A2A',lw:0.5,dash:'dash'});
       if(cut) sp(S,X(s),y+1.3,Wd(s,cut),rh-2.6,{fill:p.done?GN:BL});
       if(!cut||cut<e) sp(S,X(cut?sISO(sT(cut)+sDAY):s),y+1.3,Wd(cut?sISO(sT(cut)+sDAY):s,e),rh-2.6,{fill:FSx&&p.fs&&p.fs[1]!==p.f[1]?'FFD8A8':'A5C8EE'});
       const dv=sDiff(p.b[1],e); sp(S,X(e)+Wd(e,e)+0.8,y,26,rh,{text:`${sMD(e)} ${dv?(dv<0?'▼'+(-dv):'▲'+dv):'±0'}`,sz:6.5,b:1,c:dv<0?GN:dv>0?RD:GY,ins:0}); });
-    const fx=FSx?R.FS.fin:R.fin; ms(S,X(fx),yB+nP*rh,`예상 화입 ${sMD(fx)}${FSx?' (개선 반영)':''}`,FSx?OR:BL); if(FSx) ms(S,X(R.fin),yB+nP*rh+5,`개선 전 ${sMD(R.fin)}`,'9AA5B1');
+    const fx=FSx?R.FS.fin:R.fin; ms(S,X(fx),yB+nP*rh,`예상 화입 ${sMD(fx)}${FSx?' (목표·개선 반영)':''}`,FSx?OR:BL); if(FSx) ms(S,X(R.fin),yB+nP*rh+5,`실적만 분석 ${sMD(R.fin)}`,'9AA5B1');
     if(X(t)>=x0&&X(t)<=x1){ ln(S,X(t),yA-1,X(t),yB+nP*rh+1,{c:RD,w:1,dash:'dash'}); sp(S,X(t)-8,yB+nP*rh+5,16,4.5,{text:`오늘 ${sMD(t)}`,sz:6.5,b:1,c:RD,al:'c',ins:0}); }
     const yN=yB+nP*rh+11; sp(S,12,yN,273,201-yN-2,{fill:'F5F7FA',line:'D5DBE3',lw:0.5,va:'t',ins:2.5,iy:1.5,sz:8,
       text:[{t:'변화 요약',b:1,c:NV},{t:`완료 ${R.done.length}개 공정은 착수 합계 ${sg(R.sDs)}일 · 기간 합계 ${sg(R.sDd)}일 — 예상 화입 ${sMD(R.fin)} (${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'})`,bul:true},
-        ...(R.FS?[{t:`개선 시나리오: ${R.SC.map(x=>`${sA(x.id).name} ${+x.days>0?'−'+x.days:'+'+(-x.days)}일${x.note?'('+x.note+')':''}`).join(' · ')} → 예상 화입 ${sMD(R.FS.fin)}`,bul:true,c:OR,b:1}]:[{t:'개선 시나리오는 앱 실적비교 > 공정관리 리포트에서 공정별 단축 일수를 넣으면 이 간트에 반영됩니다',bul:true,c:GY}]),
+        ...(R.TG.length?[{t:`목표 일정: ${R.TG.map(z=>`${z.a.name} 착수 ${sMD(z.x.s)}${z.f?`(분석 ${sMD(z.f[0])})`:''}`).join(' · ')}${R.FS?` → 예상 화입 ${sMD(R.FS.fin)}`:''}`,bul:true,c:OR,b:1}]:[]),
+        ...(R.SC.length?[{t:`개선 시나리오: ${R.SC.map(x=>`${sA(x.id).name} ${+x.days>0?'−'+x.days:'+'+(-x.days)}일${x.note?'('+x.note+')':''}`).join(' · ')} → 예상 화입 ${sMD(R.FS.fin)}`,bul:true,c:OR,b:1}]:R.TG.length?[]:[{t:'목표 착수일·개선 시나리오는 앱 실적비교 > 공정관리 리포트에서 정하면 이 간트에 반영됩니다',bul:true,c:GY}]),
         ...R.phase.filter(p=>p.f&&sDiff(p.b[1],p.f[1])).slice(0,6).map(p=>({t:`${p.ph.name}: 기준 완료 ${sMD(p.b[1])} → 전망 ${sMD(p.f[1])} (${sg(sDiff(p.b[1],p.f[1]))}일)`,bul:true}))]}); }
   // 4. CP 상세 간트(최근 2주 ~ 앞으로 5주)
   { const S=head('Critical Path 상세 — 최근 2주 · 향후 5주','회색 테두리 = 기준 · 색 막대 = 실적/전망'); const w0=sISO(sT(t)-14*sDAY), w1=sISO(sT(t)+35*sDAY), x0=88, x1=262, N=sDiff(w0,w1)+1;
@@ -7247,14 +7328,14 @@ function rpPPT(R){
     const rows=R.J.filter(o=>{ const f=fdR(R.FS||R.FC,o.a.id); return !(o.b[1]<w0&&(!f||f[1]<w0))&&!(o.b[0]>w1&&(!f||f[0]>w1)); }).slice(0,22), rh=Math.min(7,150/Math.max(1,rows.length)), y0=33;
     for(let d=w0;d<=w1;d=sISO(sT(d)+sDAY)){ const wk=new Date(sT(d)).getUTCDay()===1; if(wk){ ln(S,X(d),y0-1,X(d),y0+rows.length*rh,{c:'E5E8EC',w:0.5}); sp(S,X(d)-6,y0-6,12,4.5,{text:sMD(d),sz:6.5,c:GY,al:'c',ins:0}); } }
     sp(S,12,y0-6,75,4.5,{text:'공정 (기준 순서)',sz:7,b:1,c:GY,ins:0}); sp(S,264,y0-6,22,4.5,{text:'완료 차이',sz:7,b:1,c:GY,al:'r',ins:0});
-    rows.forEach((o,i)=>{ const y=y0+i*rh, f=fdR(R.FC,o.a.id), fs=R.FS?fdR(R.FS,o.a.id):null, sc=R.SC.find(x=>x.id===o.a.id); if(i%2===0) sp(S,12,y,273,rh,{fill:'F8F9FB'});
+    rows.forEach((o,i)=>{ const y=y0+i*rh, f=fdR(R.FC,o.a.id), fs=R.FS?fdR(R.FS,o.a.id):null, sc=R.SC.find(x=>x.id===o.a.id)||R.TG.find(z=>z.x.id===o.a.id)||(fs&&f&&fs[0]!==f[0]); if(i%2===0) sp(S,12,y,273,rh,{fill:'F8F9FB'});
       sp(S,12,y,76,rh,{text:[[{t:o.a.cp?'● ':'○ ',c:o.a.cp?RD:GY},{t:`${o.a.id} ${o.a.name}`}]],sz:6.8,ins:0.5});
       if(o.b[1]>=w0&&o.b[0]<=w1){ const a=o.b[0]<w0?w0:o.b[0], b=o.b[1]>w1?w1:o.b[1]; sp(S,X(a),y+0.6,Wd(a,b),rh-1.2,{line:'868E96',lw:0.75}); }
       const ff=fs||f; if(ff){ const s=o.s0&&o.s0<ff[0]?o.s0:ff[0], e=ff[1], a=s<w0?w0:s, b=e>w1?w1:e, done=o.k==='done'||o.k==='implied';
         if(a<=b){ const cut=t<a?null:t>b?b:t; if(done) sp(S,X(a),y+1.6,Wd(a,b),rh-3.2,{fill:GN}); else { if(cut) sp(S,X(a),y+1.6,Wd(a,cut),rh-3.2,{fill:BL}); if(!cut||cut<b){ const c2=cut?sISO(sT(cut)+sDAY):a; sp(S,X(c2),y+1.6,Wd(c2,b),rh-3.2,{fill:sc?'FFD8A8':'A5C8EE'}); } } }
         const df=sDiff(o.b[1],e); sp(S,264,y,22,rh,{text:`${df<0?'▼'+(-df):df>0?'▲'+df:'±0'}${sc?' 개선':''}`,sz:6.8,b:1,c:df<0?GN:df>0?RD:GY,al:'r',ins:0}); } });
     ln(S,X(t),y0-1,X(t),y0+rows.length*rh,{c:RD,w:1,dash:'dash'}); sp(S,X(t)-7,y0+rows.length*rh+0.5,14,4,{text:'오늘',sz:6.5,b:1,c:RD,al:'c',ins:0});
-    sp(S,12,192,273,6,{text:[[{t:'■',c:GN},{t:' 완료  '},{t:'■',c:BL},{t:' 진행(실적)  '},{t:'■',c:'A5C8EE'},{t:' 남은 기간 전망  '},{t:'■',c:'FFD8A8'},{t:' 개선 시나리오 반영 공정  '},{t:'□',c:'868E96'},{t:' 기준(고정)  ● CP 공정  ▼ 빨라짐 ▲ 늦어짐(완료일 기준)'}]],sz:7,c:'444444',ins:0}); }
+    sp(S,12,192,273,6,{text:[[{t:'■',c:GN},{t:' 완료  '},{t:'■',c:BL},{t:' 진행(실적)  '},{t:'■',c:'A5C8EE'},{t:' 남은 기간 전망  '},{t:'■',c:'FFD8A8'},{t:' 목표·개선 반영 공정  '},{t:'□',c:'868E96'},{t:' 기준(고정)  ● CP 공정  ▼ 빨라짐 ▲ 늦어짐(완료일 기준)'}]],sz:7,c:'444444',ins:0}); }
   // 5. 공정 경위
   const H=R.hist; for(let p=0;p<Math.max(1,Math.ceil(H.length/11));p++){ const S=head('공정 경위 — 어떻게 지금의 공정이 되었나',H.length>11?`${p+1}/${Math.ceil(H.length/11)}`:'기준 대비 착수·기간·완료'); const part=H.slice(p*11,p*11+11);
     const hd=['공정','기준','실적','착수','기간','완료','경위 · 원인'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
@@ -7281,12 +7362,18 @@ function rpPPT(R){
     const yP=Math.min(150,25+th+5); sp(S,12,yP,200,6,{text:'지연 발생 시 관리 절차',sz:10,b:1,c:NV,ins:0});
     RP_PROC.forEach((p,i)=>{ const x=12+i*45.8, y=yP+8; sp(S,x,y,42,9,{fill:i<2?BL:i<4?NV:'495057',text:p[0],sz:9,b:1,c:'FFFFFF',al:'c',geom:'homePlate'}); sp(S,x,y+10,42,201-y-12,{text:p[1],sz:7,c:'333333',va:'t',ins:0.8}); });
     sp(S,150,yP,135,6,{text:'보고 기준: CP 1일 지연 → 현장 대책 · 2일 이상/화입 영향 → 만회 계획 + 임원 보고',sz:7.5,b:1,c:RD,al:'r',ins:0}); }
-  // 8. 개선 시나리오
-  if(R.SC.length){ const S=head('개선 시나리오 — 적용 시 공정 변화','앱에서 입력한 공정별 단축 일수로 CP 재계산');
-    const rows=[{h:7,c:['공정','기준','현재 전망','개선 후','변화','개선 내용'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}))}].concat(R.SC.map(x=>{ const a=sA(x.id), b=sPlan.base.dates[x.id], f=R.FC.R[x.id], g=R.FS.R[x.id];
-      return {h:9,c:[{t:`${a.id} ${a.name}`,b:1},{t:b?`${sMD(b[0])}~${sMD(b[1])}`:'—',al:'c'},{t:f?`${sMD(R.FC.cal[f.es])}~${sMD(R.FC.cal[f.ef])}`:'—',al:'c'},{t:g?`${sMD(R.FS.cal[g.es])}~${sMD(R.FS.cal[g.ef])}`:'—',al:'c',b:1,c:OR},{t:`${+x.days>0?'−'+x.days:'+'+(-x.days)}일`,al:'c',b:1,c:+x.days>0?GN:RD},{t:x.note||''}]}; }));
-    const th=tbl(S,12,25,[60,28,28,28,18,111],rows,{sz:8});
-    sp(S,12,25+th+6,273,22,{fill:'FFF4E6',line:'FFD8A8',lw:0.5,ins:3,sz:10,text:[{t:`예상 화입: ${sFmt(R.fin)} → ${sFmt(R.FS.fin)}  (${sDiff(R.fin,R.FS.fin)<0?(-sDiff(R.fin,R.FS.fin))+'일 단축':sDiff(R.fin,R.FS.fin)>0?sDiff(R.fin,R.FS.fin)+'일 늘어남':'변화 없음'})`,b:1,c:OR},{t:'개선이 크리티컬 패스 공정에 적용될 때만 화입이 당겨집니다. 다른 경로가 더 길면 효과가 없거나 일부만 남습니다 — 실행 전 자원(인원·장비)·안전·품질 조건 확인.',sz:8,c:'444444',sb:3}]}); }
+  // 8. 목표 일정 · 개선 시나리오
+  if(R.SC.length||R.TG.length){ const S=head('목표 일정 · 개선 시나리오 — 적용 시 공정 변화','앱에서 정한 목표 착수일 · 공정별 단축 일수로 CP 재계산');
+    const rowsT=R.TG.map(z=>({h:11,c:[{t:[[{t:'🎯 ',c:OR},{t:`${z.a.id} ${z.a.name}`,b:1}]]},{t:z.b?`${sMD(z.b[0])}~${sMD(z.b[1])}`:'—',al:'c'},{t:z.f?`${sMD(z.f[0])}~${sMD(z.f[1])}`:'—',al:'c'},{t:z.g?`${sMD(z.g[0])}~${sMD(z.g[1])}`:'—',al:'c',b:1,c:OR},
+      {t:z.f&&z.g?(sDiff(z.f[0],z.g[0])?`착수 ${sg(sDiff(z.f[0],z.g[0]))}일`:'분석과 같음'):'—',al:'c',b:1,c:z.f&&z.g&&z.g[0]<z.f[0]?GN:z.f&&z.g&&z.g[0]>z.f[0]?RD:GY},
+      {t:[{t:`목표 착수 ${sMD(z.x.s)}${z.x.note?' · '+z.x.note:''}`},...(z.ov&&z.pr?[{t:`선행 '${z.pr.name}'과 ${z.ov}일 겹침 → 선행 단축 또는 병행 계획 필요`,c:RD}]:[])],sz:7.5}]}));
+    const rowsS=R.SC.map(x=>{ const a=sA(x.id), b=sPlan.base.dates[x.id], f=R.FC.R[x.id], g=R.FS.R[x.id];
+      return {h:9,c:[{t:`${a.id} ${a.name}`,b:1},{t:b?`${sMD(b[0])}~${sMD(b[1])}`:'—',al:'c'},{t:f?`${sMD(R.FC.cal[f.es])}~${sMD(R.FC.cal[f.ef])}`:'—',al:'c'},{t:g?`${sMD(R.FS.cal[g.es])}~${sMD(R.FS.cal[g.ef])}`:'—',al:'c',b:1,c:OR},{t:`기간 ${+x.days>0?'−'+x.days:'+'+(-x.days)}일`,al:'c',b:1,c:+x.days>0?GN:RD},{t:x.note||''}]}; });
+    const rows=[{h:7,c:['공정','기준','실적만 분석','목표·개선 반영','변화','내용'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}))}].concat(rowsT,rowsS).slice(0,13);
+    const th=tbl(S,12,25,[60,26,28,30,20,109],rows,{sz:8}), dF=sDiff(R.fin,R.FS.fin);
+    sp(S,12,25+th+5,273,20,{fill:'FFF4E6',line:'FFD8A8',lw:0.5,ins:3,sz:10,text:[{t:`예상 화입: 실적만 분석 ${sFmt(R.fin)} → 목표·개선 반영 ${sFmt(R.FS.fin)}  (${dF<0?(-dF)+'일 단축':dF>0?dF+'일 늘어남':'변화 없음'} · 기준 ${sMD(R.fire0)} 대비 ${sg(sDiff(R.fire0,R.FS.fin))||'±0'}일)`,b:1,c:OR},{t:'목표 착수일은 선행 공정이 덜 끝나도 그날 시작으로 계산합니다 — 겹침이 있으면 선행 공정 만회(돌관·병행) 계획이 함께 있어야 목표가 유효합니다.',sz:8,c:'444444',sb:3}]});
+    const lg=(sPlan.dtlog||[]).slice(-6).reverse(), yL=25+th+29;
+    if(lg.length&&yL<180) sp(S,12,yL,273,Math.min(196-yL,8+lg.length*6),{fill:'F5F7FA',line:'D5DBE3',lw:0.5,va:'t',ins:2.5,iy:1.5,sz:8,text:[{t:'목표 일정 결정 이력',b:1,c:NV},...lg.map(l=>{ const a=sA(l.id); return {t:`${l.at||''} · ${a?a.name:l.id} ${l.to?`착수 ${l.from?sMD(l.from)+' → ':''}${sMD(l.to)}`:'목표 해제'}${l.f0&&l.f1&&l.f0!==l.f1?` (공정표 화입 ${sMD(l.f0)} → ${sMD(l.f1)})`:''}${l.note?' — '+l.note:''}`,bul:true}; })]}); }
   // 9. 전체 공정 현황
   if(R.full){ const S=head('전체 공정 현황 (시공사 SD 공정표 · 공종별)',`작업 ${fpDoc.plan.T.length}건 · 진도선 ${R.full.PD.map(sMD).join('·')}`);
     const hd=['공종','작업 수','오늘 계획상 진행','그중 일일작업 확인','일일작업 연결(누계)','진도선 앞섬','진도선 지연','가장 큰 지연'].map(x=>({t:x,b:1,c:'FFFFFF',fill:NV,al:'c'}));
