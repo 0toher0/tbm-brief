@@ -653,3 +653,8 @@ const APP = {
 ## 63. 원본 공정표 모양 · Critical Path만 (앱 v6.37.0, 2026-12-03)
 - 전체 공정 보기 3가지: `fpMode` = gantt(공종별) / orig(원본 공정표) / list. orig는 `fpGantt`에서 공종 머리줄 없이 원본 행(`t[9]`) 묶음 순서대로 단위작업 줄(`addU`) — 라벨 둘째 줄에 공종, 공종 바뀌는 곳 진한 선(`r.sep`). 진도선·찾기·확대·실적 진도선 긋기 공통.
 - `fpGCP`(🔴 Critical Path만, `data-fpgcp`): 간트 두 모드·찾기(`fpGHits`)·작업 목록(`ok`)에서 `t[7]==='c'`만. 현재 CP 66건(모두 #1000).
+
+## 64. 오늘의 공정 브리핑 · 음성 읽기 (앱 v6.38.0, 2026-12-03)
+- 공정 탭 s-hero 아래 `#sBr`, `sHome` 끝에서 `brRender()`(읽는 중이면 다시 그리지 않음). vsRecs·fpDoc이 없으면 한 번만(`brTried`) 불러와 다시 그림.
+- `brBuild()` 4절: 총괄(sCalc 화입·기준 대비, 실적 분석 FC=sRun(noTgt,DA), 목표 일정) / 크리티컬 패스(r.crit 진행 중·다음 3개, 일일작업 착수 근거 vsJudge s0 → '앞당김') / CP가 될 수 있는 공정(tf≤7, 기준보다 늦게 끝날 공정, SD CP 작업 중 일일작업 미확인, 최근 진도선 지연 상위, `fpAutoLine(...).over`) / 오늘 작업(vsRecs[오늘].today, 없으면 전날 tomorrow — 공종(CLASS_NAMES)별 건수, CP 관련(`brHit` 바이그램 50%), 위험·야간).
+- 음성: speechSynthesis 문장 단위 큐(`brSpeakFrom`), 읽는 문장 `.br-l.on`, 문장 누르면 거기서부터, 일시정지/이어 듣기/정지, 속도 0.6~2(읽는 중 바꾸면 현재 문장부터), 한국어 목소리 선택 — `localStorage tbm.brief.tts`. `brSay`로 날짜(12/4→12월 4일)·n/m일차·D+·%·괄호·이모지 정리.

@@ -508,6 +508,10 @@ table.ma-table th{background:#f2f3f5;font-weight:600}
 .s-warn{display:flex;gap:8px;font-size:.8rem;padding:9px 10px;border-radius:10px;background:#fff4e6;margin-top:8px;line-height:1.45}
 .s-warn:first-child{margin-top:0}
 .s-warn.red{background:#fff0f0}
+.br-ctl{display:flex;gap:6px;flex-wrap:wrap}.br-ctl .btn{flex:1;min-width:96px}
+.br-ctl2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px;font-size:.78rem;font-weight:700}.br-ctl2 input[type=range]{width:150px;vertical-align:middle}.br-ctl2 .f-input{width:auto;flex:1;min-width:140px}
+.br-body{margin-top:6px}.br-head{font-weight:900;font-size:.92rem;color:#c92a2a;margin:4px 0 2px}.br-s{margin-top:9px}.br-t{font-weight:900;font-size:.8rem;margin-bottom:2px}
+.br-l{font-size:.8rem;line-height:1.6;padding:3px 7px;border-radius:7px;cursor:pointer}.br-l:hover{background:#f1f3f5}.br-l.on{background:#fff3bf;font-weight:700}.br-foot{font-size:.66rem;color:var(--steel);margin-top:8px}
 .s-brief{white-space:pre-wrap;font-size:.8rem;background:#f7f8f9;border-radius:10px;padding:10px;line-height:1.55;margin-top:8px}
 .s-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;color:var(--steel);margin-top:4px}
 .s-legend i{display:inline-block;width:14px;height:8px;border-radius:2px;vertical-align:0;margin-right:3px}
@@ -1170,6 +1174,8 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
       <span class="s-delta" id="sDelta"></span>
       <div class="s-assume" id="sAssume"></div>
     </div>
+    <div class="s-sec">🎙 오늘의 공정 브리핑 <small>크리티컬 패스 중심 · 음성으로 듣기</small></div>
+    <div class="card" id="sBr"></div>
     <!-- 착공~화입 진행 막대 + 단계 카드 -->
     <div class="card s-stripcard">
       <div class="s-strip" id="sStrip"></div>
@@ -1800,7 +1806,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.37.0',
+  version : '6.38.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4704,6 +4710,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.38.0',d:'12/3',items:[
+    ['🎙','오늘의 공정 브리핑','공정 탭 맨 위에 브리핑 란 — 총괄(예상 화입·실적 분석 화입·목표 일정), 크리티컬 패스(진행 중·다음 착수), 크리티컬 패스가 될 수 있는 공정(여유 부족·지연·시공사 CP 작업·진도선), 오늘 작업(공종별·CP 관련·위험·야간)을 자동으로 정리'],
+    ['🔊','음성으로 듣기','▶ 버튼으로 브리핑을 한국어 음성으로 읽어 줍니다. 속도(0.6~2배)·목소리 선택, 일시정지·정지, 문장을 누르면 거기서부터 읽기(설정은 이 기기에 저장)'],
+  ]},
   {v:'6.37.0',d:'12/3',items:[
     ['📄','원본 공정표 모양','전체 공정에 \'📄 원본 공정표\' 보기 추가 — 시공사 SD 공정표 엑셀처럼 공종 머리줄 없이 원본 행 순서대로 단위작업 줄(작업명 + 막대)을 이어서 그리고, 진도선·찾기·확대도 그대로'],
     ['🔴','Critical Path만 보기','간트·원본 공정표·작업 목록에서 \'🔴 Critical Path만\'을 누르면 크리티컬 패스 작업만 남겨 보여 줍니다'],
@@ -5022,6 +5032,113 @@ function sRenderAll(){
   sCalc=sRun(sPlan,sAct);
   if(sCalc.cyc) toast('⚠ 선후행 관계가 순환합니다 — 공정 연결을 확인하세요');
   sHome(); if($('pgGantt').classList.contains('show')) sGanttView();
+}
+// ---------- v6.38 🎙 오늘의 공정 브리핑 — 공정 상황(크리티컬 패스·CP가 될 수 있는 공정 중심) + 오늘 작업, 음성 읽기(속도 조절) ----------
+// 공정표(주공정 sCalc) · 일일작업 실적 분석(vsJudgeAll/vsActual → 앱 분석 화입) · 전체 공정(SD 공정표·진도선 fpDoc) · 오늘(없으면 어제 올린 명일) 작업으로 문장을 만들고,
+// 브라우저 음성 합성(speechSynthesis, 한국어 목소리)으로 문장 단위로 읽음. 속도·목소리는 이 기기에 저장.
+let brTried=false, brLoading=false, brQ=null, brIdx=-1, brSpeaking=false, brPaused=false, brLines=[];
+const LS_BR='tbm.brief.tts';
+const brOpt=()=>Object.assign({rate:1,voice:''},loadJSON(LS_BR,{}));
+const brJoin=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?` 외 ${a.length-n}건`:'');
+const brDays=n=>n>0?`${n}일 늦음`:n<0?`${-n}일 빠름`:'기준대로';
+const brHit=(name,task)=>{ const A=vsBg(vsNz(name)), B=vsBg(vsNz(task)); if(A.size<2) return false; let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); return h/A.size>=0.5; };
+function brBuild(){
+  const C=sCalc; if(!C||!C.R) return null;
+  const sd=sSD(), t0=C.wi(sd), fire=C.fin, base=sPlan.base&&sPlan.base.fire||fire, late=sDiff(base,fire), dday=sDiff(sd,fire), S=[];
+  const nm=a=>a.name.replace(/\s+/g,' ').trim();
+  // 1) 총괄
+  let J=null, DA=null, FC=null; if(vsRecs){ try{ J=vsJudgeAll(); DA=vsActual(J); FC=sRun(sPlan,DA,{noTgt:true}); }catch(e){ J=null; } }
+  const L1=[`${sMD(sd)} ${dWd(sd)}요일, ${dPlus(sd)}입니다. 화입까지 ${dday}일 남았습니다.`,
+    `공정표상 예상 화입은 ${sMD(fire)}로 ${late?`기준 화입 ${sMD(base)}보다 ${brDays(late).replace('늦음','늦습니다').replace('빠름','빠릅니다')}`:`기준 화입 ${sMD(base)}와 같습니다`}.`];
+  if(FC&&FC.fin){ const d2=sDiff(base,FC.fin); L1.push(`일일작업 실적으로 분석하면 화입은 ${sMD(FC.fin)}, ${d2?`기준보다 ${brDays(d2).replace('늦음','늦은').replace('빠름','빠른')}`:'기준과 같은'} 흐름입니다.`); }
+  const tg=(sPlan.dtgt||[]).filter(x=>x&&sA(x.id)&&!(sAct[x.id]&&sAct[x.id].s));
+  if(tg.length) L1.push(`목표 일정 ${tg.length}건을 반영 중입니다: ${brJoin(tg.map(x=>`${nm(sA(x.id))} ${sMD(x.s)} 착수`),3)}.`);
+  S.push({t:'총괄',ic:'📌',L:L1});
+  // 2) 크리티컬 패스
+  const by={}; (J||[]).forEach(o=>by[o.a.id]=o);
+  const ev=a=>{ const o=by[a.id]; if(!o) return ''; if(o.s0) return ` 일일작업상 ${sMD(o.s0)} 착수 확인.`; if(o.k==='nostart'&&C.R[a.id].es<=t0) return ' 일일작업에는 아직 안 보입니다.'; return ''; };
+  const L2=[], run=sPlan.acts.filter(a=>{ const r=C.R[a.id]; return r&&r.crit&&(r.state==='run'||r.state==='run*'); });
+  run.forEach(a=>{ const r=C.R[a.id], ac=sAct[a.id], pct=ac&&ac.pct!=null?ac.pct:Math.round((r.dur-r.rem)/r.dur*100), b=sBaseOf(a.id), df=b?r.ef-b[1]:0;
+    L2.push(`진행 중: ${nm(a)}, ${t0-r.es+1}/${r.dur}일차 진도 ${pct}%, ${sMD(sDate(r.ef))} 완료 예상${b?(df?`, 기준보다 ${brDays(df)}`:', 기준대로'):''}.${ev(a)}`); });
+  const nx=sPlan.acts.filter(a=>{ const r=C.R[a.id]; return r&&r.crit&&r.state==='plan'&&r.es>=t0; }).sort((a,b)=>C.R[a.id].es-C.R[b.id].es).slice(0,3);
+  nx.forEach(a=>{ const r=C.R[a.id], k=r.es-t0, b=sBaseOf(a.id); L2.push(`다음: ${nm(a)}, ${sMD(sDate(r.es))} 착수 예정${k?`(${k}일 후)`:'(오늘)'}${b&&r.es!==b[0]?`, 기준 ${sMD(sDate(b[0]))}보다 ${brDays(r.es-b[0])}`:''}${(sPlan.dtgt||[]).some(x=>x.id===a.id)?', 목표 일정':''}.${by[a.id]&&by[a.id].s0?` 일일작업상 ${sMD(by[a.id].s0)}부터 이미 진행 중(앞당김).`:''}`); });
+  if(!L2.length) L2.push('진행 중이거나 곧 착수할 크리티컬 패스 공정이 없습니다.');
+  S.push({t:'크리티컬 패스',ic:'🔴',L:L2});
+  // 3) 크리티컬 패스가 될 수 있는 공정
+  const L3=[], near=sPlan.acts.filter(a=>{ const r=C.R[a.id]; return r&&!r.crit&&!/^done/.test(r.state)&&r.tf!=null&&r.tf<=7; }).sort((a,b)=>C.R[a.id].tf-C.R[b.id].tf).slice(0,4);
+  near.forEach(a=>{ const r=C.R[a.id]; L3.push(`${nm(a)}: 여유 ${r.tf}일, ${sMD(sDate(r.es))}~${sMD(sDate(r.ef))}. ${r.tf<=3?'더 밀리면 바로 크리티컬 패스가 됩니다.':'여유가 줄고 있으니 지켜봐야 합니다.'}`); });
+  const lateA=sPlan.acts.filter(a=>{ const r=C.R[a.id], b=sBaseOf(a.id); return r&&b&&!r.crit&&!/^done/.test(r.state)&&r.ef>b[1]; });
+  if(lateA.length) L3.push(`기준보다 늦게 끝날 예정인 공정 ${lateA.length}개: ${brJoin(lateA.map(a=>`${nm(a)} ${C.R[a.id].ef-sBaseOf(a.id)[1]}일`),3)}.`);
+  if(fpDoc&&fpDoc.plan&&vsRecs){ try{ const F=fpCalc(), T=fpDoc.plan.T, P=fpDoc.prog.L, lp=F.S.lastP;
+      const cpNow=F.info.filter(o=>o.t[7]==='c'&&o.ps==='now'), cpSeen=cpNow.filter(o=>o.run);
+      if(cpNow.length) L3.push(`시공사 공정표 크리티컬 작업 중 오늘 계획상 진행 ${cpNow.length}건, 그중 최근 일일작업에 나온 것 ${cpSeen.length}건${cpNow.length>cpSeen.length?`. 안 보이는 작업: ${brJoin(cpNow.filter(o=>!o.run).map(o=>o.t[4]),3)}`:''}.`);
+      if(lp&&F.S.worst&&F.S.worst.length) L3.push(`${P[lp].auto?'앱 실적':'시공사'} 진도선(${sMD(lp)}) 지연 ${F.S.worst.length}건, 가장 늦은 곳: ${brJoin(F.S.worst.slice(0,3).map(x=>`${x.u||''} ${Math.abs(Math.round(x.d))}일`),3)}.`);
+      const ov=fpAutoLine(fpALDef()).over; if(ov.length) L3.push(`계획 종료를 넘겨 계속 중인 작업 ${ov.length}건: ${brJoin(ov.map(x=>`${x.t[4]} ${x.o}일`),3)}.`);
+    }catch(e){ console.warn('[브리핑 전체 공정]',e); } }
+  if(!L3.length) L3.push('여유가 부족하거나 늦어지는 공정이 없습니다.');
+  S.push({t:'크리티컬 패스가 될 수 있는 공정',ic:'⚠️',L:L3});
+  // 4) 오늘 작업
+  const L4=[], td=rToday(); let W=null, src='';
+  if(vsRecs){ if(vsRecs[td]&&(vsRecs[td].today||[]).length){ W=vsRecs[td].today; src='오늘 올린 일일작업'; }
+    else { const pd=(vsDays||[]).filter(d=>d<td).pop(); if(pd&&(vsRecs[pd].tomorrow||[]).length){ W=vsRecs[pd].tomorrow; src=`${sMD(pd)}에 올린 명일 작업`; } } }
+  if(W){ const g={}; W.forEach(x=>{ const k=String(CLASS_NAMES[String(x.cls||'').trim()]||x.gong||'기타').replace(/^#?\d{4}\s*/,'').trim()||'기타'; g[k]=(g[k]||0)+1; });
+    L4.push(`${src} 기준으로 오늘 작업은 ${W.length}건입니다. ${Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`${k} ${n}건`).join(', ')}.`);
+    const key=[...run,...nx].concat(near); const cpW=W.filter(x=>key.some(a=>brHit(a.name,x.task)));
+    if(cpW.length) L4.push(`크리티컬 패스·주요 공정 관련 작업: ${brJoin([...new Set(cpW.map(x=>x.task))],4)}.`);
+    const hz=W.filter(x=>/발파|중량물|인양|양중|고소|화기|용접|절단|밀폐|크레인|해체/.test(x.task+' '+(x.hazard||'')));
+    if(hz.length) L4.push(`위험 작업 ${hz.length}건: ${brJoin([...new Set(hz.map(x=>x.task))],3)}. 작업 전 안전조치를 확인해 주세요.`);
+    const nt=W.filter(x=>/야간|철야/.test(String(x.shift||'')+' '+x.task)); if(nt.length) L4.push(`야간·철야 작업 ${nt.length}건이 있습니다.`);
+  } else L4.push(vsRecs?'오늘 작업 자료가 아직 없습니다. 일일작업을 올리면 오늘 작업이 브리핑에 들어갑니다.':'일일작업 자료를 불러오는 중입니다.');
+  S.push({t:'오늘 작업',ic:'👷',L:L4});
+  const head=`예상 화입 ${sMD(fire)}${late?` · 기준 대비 ${brDays(late)}`:' · 기준대로'}${FC&&FC.fin&&FC.fin!==fire?` · 실적 분석 ${sMD(FC.fin)}`:''}`;
+  return {S,head,sd};
+}
+// 읽기용으로 다듬기: 날짜·기호·약어
+function brSay(s){ return String(s)
+  .replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'')
+  .replace(/(\d+)\/(\d+)일차/g,'$2일 중 $1일차')
+  .replace(/(\d{1,2})\/(\d{1,2})\s*~\s*(\d{1,2})\/(\d{1,2})/g,'$1월 $2일부터 $3월 $4일까지')
+  .replace(/(\d{1,2})\/(\d{1,2})/g,'$1월 $2일')
+  .replace(/D\+(\d+)/g,'디 플러스 $1').replace(/D-(\d+)/g,'디 마이너스 $1')
+  .replace(/(\d+)%/g,'$1퍼센트').replace(/#\d{3,4}\s*/g,'').replace(/C\/C/g,'크롤러 크레인').replace(/\bCP\b/g,'크리티컬 패스')
+  .replace(/\s*[~·]\s*/g,', ').replace(/\s*\(([^)]*)\)/g,', $1').replace(/[()]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*,\s*([.,])/g,'$1').replace(/\s+([.,])/g,'$1').trim(); }
+function brRender(){
+  const box=$('sBr'); if(!box) return; if(brSpeaking) return; // 읽는 중에는 문장이 바뀌지 않게
+  if(!vsRecs&&!brLoading&&!brTried){ brTried=true; brLoading=true; Promise.all([vsLoad().catch(()=>{}), fpDoc?null:fpLoad().catch(()=>{})]).finally(()=>{ brLoading=false; brRender(); }); }
+  const B=brBuild(); if(!B){ box.innerHTML='<div class="paste-hint">공정표를 불러오면 브리핑이 나옵니다</div>'; return; }
+  brLines=[]; let h=`<div class="br-head">${esc(B.head)}</div>`;
+  B.S.forEach(s=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ h+=`<div class="br-l" data-bi="${brLines.length}">${esc(l)}</div>`; brLines.push(l); }); h+='</div>'; });
+  const o=brOpt(), ok='speechSynthesis' in window;
+  box.innerHTML=`<div class="br-ctl">${ok?`<button class="btn primary" id="brPlay">▶ 음성으로 듣기</button><button class="btn ghost" id="brPause" disabled>⏸ 일시정지</button><button class="btn ghost" id="brStop" disabled>⏹ 정지</button>`:'<small>이 브라우저는 음성 읽기를 지원하지 않습니다</small>'}</div>
+    ${ok?`<div class="br-ctl2"><label>속도 <input type="range" id="brRate" min="0.6" max="2" step="0.1" value="${o.rate}"> <b id="brRv">${(+o.rate).toFixed(1)}배</b></label><select class="f-input" id="brVoice"></select></div>`:''}
+    <div class="br-body">${h}</div><div class="br-foot">공정표 · 일일작업 실적 · 전체 공정(시공사 SD 공정표·진도선) 기준 자동 작성 · ${sMD(rToday())} ${new Date(Date.now()+9*3600e3).toISOString().slice(11,16)}</div>`;
+  if(ok) brBind();
+}
+function brVoices(){ return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)); }
+function brFillVoices(){ const sel=$('brVoice'); if(!sel) return; const V=brVoices(), o=brOpt();
+  sel.innerHTML=V.length?V.map(v=>`<option value="${esc(v.name)}"${v.name===o.voice?' selected':''}>${esc(v.name.replace(/Microsoft|Google|Online \(Natural\)|- Korean \(Korea\)|\(Korea\)/g,'').trim()||v.name)}</option>`).join(''):'<option value="">기본 목소리</option>';
+  if(!o.voice&&V.length){ const pick=V.find(v=>/Natural|Neural|Google|SunHi|InJoon|Heami/i.test(v.name))||V[0]; sel.value=pick.name; } }
+function brSpeakFrom(i){
+  speechSynthesis.cancel(); brSpeaking=true; brPaused=false; const o=brOpt(), V=brVoices(), voice=V.find(v=>v.name===($('brVoice')&&$('brVoice').value||o.voice))||V[0]||null;
+  const next=k=>{ if(!brSpeaking) return; if(k>=brLines.length){ brEnd(); return; } brIdx=k;
+    document.querySelectorAll('#sBr .br-l').forEach(e=>e.classList.toggle('on',+e.dataset.bi===k));
+    const el=document.querySelector(`#sBr .br-l[data-bi="${k}"]`); if(el){ const r=el.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight-80) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+    const u=new SpeechSynthesisUtterance(brSay(brLines[k])); u.lang='ko-KR'; u.rate=+o.rate||1; if(voice) u.voice=voice;
+    u.onend=()=>{ if(brSpeaking&&brIdx===k) next(k+1); }; u.onerror=e=>{ if(e.error!=='interrupted'&&e.error!=='canceled'){ console.warn('[브리핑 음성]',e.error); brEnd(); } };
+    speechSynthesis.speak(u); };
+  brUI(); next(i);
+}
+function brEnd(){ brSpeaking=false; brPaused=false; brIdx=-1; try{ speechSynthesis.cancel(); }catch(e){} document.querySelectorAll('#sBr .br-l.on').forEach(e=>e.classList.remove('on')); brUI(); }
+function brUI(){ if(!$('brPlay')) return; $('brPlay').textContent=brSpeaking?(brPaused?'▶ 이어 듣기':'🔊 읽는 중…'):'▶ 음성으로 듣기'; $('brPlay').disabled=brSpeaking&&!brPaused; $('brPause').disabled=!brSpeaking||brPaused; $('brStop').disabled=!brSpeaking; }
+function brBind(){
+  brFillVoices(); if(!brVoices().length) speechSynthesis.onvoiceschanged=()=>brFillVoices();
+  $('brPlay').onclick=()=>{ if(brSpeaking&&brPaused){ brPaused=false; speechSynthesis.resume(); brUI(); return; } brSpeakFrom(0); };
+  $('brPause').onclick=()=>{ if(!brSpeaking) return; brPaused=true; speechSynthesis.pause(); brUI(); };
+  $('brStop').onclick=()=>{ brEnd(); brRender(); };
+  $('brRate').oninput=e=>{ $('brRv').textContent=(+e.target.value).toFixed(1)+'배'; };
+  $('brRate').onchange=e=>{ const o=brOpt(); o.rate=+e.target.value; saveJSON(LS_BR,o); if(brSpeaking&&!brPaused) brSpeakFrom(Math.max(0,brIdx)); }; // 읽는 중이면 지금 문장부터 새 속도로
+  $('brVoice').onchange=e=>{ const o=brOpt(); o.voice=e.target.value; saveJSON(LS_BR,o); if(brSpeaking&&!brPaused) brSpeakFrom(Math.max(0,brIdx)); };
+  document.querySelectorAll('#sBr .br-l').forEach(el=>el.onclick=()=>brSpeakFrom(+el.dataset.bi)); // 문장을 누르면 거기서부터 읽기
 }
 function sPhaseOf(a){ return S_PHASES.find(p=>p.id===a.phase)||S_PHASES[0]; }
 function sStateLabel(r){ return r.state==='done'?'<span class="s-pill ok">완료</span>':r.state==='run'?'<span class="s-pill crit" style="background:#fff4e6;color:#e8590c">진행</span>':r.state==='done*'?'<span class="s-pill asm">계획상 완료</span>':r.state==='run*'?'<span class="s-pill asm">계획상 진행</span>':''; }
@@ -5493,6 +5610,7 @@ function sHome(){
   const cur=run.filter(a=>C.R[a.id].crit).map(a=>{ const r=C.R[a.id], ac=sAct[a.id]; return `${a.name} (${t0-r.es+1}/${r.dur}일차${ac&&ac.pct!=null?`, ${ac.pct}%`:''})`; }).join(', ')||'없음';
   const nx=sPlan.acts.filter(a=>C.R[a.id]&&C.R[a.id].crit&&C.R[a.id].state==='plan').sort((x,y)=>C.R[x.id].es-C.R[y.id].es)[0];
   $('sBrief').textContent=`[G2R2 공정] ${sMD(sd)} ${dPlus(sd)} · 화입 D-${dday}\n예상 화입 ${sFmt(fire,true)} (${late>0?`기준 대비 +${late}일`:late<0?`기준 대비 -${-late}일`:'기준 유지'})\n· 오늘 크리티컬: ${cur}${nx?`\n· 다음 크리티컬: ${nx.name} ${sMD(sDate(C.R[nx.id].es))} 착수`:''}\n· 지연 ${lateList.length}건`;
+  brRender();
   const keep=$('simAct').value;
   $('simAct').innerHTML=sPlan.acts.filter(a=>C.R[a.id]&&!/^done/.test(C.R[a.id].state)).map(a=>`<option value="${a.id}">${C.R[a.id].crit?'🔴 ':''}${esc(a.name)}</option>`).join('');
   if(keep&&sA(keep)) $('simAct').value=keep;
