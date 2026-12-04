@@ -942,6 +942,13 @@ body.editor .mt-body .mt-mk{cursor:pointer}
 .s-vtag{position:absolute;top:6px;font-size:.58rem;font-weight:800;white-space:nowrap;z-index:1}
 .s-vtag.late{color:var(--s-crit)} .s-vtag.early{color:var(--green)}
 .s-gbase{background:#868e96!important;opacity:.7}
+.s-gb.ncrit{background:#7048e8}.s-gb.lcrit{outline:2px dashed var(--s-crit);outline-offset:1px}
+.s-gplan{position:absolute;top:5px;height:16px;border:1.5px dashed #868e96;border-radius:4px;pointer-events:none;z-index:0}
+.s-gpre{position:absolute;top:8px;height:10px;background:repeating-linear-gradient(135deg,#2f9e44 0 3px,#d3f9d8 3px 6px);border-radius:3px 0 0 3px;z-index:0}
+#gActual.on{background:#7048e8;color:#fff;border-color:#7048e8}
+.s-axi{border:1px solid #d0bfff;background:#f8f5ff;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:.74rem;line-height:1.55}
+.s-axi .t{font-weight:900;font-size:.84rem;color:#5f3dc4}.s-axi .t small{font-weight:600;color:var(--steel);font-size:.66rem}
+.s-axi .r{margin-top:3px}.s-axi b.late{color:var(--s-crit)}.s-axi b.early{color:var(--green)}.s-axn{color:#7048e8;font-weight:800}.s-axl{color:var(--s-crit);font-weight:800}
 .s-gbase.ph{top:20px;height:3px}
 .s-phc .v{font-size:.62rem;font-weight:800;margin-top:2px} .s-phc .v.late{color:var(--s-crit)} .s-phc .v.early{color:var(--green)} .s-phc .v.ok{color:var(--steel)}
 .s-vt{margin-top:10px}
@@ -1212,8 +1219,9 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
   <div id="gvGantt">
     <div class="s-gtools">
       <div class="s-zoom" id="gZoom"><button data-z="8">좁게</button><button data-z="14" class="on">보통</button><button data-z="24">넓게</button></div>
-      <div class="s-gtr"><button class="mini-btn s-addbtn" id="gAddAct" style="display:none">＋ 공정 추가</button><label class="s-crittog"><input type="checkbox" id="gCritOnly"> 주공정만</label></div>
+      <div class="s-gtr"><button class="mini-btn s-addbtn" id="gAddAct" style="display:none">＋ 공정 추가</button><button class="mini-btn" id="gActual" style="font-weight:800">⚡ Actual 공정</button><label class="s-crittog"><input type="checkbox" id="gCritOnly"> 주공정만</label></div>
     </div>
+    <div id="gActInfo" style="display:none"></div>
     <div class="s-legend"><span><i style="background:var(--s-crit)"></i>크리티컬 패스</span><span><i style="background:var(--s-norm)"></i>그 외(여유 있음)</span><span><i style="background:#adb5bd"></i>완료</span><span><i style="background:#868e96;height:3px"></i>기준(고정)</span><span><b style="color:var(--s-crit)">▲n</b> 늦음 · <b style="color:var(--green)">▼n</b> 빠름</span><span><i style="background:var(--red);width:2px"></i>기준일</span><span><i style="background:repeating-linear-gradient(135deg,#ced4da 0 3px,#fff 3px 6px)"></i>휴일</span></div>
     <div class="s-evlg" id="gEvLg"></div>
     <div class="s-gwrap" id="gWrap"><div class="s-ginner" id="gant"></div></div>
@@ -1806,7 +1814,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.38.0',
+  version : '6.39.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4710,6 +4718,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.39.0',d:'12/4',items:[
+    ['⚡','Actual 공정 간트','공정표 > 간트의 \'⚡ Actual 공정\' 버튼 — 일일작업 실적과 전체 공정표(SD) 연결 실적을 넣고, 당겨서 한 작업량만큼 뒤 공정을 당겨 다시 계산한 간트. 크리티컬 패스가 바뀌면 새 크리티컬은 보라색, 빠진 공정은 빨간 점선, 원래 공정표 위치는 회색 점선 틀로 표시. 다시 누르면 원래 간트로 돌아가고 오늘 위치로 이동'],
+    ['📖','상세 브리핑(작업 내용 읽기)','브리핑의 \'상세\'를 고르면 오늘 작업을 몇 건이 아니라 공종별 작업 내용(업체·작업·장비·진도, 명일은 위험요인)으로 읽어 줍니다. 금일·명일을 골라서 들을 수 있음'],
+  ]},
   {v:'6.38.0',d:'12/3',items:[
     ['🎙','오늘의 공정 브리핑','공정 탭 맨 위에 브리핑 란 — 총괄(예상 화입·실적 분석 화입·목표 일정), 크리티컬 패스(진행 중·다음 착수), 크리티컬 패스가 될 수 있는 공정(여유 부족·지연·시공사 CP 작업·진도선), 오늘 작업(공종별·CP 관련·위험·야간)을 자동으로 정리'],
     ['🔊','음성으로 듣기','▶ 버튼으로 브리핑을 한국어 음성으로 읽어 줍니다. 속도(0.6~2배)·목소리 선택, 일시정지·정지, 문장을 누르면 거기서부터 읽기(설정은 이 기기에 저장)'],
@@ -4973,9 +4985,11 @@ function sRun(plan, actual, opt={}){
       if(ac.pct!=null&&ac.pct!==''){ rem=Math.max(1,Math.ceil(dur*(1-ac.pct/100))); ef=Math.max(today+rem-1,es); }
       else { ef=Math.max(es+dur-1,today); rem=ef-today+1; }
       state='run'; }
+    else if(!opt.noActual&&opt.pull&&opt.pull[id]){ const pu=opt.pull[id], d2=Math.max(1,dur-(+pu.ahead||0)); ef=Math.max(es+d2-1,today); state=es<=today?'run':'pull'; rem=state==='run'?ef-today+1:d2; }
     else { ef=es+dur-1; state= opt.noActual?'plan' : ef<today?'done*': es<=today?'run*':'plan';
       if(state==='run*') rem=ef-today+1; if(state==='done*') rem=0; }
-    R[id]={es,ef,rem,state,dur}; if(tgi!=null&&!(ac&&(ac.s||ac.f))){ R[id].tg=1; R[id].pes=pes; R[id].pb=pb; }
+    R[id]={es,ef,rem,state,dur}; R[id].drv=fx||tgi!=null||(ac&&(ac.s||ac.f))?null:pb; if(state==='pull'||(!ac&&opt.pull&&opt.pull[id]&&!opt.noActual)){ R[id].ps=wi(opt.pull[id].s); R[id].pull=+opt.pull[id].ahead||0; R[id].full=dur; if(state==='pull') R[id].dur=Math.max(1,dur-R[id].pull); }
+    if(tgi!=null&&!(ac&&(ac.s||ac.f))){ R[id].tg=1; R[id].pes=pes; R[id].pb=pb; }
   }
   const fin=order.length?Math.max(...order.map(id=>R[id].ef)):p0;
   // 후진 계산: 기준 화입일에 맞춰 여유 — 늦어지면 주공정 여유가 음수
@@ -4988,7 +5002,9 @@ function sRun(plan, actual, opt={}){
   }
   const open=order.filter(id=>!/^done/.test(R[id].state));
   const minTf=open.length?Math.min(...open.map(id=>R[id].tf)):0;
-  order.forEach(id=>{ const r=R[id]; r.crit=!/^done/.test(r.state)&&r.tf<=minTf; r.critPast=/^done/.test(r.state)&&by[id].cp; }); // 여유가 가장 적은 경로 = 크리티컬(앞당겨져 여유가 +여도 유지)
+  const D=new Set(), st=order.filter(id=>R[id].ef===fin); // v6.39: 화입을 정하는 구동 경로 — 앞 공정이 실적으로 먼저 착수돼 여유가 조금 달라도 다음 크리티컬이 끊기지 않게
+  while(st.length){ const id=st.pop(); if(D.has(id)) continue; D.add(id); const d=R[id].drv; if(d&&R[d]) st.push(d); }
+  order.forEach(id=>{ const r=R[id]; r.drive=D.has(id); r.crit=!/^done/.test(r.state)&&(r.tf<=minTf||r.drive); r.critPast=/^done/.test(r.state)&&by[id].cp; }); // 여유가 가장 적은 경로 = 크리티컬(앞당겨져 여유가 +여도 유지)
   return {R,fin:cal[fin+1],finIdx:fin+1,lastEnd:cal[fin],cal,wi,wiF,hol,order,cyc,minTf}; // fin = 예상 화입일(마지막 공정 다음 작업일)
 }
 const sA=id=>sPlan.acts.find(a=>a.id===id);
@@ -5038,7 +5054,7 @@ function sRenderAll(){
 // 브라우저 음성 합성(speechSynthesis, 한국어 목소리)으로 문장 단위로 읽음. 속도·목소리는 이 기기에 저장.
 let brTried=false, brLoading=false, brQ=null, brIdx=-1, brSpeaking=false, brPaused=false, brLines=[];
 const LS_BR='tbm.brief.tts';
-const brOpt=()=>Object.assign({rate:1,voice:''},loadJSON(LS_BR,{}));
+const brOpt=()=>Object.assign({rate:1,voice:'',len:'short',td:true,tm:true},loadJSON(LS_BR,{}));
 const brJoin=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?` 외 ${a.length-n}건`:'');
 const brDays=n=>n>0?`${n}일 늦음`:n<0?`${-n}일 빠름`:'기준대로';
 const brHit=(name,task)=>{ const A=vsBg(vsNz(name)), B=vsBg(vsNz(task)); if(A.size<2) return false; let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); return h/A.size>=0.5; };
@@ -5047,7 +5063,7 @@ function brBuild(){
   const sd=sSD(), t0=C.wi(sd), fire=C.fin, base=sPlan.base&&sPlan.base.fire||fire, late=sDiff(base,fire), dday=sDiff(sd,fire), S=[];
   const nm=a=>a.name.replace(/\s+/g,' ').trim();
   // 1) 총괄
-  let J=null, DA=null, FC=null; if(vsRecs){ try{ J=vsJudgeAll(); DA=vsActual(J); FC=sRun(sPlan,DA,{noTgt:true}); }catch(e){ J=null; } }
+  let J=null, FC=null, AX=null; if(vsRecs){ try{ AX=sActualCalc(); J=AX.J; FC=AX.C; }catch(e){ J=null; AX=null; } } // v6.39: 간트의 ⚡ Actual 공정과 같은 계산
   const L1=[`${sMD(sd)} ${dWd(sd)}요일, ${dPlus(sd)}입니다. 화입까지 ${dday}일 남았습니다.`,
     `공정표상 예상 화입은 ${sMD(fire)}로 ${late?`기준 화입 ${sMD(base)}보다 ${brDays(late).replace('늦음','늦습니다').replace('빠름','빠릅니다')}`:`기준 화입 ${sMD(base)}와 같습니다`}.`];
   if(FC&&FC.fin){ const d2=sDiff(base,FC.fin); L1.push(`일일작업 실적으로 분석하면 화입은 ${sMD(FC.fin)}, ${d2?`기준보다 ${brDays(d2).replace('늦음','늦은').replace('빠름','빠른')}`:'기준과 같은'} 흐름입니다.`); }
@@ -5063,6 +5079,7 @@ function brBuild(){
   const nx=sPlan.acts.filter(a=>{ const r=C.R[a.id]; return r&&r.crit&&r.state==='plan'&&r.es>=t0; }).sort((a,b)=>C.R[a.id].es-C.R[b.id].es).slice(0,3);
   nx.forEach(a=>{ const r=C.R[a.id], k=r.es-t0, b=sBaseOf(a.id); L2.push(`다음: ${nm(a)}, ${sMD(sDate(r.es))} 착수 예정${k?`(${k}일 후)`:'(오늘)'}${b&&r.es!==b[0]?`, 기준 ${sMD(sDate(b[0]))}보다 ${brDays(r.es-b[0])}`:''}${(sPlan.dtgt||[]).some(x=>x.id===a.id)?', 목표 일정':''}.${by[a.id]&&by[a.id].s0?` 일일작업상 ${sMD(by[a.id].s0)}부터 이미 진행 중(앞당김).`:''}`); });
   if(!L2.length) L2.push('진행 중이거나 곧 착수할 크리티컬 패스 공정이 없습니다.');
+  if(AX&&(AX.newC.length||AX.lostC.length)) L2.push(`실적을 반영하면 크리티컬 패스가 바뀝니다.${AX.newC.length?` 새로 크리티컬: ${brJoin(AX.newC.map(nm),3)}.`:''}${AX.lostC.length?` 크리티컬에서 빠짐: ${brJoin(AX.lostC.map(nm),3)}.`:''}`);
   S.push({t:'크리티컬 패스',ic:'🔴',L:L2});
   // 3) 크리티컬 패스가 될 수 있는 공정
   const L3=[], near=sPlan.acts.filter(a=>{ const r=C.R[a.id]; return r&&!r.crit&&!/^done/.test(r.state)&&r.tf!=null&&r.tf<=7; }).sort((a,b)=>C.R[a.id].tf-C.R[b.id].tf).slice(0,4);
@@ -5078,7 +5095,17 @@ function brBuild(){
   if(!L3.length) L3.push('여유가 부족하거나 늦어지는 공정이 없습니다.');
   S.push({t:'크리티컬 패스가 될 수 있는 공정',ic:'⚠️',L:L3});
   // 4) 오늘 작업
-  const L4=[], td=rToday(); let W=null, src='';
+  const O=brOpt(), td=rToday();
+  if(O.len==='long'){ const key=[...run,...nx].concat(near), R0=vsRecs&&vsRecs[td], pd=vsRecs?(vsDays||[]).filter(d=>d<td).pop():null;
+    let WT=null, sT='', WM=null, sM='';
+    if(R0&&(R0.today||[]).length){ WT=R0.today; sT='오늘 올린 일일작업'; } else if(pd&&(vsRecs[pd].tomorrow||[]).length){ WT=vsRecs[pd].tomorrow; sT=`${sMD(pd)}에 올린 명일 작업`; }
+    if(R0&&(R0.tomorrow||[]).length){ WM=R0.tomorrow; sM='오늘 올린 명일 작업'; }
+    if(O.td!==false) S.push({t:'금일 작업 내용',ic:'👷',L:brWork(WT,sT,'금일',key)});
+    if(O.tm!==false) S.push({t:'명일 작업 내용',ic:'📅',L:brWork(WM,sM,'명일',key)});
+    if(O.td===false&&O.tm===false) S.push({t:'작업 내용',ic:'👷',L:['금일·명일 중 읽을 작업을 골라 주세요.']});
+    const head=`예상 화입 ${sMD(fire)}${late?` · 기준 대비 ${brDays(late)}`:' · 기준대로'}${FC&&FC.fin&&FC.fin!==fire?` · 실적 분석 ${sMD(FC.fin)}`:''}`;
+    return {S,head,sd}; }
+  const L4=[]; let W=null, src='';
   if(vsRecs){ if(vsRecs[td]&&(vsRecs[td].today||[]).length){ W=vsRecs[td].today; src='오늘 올린 일일작업'; }
     else { const pd=(vsDays||[]).filter(d=>d<td).pop(); if(pd&&(vsRecs[pd].tomorrow||[]).length){ W=vsRecs[pd].tomorrow; src=`${sMD(pd)}에 올린 명일 작업`; } } }
   if(W){ const g={}; W.forEach(x=>{ const k=String(CLASS_NAMES[String(x.cls||'').trim()]||x.gong||'기타').replace(/^#?\d{4}\s*/,'').trim()||'기타'; g[k]=(g[k]||0)+1; });
@@ -5093,6 +5120,18 @@ function brBuild(){
   const head=`예상 화입 ${sMD(fire)}${late?` · 기준 대비 ${brDays(late)}`:' · 기준대로'}${FC&&FC.fin&&FC.fin!==fire?` · 실적 분석 ${sMD(FC.fin)}`:''}`;
   return {S,head,sd};
 }
+// v6.39 상세 브리핑: 공종별로 작업 내용(업체·작업·장비·진도 / 명일은 위험요인)을 한 줄씩
+function brWork(W,src,lab,key){
+  if(!W||!W.length) return [`${lab} 작업 자료가 아직 없습니다.${lab==='명일'?' 오늘 일일작업에 명일 작업이 올라오면 읽어 드립니다.':''}`];
+  const cn=x=>String(CLASS_NAMES[String(x.cls||'').trim()]||x.gong||'기타').replace(/^#?\d{4}\s*/,'').trim()||'기타';
+  const seen=new Set(), g={}, ord=[]; W.forEach(x=>{ const k=dCo(x.company)+'|'+String(x.task).trim(); if(seen.has(k)) return; seen.add(k); const c=cn(x); if(!g[c]){ g[c]=[]; ord.push([c,String(x.cls||'9999')]); } g[c].push(x); });
+  ord.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0);
+  const L=[`${src} 기준 ${lab} 작업 내용입니다. 공종 ${ord.length}개입니다.`];
+  ord.forEach(([c])=>{ const xs=g[c]; L.push(`[${c}] 작업.`);
+    xs.forEach(x=>{ const t=String(x.task).replace(/\s+/g,' ').trim(), eq=String(x.equip||'').replace(/\s+/g,' ').trim(), pg=String(x.progress||'').trim(), sh=/야간|철야/.test(String(x.shift||''))?String(x.shift).match(/야간|철야/)[0]:'';
+      const hz=String(x.hazard||'').split(/\n/)[0].replace(/\s+/g,' ').trim(), cp=key.some(a=>brHit(a.name,t));
+      L.push(`${x.company?String(x.company).trim()+', ':''}${t}${eq&&eq!=='-'?`, 장비 ${eq}`:''}${pg&&pg!=='-'?`, 진도 ${pg}`:''}${sh?`, ${sh} 작업`:''}${hz&&hz!=='-'?`, 위험요인 ${hz.length>40?hz.slice(0,40).replace(/\s+\S*$/,'')+' 등':hz}`:''}${cp?', 크리티컬 패스 관련':''}.`); }); });
+  return L; }
 // 읽기용으로 다듬기: 날짜·기호·약어
 function brSay(s){ return String(s)
   .replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu,'')
@@ -5100,8 +5139,8 @@ function brSay(s){ return String(s)
   .replace(/(\d{1,2})\/(\d{1,2})\s*~\s*(\d{1,2})\/(\d{1,2})/g,'$1월 $2일부터 $3월 $4일까지')
   .replace(/(\d{1,2})\/(\d{1,2})/g,'$1월 $2일')
   .replace(/D\+(\d+)/g,'디 플러스 $1').replace(/D-(\d+)/g,'디 마이너스 $1')
-  .replace(/(\d+)%/g,'$1퍼센트').replace(/#\d{3,4}\s*/g,'').replace(/C\/C/g,'크롤러 크레인').replace(/\bCP\b/g,'크리티컬 패스')
-  .replace(/\s*[~·]\s*/g,', ').replace(/\s*\(([^)]*)\)/g,', $1').replace(/[()]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*,\s*([.,])/g,'$1').replace(/\s+([.,])/g,'$1').trim(); }
+  .replace(/(\d+)%/g,'$1퍼센트').replace(/#\d{3,4}\s*/g,'').replace(/#\s*(\d{1,2})\b/g,'$1번 ').replace(/(\d+)\s*~\s*(\d+)/g,'$1에서 $2').replace(/C\/C/g,'크롤러 크레인').replace(/\bCP\b/g,'크리티컬 패스')
+  .replace(/\[([^\]]*)\]/g,'$1').replace(/…/g,'').replace(/\s*~\s*/g,'에서 ').replace(/\s*·\s*/g,', ').replace(/\s*\(([^)]*)\)/g,', $1').replace(/[()]/g,' ').replace(/\s{2,}/g,' ').replace(/\s*,\s*([.,])/g,'$1').replace(/\s+([.,])/g,'$1').trim(); }
 function brRender(){
   const box=$('sBr'); if(!box) return; if(brSpeaking) return; // 읽는 중에는 문장이 바뀌지 않게
   if(!vsRecs&&!brLoading&&!brTried){ brTried=true; brLoading=true; Promise.all([vsLoad().catch(()=>{}), fpDoc?null:fpLoad().catch(()=>{})]).finally(()=>{ brLoading=false; brRender(); }); }
@@ -5110,8 +5149,11 @@ function brRender(){
   B.S.forEach(s=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ h+=`<div class="br-l" data-bi="${brLines.length}">${esc(l)}</div>`; brLines.push(l); }); h+='</div>'; });
   const o=brOpt(), ok='speechSynthesis' in window;
   box.innerHTML=`<div class="br-ctl">${ok?`<button class="btn primary" id="brPlay">▶ 음성으로 듣기</button><button class="btn ghost" id="brPause" disabled>⏸ 일시정지</button><button class="btn ghost" id="brStop" disabled>⏹ 정지</button>`:'<small>이 브라우저는 음성 읽기를 지원하지 않습니다</small>'}</div>
+    <div class="br-ctl2"><span>브리핑</span><button class="mini-btn${o.len!=='long'?' on':''}" data-brlen="short">요약</button><button class="mini-btn${o.len==='long'?' on':''}" data-brlen="long">상세(작업 내용)</button>${o.len==='long'?`<label><input type="checkbox" data-brw="td"${o.td!==false?' checked':''}> 금일</label><label><input type="checkbox" data-brw="tm"${o.tm!==false?' checked':''}> 명일</label>`:''}</div>
     ${ok?`<div class="br-ctl2"><label>속도 <input type="range" id="brRate" min="0.6" max="2" step="0.1" value="${o.rate}"> <b id="brRv">${(+o.rate).toFixed(1)}배</b></label><select class="f-input" id="brVoice"></select></div>`:''}
     <div class="br-body">${h}</div><div class="br-foot">공정표 · 일일작업 실적 · 전체 공정(시공사 SD 공정표·진도선) 기준 자동 작성 · ${sMD(rToday())} ${new Date(Date.now()+9*3600e3).toISOString().slice(11,16)}</div>`;
+  box.querySelectorAll('[data-brlen]').forEach(b=>b.onclick=()=>{ const o=brOpt(); o.len=b.dataset.brlen; saveJSON(LS_BR,o); if(brSpeaking) brEnd(); brRender(); });
+  box.querySelectorAll('[data-brw]').forEach(c=>c.onchange=()=>{ const o=brOpt(); o[c.dataset.brw]=c.checked; saveJSON(LS_BR,o); if(brSpeaking) brEnd(); brRender(); });
   if(ok) brBind();
 }
 function brVoices(){ return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)); }
@@ -5962,9 +6004,57 @@ function sEvLegend(){ const used=new Set(sPlan.acts.map(a=>(sEvOf(a)||{}).k).fil
 let sIcon='';
 function sIconRender(){ $('aIcon').innerHTML=`<button data-ic="" class="${sIcon?'':'on'}">없음${/\[[^\]]+\]/.test($('aName').value)?' (이름의 [ ]로)':''}</button>`+S_EV_RULES.map(([k,,t])=>`<button data-ic="${k}" class="${sIcon===k?'on':''}">${S_EV_SVG[k]}${t}</button>`).join('');
   $('aIcon').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ sIcon=b.dataset.ic; sIconRender(); }); }
-// 간트: 하루 = sZoom px, 날짜 축(휴일도 칸을 차지하고 빗금 표시). 라벨 열·머리 줄은 sticky
+/* ===== v6.39 ⚡ Actual 공정 =====
+ * 공정표(목표 일정 포함) + 실적: 공정표에 넣은 실적 > 일일작업 판정(vsJudgeAll/vsActual) > 전체 공정표(SD) 연결 실적(같은 이름 작업이 일일작업에 2일 이상)
+ * 기준 착수 전에 미리 한 작업(당겨 진행)은 그 작업량만큼 남은 기간을 줄여(sRun opt.pull) 뒤 공정이 이어서 당겨지게 다시 계산.
+ * 공정표(sCalc)와 비교해 새로 크리티컬이 된 공정(보라) · 크리티컬에서 빠진 공정(빨간 점선)을 구분. */
+let sActMode=false, sAXon=false, sPC=null, sAXtry=0;
+const sNmEq=(a,b)=>{ const A=vsBg(vsNz(a)), B=vsBg(vsNz(b)); if(A.size<3||B.size<3) return false; let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); const p=h/A.size, q=h/B.size; return Math.max(p,q)>=0.75&&Math.min(p,q)>=0.5; };
+function sActualCalc(){
+  if(!vsRecs) return null;
+  const J=vsJudgeAll(), DA=vsActual(J), pull={}, sdx=[], t=rToday();
+  let F=null; if(fpDoc&&fpDoc.plan){ try{ F=fpCalc(); }catch(e){ F=null; } }
+  if(F) J.forEach(o=>{ const id=o.a.id; if(sAct[id]||o.s0||o.k==='done'||o.k==='implied') return;
+    const hit=F.info.filter(x=>x.as&&x.n>=2&&sNmEq(o.a.name,x.t[4])&&Math.abs(sDiff(o.b[0],x.t[5]))<=30); if(!hit.length) return;
+    const s0=hit.map(x=>x.as).sort()[0], nd=new Set(hit.flatMap(x=>(x.ev||[]).map(e=>e.d))).size;
+    o.s0=s0; o.src='전체 공정표 연결'; o.sdT=[...new Set(hit.map(x=>x.t[4]))];
+    if(o.b[0]>t){ o.k='pull'; o.pre=nd; o.ahead=Math.min(Math.round(nd*0.5*2)/2,o.dur); const man=sPlan.dahead&&sPlan.dahead[id]; if(man!=null&&man!=='') o.ahead=Math.min(+man,o.dur); o.aheadSim=Math.max(0,Math.min(Math.floor(o.ahead),o.dur-1)); }
+    else { o.k=sDiff(o.b[0],s0)<0?'early':sDiff(o.b[0],s0)>1?'late':'ok'; DA[id]={s:s0}; }
+    sdx.push(o); });
+  J.forEach(o=>{ if(o.k==='pull'&&o.s0&&!sAct[o.a.id]) pull[o.a.id]={s:o.s0,ahead:o.aheadSim||0}; });
+  const C=sRun(sPlan,DA,{pull}), P=sCalc, open=id=>C.R[id]&&!/^done/.test(C.R[id].state);
+  const newC=sPlan.acts.filter(a=>open(a.id)&&C.R[a.id].crit&&P.R[a.id]&&!P.R[a.id].crit);
+  const lostC=sPlan.acts.filter(a=>open(a.id)&&!C.R[a.id].crit&&P.R[a.id]&&P.R[a.id].crit);
+  return {C,J,DA,pull,sdx,newC,lostC}; }
+function sAXInfo(X){
+  const P=sCalc, C=X.C, base=sPlan.base&&sPlan.base.fire, dP=sDiff(P.fin,C.fin), nm=a=>esc(a.name.replace(/\s+/g,' '));
+  const st=Object.keys(X.DA).filter(id=>!sAct[id]&&X.DA[id].s&&!X.DA[id].f).length, fi=Object.keys(X.DA).filter(id=>!sAct[id]&&X.DA[id].f).length;
+  const pl=Object.keys(X.pull), pa=pl.reduce((s,id)=>s+(X.pull[id].ahead||0),0);
+  const ch=X.newC.length||X.lostC.length, cut=(L,n)=>L.slice(0,n).join(', ')+(L.length>n?` 외 ${L.length-n}`:'');
+  return `<div class="s-axi"><div class="t">⚡ Actual 공정 <small>공정표 + 일일작업 실적 + 전체 공정표 연결 실적 · 당겨 진행한 작업량만큼 뒤 공정을 이어서 당겨 계산</small></div>
+    <div class="r">예상 화입 <b>${sMD(C.fin)}</b> — 공정표 ${sMD(P.fin)} 대비 <b class="${dP>0?'late':dP<0?'early':''}">${dP>0?`${dP}일 늦음`:dP<0?`${-dP}일 빠름`:'같음'}</b>${base?` · 기준 ${sMD(base)} 대비 ${sDiff(base,C.fin)>0?sDiff(base,C.fin)+'일 늦음':sDiff(base,C.fin)<0?-sDiff(base,C.fin)+'일 빠름':'같음'}`:''}</div>
+    <div class="r">실적 반영: 착수 ${st} · 완료 ${fi} · <b>당겨 진행 ${pl.length}</b>${pl.length?`(앞당긴 작업량 ${pa}일: ${pl.map(id=>`${id} ${nm(sA(id))} ${X.pull[id].ahead}일`).join(', ')})`:''}${X.sdx.length?` · 전체 공정표 연결로 확인 ${X.sdx.length}(${X.sdx.map(o=>`${o.a.id} ${nm(o.a)}`).join(', ')})`:''}</div>
+    <div class="r">${ch?`크리티컬 패스 변경 — ${X.newC.length?`<span class="s-axn">새 크리티컬 ${X.newC.length}: ${cut(X.newC.map(a=>`${a.id} ${nm(a)}`),8)}</span>`:''}${X.newC.length&&X.lostC.length?' · ':''}${X.lostC.length?`<span class="s-axl">크리티컬에서 빠짐 ${X.lostC.length}: ${cut(X.lostC.map(a=>`${a.id} ${nm(a)}`),8)}</span>`:''}`:'크리티컬 패스는 공정표와 같습니다.'}</div>
+    <div class="s-legend" style="margin-top:4px"><span><i style="background:var(--s-crit)"></i>크리티컬</span><span><i style="background:#7048e8"></i>새로 크리티컬</span><span><i style="background:var(--s-norm);outline:2px dashed var(--s-crit)"></i>크리티컬에서 빠짐</span><span><i style="background:repeating-linear-gradient(135deg,#2f9e44 0 3px,#d3f9d8 3px 6px)"></i>미리 한 작업(당겨 진행)</span><span><i style="background:transparent;border:1.5px dashed #868e96;height:8px"></i>원래 공정표 위치</span></div></div>`; }
 function sGantt(){
-  const C=sCalc, dw=sZoom, LW=172;
+  const box=$('gActInfo'), btn=$('gActual');
+  if(btn){ btn.classList.toggle('on',sActMode); btn.textContent=sActMode?'⚡ Actual 공정 끄기':'⚡ Actual 공정'; }
+  if(!sActMode){ if(box) box.style.display='none'; return sGanttDraw(); }
+  box.style.display='';
+  if((!vsRecs||!fpDoc)&&sAXtry<1){ sAXtry++; box.innerHTML='<div class="paste-hint">일일작업 실적·전체 공정표를 불러오는 중…</div>';
+    Promise.all([vsRecs?null:vsLoad().catch(()=>{}), fpDoc?null:fpLoad().catch(()=>{})]).finally(()=>{ if(sActMode) sGantt(); }); return sGanttDraw(); }
+  let X=null; try{ X=sActualCalc(); }catch(e){ console.warn('[Actual 공정]',e); }
+  if(!X){ box.innerHTML='<div class="paste-hint">일일작업 실적을 불러오지 못해 Actual 공정을 계산할 수 없습니다</div>'; return sGanttDraw(); }
+  sPC=sCalc; sCalc=X.C; sAXon=true;
+  try{ sGanttDraw(); } finally { sCalc=sPC; sAXon=false; }
+  box.innerHTML=sAXInfo(X);
+}
+// 현재 지점: 오늘 선(가로) + 오늘 진행 중인 크리티컬 공정 줄(세로)
+function sGScrollNow(){ const w=$('gWrap'); if(!w) return; const el=w.querySelector('.s-gr[data-now="c"]')||w.querySelector('.s-gr[data-now]');
+  if(el) w.scrollTop=Math.max(0,el.offsetTop-70); const r=w.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.6) w.scrollIntoView({block:'start',behavior:'smooth'}); }
+// 간트: 하루 = sZoom px, 날짜 축(휴일도 칸을 차지하고 빗금 표시). 라벨 열·머리 줄은 sticky
+function sGanttDraw(){
+  const C=sCalc, dw=sZoom, LW=172, PC=sAXon?sPC:null, t0=C.wi(sSD());
   const d0=sDN(sPlan.start)-1, dEnd=Math.max(sDN(C.fin), sPlan.base&&sPlan.base.fire?sDN(sPlan.base.fire):0)+4, nd=dEnd-d0+1, W=nd*dw;
   const x=d=>(d-d0)*dw, xs=s=>x(sDN(s));
   const sdN=sDN(sSD());
@@ -5987,15 +6077,17 @@ function sGantt(){
     const durSum=as.reduce((s,a)=>s+(+a.dur||0),0), span=ef-es+1;
     rows+=`<div class="s-gr ph"><div class="s-gl" data-ph="${p.id}" title="${p.name} — 공정 ${as.length}개 일수 합 ${durSum}일 (실제 기간 ${sMD(sDate(es))}~${sMD(sDate(ef))} ${span}일)">${sCollapsed[p.id]?'▸':'▾'} <span class="gnm">${p.name}</span><span class="gdur">(${durSum}일)</span> ${phx.df!=null?`<span class="s-vs ${phx.df>0?'late':phx.df<0?'early':'ok'}">${sVarShort(phx.df)}</span>`:''}</div><div class="s-gt" style="width:${W}px">${phx.bs?`<div class="s-gbase ph" style="left:${xs(phx.bs)}px;width:${xs(phx.bf)-xs(phx.bs)+dw}px"></div>`:''}<div class="s-gb ph" style="left:${xs(sDate(es))}px;width:${xs(sDate(ef))-xs(sDate(es))+dw}px"></div>${phx.df?`<span class="s-vtag ${phx.df>0?'late':'early'}" style="left:${xs(sDate(ef))+dw+3}px">${phx.df>0?`▲${phx.df}일 늦음`:`▼${-phx.df}일 빠름`}</span>`:''}</div></div>`;
     if(sCollapsed[p.id]) return;
-    if(sCritOnly) as=as.filter(a=>C.R[a.id].crit||C.R[a.id].critPast);
+    if(sCritOnly) as=as.filter(a=>C.R[a.id].crit||C.R[a.id].critPast||(PC&&PC.R[a.id]&&PC.R[a.id].crit));
     as.sort((a,b)=>C.R[a.id].es-C.R[b.id].es||(b.cp-a.cp)).forEach(a=>{ const r=C.R[a.id], b=sBaseOf(a.id), ac=sAct[a.id], vv=sVar(a.id);
-      const isCrit=r.crit||r.critPast, done=/^done/.test(r.state);
+      const isCrit=r.crit||r.critPast, done=/^done/.test(r.state), pr=PC&&PC.R[a.id], nC=!!(pr&&isCrit&&!done&&!pr.crit&&!pr.critPast), lC=!!(pr&&!isCrit&&!done&&pr.crit);
       const hf=sHalf(a), L=xs(sDate(r.es))+hf.s*dw, Wd=xs(sDate(r.ef))-xs(sDate(r.es))+dw-(hf.s+hf.f)*dw;
-      const pct=done?100:r.state==='run'&&ac&&ac.pct!=null?ac.pct:r.state==='run*'?Math.round((r.dur-r.rem)/r.dur*100):0;
-      const ev=sEvOf(a);
-      rows+=`<div class="s-gr" data-act="${a.id}"><div class="s-gl" title="${esc(a.name)} (${sDurTxt(a)})${ev?' · '+ev.t:''}${r.tg?` · 🎯 목표 착수 ${sMD(sDate(r.es))}`:''}"><small class="gid">${a.id}</small>${r.tg?'<span title="목표 착수일">🎯</span>':''}${ev?`<span class="s-gic">${S_EV_SVG[ev.k]}</span>`:''}<span class="gnm">${esc(a.name)}</span><span class="gdur">(${sDurTxt(a)})</span></div><div class="s-gt" style="width:${W}px">
+      const pct=done?100:r.state==='run'&&ac&&ac.pct!=null?ac.pct:r.state==='run*'?Math.round((r.dur-r.rem)/r.dur*100):r.state==='pull'?Math.round(r.pull/(r.full||r.dur)*100):0;
+      const ev=sEvOf(a), now=!done&&r.es<=t0&&r.ef>=t0;
+      rows+=`<div class="s-gr" data-act="${a.id}"${now?` data-now="${isCrit?'c':'1'}"`:''}><div class="s-gl" title="${esc(a.name)} (${sDurTxt(a)})${ev?' · '+ev.t:''}${r.tg?` · 🎯 목표 착수 ${sMD(sDate(r.es))}`:''}"><small class="gid">${a.id}</small>${r.tg?'<span title="목표 착수일">🎯</span>':''}${ev?`<span class="s-gic">${S_EV_SVG[ev.k]}</span>`:''}<span class="gnm">${esc(a.name)}</span><span class="gdur">(${sDurTxt(a)})</span></div><div class="s-gt" style="width:${W}px">
         ${b?`<div class="s-gbase" style="left:${xs(sDate(b[0]))}px;width:${xs(sDate(b[1]))-xs(sDate(b[0]))+dw}px"></div>`:''}
-        <div class="s-gb ${done?'done':isCrit?'crit':''}" style="left:${L}px;width:${Wd}px" title="${esc(a.name)} ${sMD(sDate(r.es))}${hf.s?' 오후':''}~${sMD(sDate(r.ef))}${hf.f?' 오전':''} · 여유 ${r.tf}"><i class="pf" style="width:${pct}%"></i>${Wd>=30?`<span>${sDurTxt(a)}</span>`:''}</div>
+        ${pr&&(pr.es!==r.es||pr.ef!==r.ef)?`<div class="s-gplan" style="left:${xs(sDate(pr.es))}px;width:${xs(sDate(pr.ef))-xs(sDate(pr.es))+dw}px" title="원래 공정표 ${sMD(sDate(pr.es))}~${sMD(sDate(pr.ef))}"></div>`:''}
+        ${r.ps!=null&&r.ps<r.es&&sDate(r.ps)?`<div class="s-gpre" style="left:${xs(sDate(r.ps))}px;width:${xs(sDate(r.es))-xs(sDate(r.ps))}px" title="일일작업상 ${sMD(sDate(r.ps))}부터 미리 진행 — 인정 작업량 ${r.pull}일"></div>`:''}
+        <div class="s-gb ${done?'done':isCrit?(nC?'ncrit':'crit'):''}${lC?' lcrit':''}" style="left:${L}px;width:${Wd}px" title="${esc(a.name)} ${sMD(sDate(r.es))}${hf.s?' 오후':''}~${sMD(sDate(r.ef))}${hf.f?' 오전':''} · 여유 ${r.tf}${pr?` · 원래 공정표 ${sMD(sDate(pr.es))}~${sMD(sDate(pr.ef))}${nC?' · 새로 크리티컬':lC?' · 크리티컬에서 빠짐':''}`:''}${r.state==='pull'?` · 당겨 진행(미리 ${r.pull}일)`:''}"><i class="pf" style="width:${pct}%"></i>${Wd>=30?`<span>${sDurTxt(a)}</span>`:''}</div>
         ${ev?`<span class="s-gev" style="left:${Math.max(0,L-11)}px" title="${esc(ev.t)}">${S_EV_SVG[ev.k]}</span>`:''}
         ${vv&&vv.df?`<span class="s-vtag ${vv.df>0?'late':'early'}" style="left:${L+Wd+3}px">${sVarShort(vv.df)}</span>`:''}</div></div>`; });
   });
@@ -6382,6 +6474,7 @@ $('sShare').onclick=async()=>{ const text=$('sBrief').textContent;
 document.querySelectorAll('#gSeg [data-gv]').forEach(b=>b.onclick=()=>{ sGv=b.dataset.gv; sGanttView(); setHash(); });
 document.querySelectorAll('#gZoom [data-z]').forEach(b=>b.onclick=()=>{ sZoom=+b.dataset.z; document.querySelectorAll('#gZoom [data-z]').forEach(x=>x.classList.toggle('on',x===b)); sGantt(); });
 $('gCritOnly').onchange=()=>{ sCritOnly=$('gCritOnly').checked; sGantt(); };
+$('gActual').onclick=()=>{ sActMode=!sActMode; sAXtry=0; sGantt(); sGScrollNow(); };
 $('sAddAct').onclick=()=>sEdit(null);
 $('gAddAct').onclick=()=>sEdit(null);
 document.querySelectorAll('#aHow [data-ah]').forEach(b=>b.onclick=()=>sHowMode(b.dataset.ah));
