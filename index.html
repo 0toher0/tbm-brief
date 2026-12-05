@@ -511,7 +511,7 @@ table.ma-table th{background:#f2f3f5;font-weight:600}
 .br-ctl{display:flex;gap:6px;flex-wrap:wrap}.br-ctl .btn{flex:1;min-width:96px}
 .br-ctl2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px;font-size:.78rem;font-weight:700}.br-ctl2 input[type=range]{width:150px;vertical-align:middle}.br-ctl2 .f-input{width:auto;flex:1;min-width:140px}
 .br-body{margin-top:6px}.br-head{font-weight:900;font-size:.92rem;color:#c92a2a;margin:4px 0 2px}.br-s{margin-top:9px}.br-t{font-weight:900;font-size:.8rem;margin-bottom:2px}
-.br-l{font-size:.8rem;line-height:1.6;padding:3px 7px;border-radius:7px;cursor:pointer}.br-l:hover{background:#f1f3f5}.br-l.on{background:#fff3bf;font-weight:700}.br-foot{font-size:.66rem;color:var(--steel);margin-top:8px}
+.br-l{font-size:.8rem;line-height:1.6;padding:3px 7px;border-radius:7px;cursor:pointer}.br-l:hover{background:#f1f3f5}.br-l.br-h1{font-weight:900;color:#1c7ed6;margin-top:6px}.br-l.br-h2{font-weight:800}.br-l.br-it{padding-left:20px}.br-l.on{background:#fff3bf;font-weight:700}.br-foot{font-size:.66rem;color:var(--steel);margin-top:8px}
 .s-brief{white-space:pre-wrap;font-size:.8rem;background:#f7f8f9;border-radius:10px;padding:10px;line-height:1.55;margin-top:8px}
 .s-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;color:var(--steel);margin-top:4px}
 .s-legend i{display:inline-block;width:14px;height:8px;border-radius:2px;vertical-align:0;margin-right:3px}
@@ -1814,7 +1814,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.39.0',
+  version : '6.39.1',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4718,9 +4718,12 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.39.1',d:'12/5',items:[
+    ['🗂','상세 브리핑 업체별 묶음','작업 내용을 공종 → 업체 → 작업 순으로 묶어 읽습니다. 같은 업체 작업이 이어지면 “대웅기전 작업 3건” 하고 업체 이름은 한 번만, 그 아래 1. 2. 3. 작업이 따라 나옵니다. 위험요인은 브리핑에서 뺐습니다'],
+  ]},
   {v:'6.39.0',d:'12/4',items:[
     ['⚡','Actual 공정 간트','공정표 > 간트의 \'⚡ Actual 공정\' 버튼 — 일일작업 실적과 전체 공정표(SD) 연결 실적을 넣고, 당겨서 한 작업량만큼 뒤 공정을 당겨 다시 계산한 간트. 크리티컬 패스가 바뀌면 새 크리티컬은 보라색, 빠진 공정은 빨간 점선, 원래 공정표 위치는 회색 점선 틀로 표시. 다시 누르면 원래 간트로 돌아가고 오늘 위치로 이동'],
-    ['📖','상세 브리핑(작업 내용 읽기)','브리핑의 \'상세\'를 고르면 오늘 작업을 몇 건이 아니라 공종별 작업 내용(업체·작업·장비·진도, 명일은 위험요인)으로 읽어 줍니다. 금일·명일을 골라서 들을 수 있음'],
+    ['📖','상세 브리핑(작업 내용 읽기)','브리핑의 \'상세\'를 고르면 오늘 작업을 몇 건이 아니라 공종별 작업 내용(업체·작업·장비·진도)으로 읽어 줍니다. 금일·명일을 골라서 들을 수 있음'],
   ]},
   {v:'6.38.0',d:'12/3',items:[
     ['🎙','오늘의 공정 브리핑','공정 탭 맨 위에 브리핑 란 — 총괄(예상 화입·실적 분석 화입·목표 일정), 크리티컬 패스(진행 중·다음 착수), 크리티컬 패스가 될 수 있는 공정(여유 부족·지연·시공사 CP 작업·진도선), 오늘 작업(공종별·CP 관련·위험·야간)을 자동으로 정리'],
@@ -5112,25 +5115,28 @@ function brBuild(){
     L4.push(`${src} 기준으로 오늘 작업은 ${W.length}건입니다. ${Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`${k} ${n}건`).join(', ')}.`);
     const key=[...run,...nx].concat(near); const cpW=W.filter(x=>key.some(a=>brHit(a.name,x.task)));
     if(cpW.length) L4.push(`크리티컬 패스·주요 공정 관련 작업: ${brJoin([...new Set(cpW.map(x=>x.task))],4)}.`);
-    const hz=W.filter(x=>/발파|중량물|인양|양중|고소|화기|용접|절단|밀폐|크레인|해체/.test(x.task+' '+(x.hazard||'')));
-    if(hz.length) L4.push(`위험 작업 ${hz.length}건: ${brJoin([...new Set(hz.map(x=>x.task))],3)}. 작업 전 안전조치를 확인해 주세요.`);
     const nt=W.filter(x=>/야간|철야/.test(String(x.shift||'')+' '+x.task)); if(nt.length) L4.push(`야간·철야 작업 ${nt.length}건이 있습니다.`);
   } else L4.push(vsRecs?'오늘 작업 자료가 아직 없습니다. 일일작업을 올리면 오늘 작업이 브리핑에 들어갑니다.':'일일작업 자료를 불러오는 중입니다.');
   S.push({t:'오늘 작업',ic:'👷',L:L4});
   const head=`예상 화입 ${sMD(fire)}${late?` · 기준 대비 ${brDays(late)}`:' · 기준대로'}${FC&&FC.fin&&FC.fin!==fire?` · 실적 분석 ${sMD(FC.fin)}`:''}`;
   return {S,head,sd};
 }
-// v6.39 상세 브리핑: 공종별로 작업 내용(업체·작업·장비·진도 / 명일은 위험요인)을 한 줄씩
+// v6.39 상세 브리핑: 공종별로 작업 내용(업체·작업·장비·진도)을 한 줄씩 — v6.39.1 위험요인은 읽지 않음
 function brWork(W,src,lab,key){
   if(!W||!W.length) return [`${lab} 작업 자료가 아직 없습니다.${lab==='명일'?' 오늘 일일작업에 명일 작업이 올라오면 읽어 드립니다.':''}`];
   const cn=x=>String(CLASS_NAMES[String(x.cls||'').trim()]||x.gong||'기타').replace(/^#?\d{4}\s*/,'').trim()||'기타';
   const seen=new Set(), g={}, ord=[]; W.forEach(x=>{ const k=dCo(x.company)+'|'+String(x.task).trim(); if(seen.has(k)) return; seen.add(k); const c=cn(x); if(!g[c]){ g[c]=[]; ord.push([c,String(x.cls||'9999')]); } g[c].push(x); });
   ord.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0);
   const L=[`${src} 기준 ${lab} 작업 내용입니다. 공종 ${ord.length}개입니다.`];
-  ord.forEach(([c])=>{ const xs=g[c]; L.push(`[${c}] 작업.`);
-    xs.forEach(x=>{ const t=String(x.task).replace(/\s+/g,' ').trim(), eq=String(x.equip||'').replace(/\s+/g,' ').trim(), pg=String(x.progress||'').trim(), sh=/야간|철야/.test(String(x.shift||''))?String(x.shift).match(/야간|철야/)[0]:'';
-      const hz=String(x.hazard||'').split(/\n/)[0].replace(/\s+/g,' ').trim(), cp=key.some(a=>brHit(a.name,t));
-      L.push(`${x.company?String(x.company).trim()+', ':''}${t}${eq&&eq!=='-'?`, 장비 ${eq}`:''}${pg&&pg!=='-'?`, 진도 ${pg}`:''}${sh?`, ${sh} 작업`:''}${hz&&hz!=='-'?`, 위험요인 ${hz.length>40?hz.slice(0,40).replace(/\s+\S*$/,'')+' 등':hz}`:''}${cp?', 크리티컬 패스 관련':''}.`); }); });
+  // v6.39.1: 공종 → 업체 → 작업 순으로 묶어 읽기(같은 업체 작업이 이어지면 업체 이름은 한 번만)
+  const one=x=>{ const t=String(x.task).replace(/\s+/g,' ').trim(), eq=String(x.equip||'').replace(/\s+/g,' ').trim(), pg=String(x.progress||'').trim(), sh=/야간|철야/.test(String(x.shift||''))?String(x.shift).match(/야간|철야/)[0]:'';
+    const cp=key.some(a=>brHit(a.name,t));
+    return `${t}${eq&&eq!=='-'?`, 장비 ${eq}`:''}${pg&&pg!=='-'?`, 진도 ${pg}`:''}${sh?`, ${sh} 작업`:''}${cp?', 크리티컬 패스 관련':''}.`; };
+  ord.forEach(([c])=>{ const xs=g[c], byC={}, co=[]; xs.forEach(x=>{ const k=String(x.company||'').trim()||'업체 미기재'; if(!byC[k]){ byC[k]=[]; co.push(k); } byC[k].push(x); });
+    L.push({t:`${c} 공종, 업체 ${co.length}곳입니다.`,c:'h1'});
+    co.forEach(k=>{ const ys=byC[k];
+      if(ys.length===1) L.push({t:`${k} 작업, ${one(ys[0])}`,c:'h2'});
+      else { L.push({t:`${k} 작업 ${ys.length}건.`,c:'h2'}); ys.forEach((x,n)=>L.push({t:`${n+1}. ${one(x)}`,c:'it'})); } }); });
   return L; }
 // 읽기용으로 다듬기: 날짜·기호·약어
 function brSay(s){ return String(s)
@@ -5146,7 +5152,7 @@ function brRender(){
   if(!vsRecs&&!brLoading&&!brTried){ brTried=true; brLoading=true; Promise.all([vsLoad().catch(()=>{}), fpDoc?null:fpLoad().catch(()=>{})]).finally(()=>{ brLoading=false; brRender(); }); }
   const B=brBuild(); if(!B){ box.innerHTML='<div class="paste-hint">공정표를 불러오면 브리핑이 나옵니다</div>'; return; }
   brLines=[]; let h=`<div class="br-head">${esc(B.head)}</div>`;
-  B.S.forEach(s=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ h+=`<div class="br-l" data-bi="${brLines.length}">${esc(l)}</div>`; brLines.push(l); }); h+='</div>'; });
+  B.S.forEach(s=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ const tx=typeof l==='string'?l:l.t; h+=`<div class="br-l${l.c?' br-'+l.c:''}" data-bi="${brLines.length}">${esc(tx)}</div>`; brLines.push(tx); }); h+='</div>'; });
   const o=brOpt(), ok='speechSynthesis' in window;
   box.innerHTML=`<div class="br-ctl">${ok?`<button class="btn primary" id="brPlay">▶ 음성으로 듣기</button><button class="btn ghost" id="brPause" disabled>⏸ 일시정지</button><button class="btn ghost" id="brStop" disabled>⏹ 정지</button>`:'<small>이 브라우저는 음성 읽기를 지원하지 않습니다</small>'}</div>
     <div class="br-ctl2"><span>브리핑</span><button class="mini-btn${o.len!=='long'?' on':''}" data-brlen="short">요약</button><button class="mini-btn${o.len==='long'?' on':''}" data-brlen="long">상세(작업 내용)</button>${o.len==='long'?`<label><input type="checkbox" data-brw="td"${o.td!==false?' checked':''}> 금일</label><label><input type="checkbox" data-brw="tm"${o.tm!==false?' checked':''}> 명일</label>`:''}</div>
