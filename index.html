@@ -1814,7 +1814,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.39.1',
+  version : '6.39.2',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4718,6 +4718,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.39.2',d:'12/6',items:[
+    ['🛠','Actual 공정 오매칭 수정','전체 공정표 작업은 이름이 가장 비슷한 공정 하나에만 연결하고, 공정별 작업명 규칙도 지키게 했습니다. 앞쪽 “Ring Carbon 소출” 실적이 뒤쪽 “Bottom & Ring Carbon 소출”을 당겨 진행한 것으로 잘못 잡히던 문제를 고쳤습니다'],
+  ]},
   {v:'6.39.1',d:'12/5',items:[
     ['🗂','상세 브리핑 업체별 묶음','작업 내용을 공종 → 업체 → 작업 순으로 묶어 읽습니다. 같은 업체 작업이 이어지면 “대웅기전 작업 3건” 하고 업체 이름은 한 번만, 그 아래 1. 2. 3. 작업이 따라 나옵니다. 위험요인은 브리핑에서 뺐습니다'],
   ]},
@@ -6016,12 +6019,16 @@ function sIconRender(){ $('aIcon').innerHTML=`<button data-ic="" class="${sIcon?
  * 공정표(sCalc)와 비교해 새로 크리티컬이 된 공정(보라) · 크리티컬에서 빠진 공정(빨간 점선)을 구분. */
 let sActMode=false, sAXon=false, sPC=null, sAXtry=0;
 const sNmEq=(a,b)=>{ const A=vsBg(vsNz(a)), B=vsBg(vsNz(b)); if(A.size<3||B.size<3) return false; let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); const p=h/A.size, q=h/B.size; return Math.max(p,q)>=0.75&&Math.min(p,q)>=0.5; };
+// v6.39.2: 이름 겹침 정도(자카드) — 전체 공정표 작업 하나는 가장 비슷한 공정에만 연결(예: 'Ring Carbon 소출'이 'Bottom & Ring Carbon 소출'로 가지 않게)
+const sNmJ=(a,b)=>{ const A=vsBg(vsNz(a)), B=vsBg(vsNz(b)); let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); const u=A.size+B.size-h; return u?h/u:0; };
+const sSdOk=(a,t)=>{ const R=VS_RULES[a.id]; return !R||(R[0].test(t)&&!(R[1]&&R[1].test(t))); }; // 공정별 작업명 판정 규칙이 있으면 그 규칙도 통과해야
 function sActualCalc(){
   if(!vsRecs) return null;
   const J=vsJudgeAll(), DA=vsActual(J), pull={}, sdx=[], t=rToday();
   let F=null; if(fpDoc&&fpDoc.plan){ try{ F=fpCalc(); }catch(e){ F=null; } }
+  const bm={}, best=t=>{ if(t in bm) return bm[t]; let b=null, v=0; sPlan.acts.forEach(a=>{ const j=sNmJ(a.name,t); if(j>v){ v=j; b=a.id; } }); return bm[t]=b; };
   if(F) J.forEach(o=>{ const id=o.a.id; if(sAct[id]||o.s0||o.k==='done'||o.k==='implied') return;
-    const hit=F.info.filter(x=>x.as&&x.n>=2&&sNmEq(o.a.name,x.t[4])&&Math.abs(sDiff(o.b[0],x.t[5]))<=30); if(!hit.length) return;
+    const hit=F.info.filter(x=>x.as&&x.n>=2&&sNmEq(o.a.name,x.t[4])&&sSdOk(o.a,String(x.t[4]))&&Math.abs(sDiff(o.b[0],x.t[5]))<=30&&best(x.t[4])===o.a.id); if(!hit.length) return;
     const s0=hit.map(x=>x.as).sort()[0], nd=new Set(hit.flatMap(x=>(x.ev||[]).map(e=>e.d))).size;
     o.s0=s0; o.src='전체 공정표 연결'; o.sdT=[...new Set(hit.map(x=>x.t[4]))];
     if(o.b[0]>t){ o.k='pull'; o.pre=nd; o.ahead=Math.min(Math.round(nd*0.5*2)/2,o.dur); const man=sPlan.dahead&&sPlan.dahead[id]; if(man!=null&&man!=='') o.ahead=Math.min(+man,o.dur); o.aheadSim=Math.max(0,Math.min(Math.floor(o.ahead),o.dur-1)); }
