@@ -678,6 +678,21 @@ body.fp-noscroll{overflow:hidden}.fp-gg{transition:none}
 .fp-ch.cp{background:#ffe3e3;color:#c92a2a}.fp-ch.po{background:#d0ebff;color:#1864ab}.fp-ch.ok{background:#d3f9d8;color:#2b8a3e}
 .fp-ch.late{background:#fff0f6;color:#c2255c}.fp-ch.ahead{background:#e7f5ff;color:#1971c2}.fp-ch.no{background:#fff9db;color:#e67700}
 .fp-ev{grid-column:1/-1;font-size:.68rem;color:var(--ink2);background:#f8f9fa;border-radius:8px;padding:6px 8px;line-height:1.5}
+.ma-kpi{grid-template-columns:repeat(5,1fr)}@media (max-width:900px){.vs-kpi.ma-kpi{grid-template-columns:repeat(2,1fr)}}
+.ma-flt{align-items:center;flex-wrap:wrap}.ma-flt input[type=date]{font:inherit;font-size:.74rem;border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+.ma-ins ul{margin:4px 0 0;padding-left:18px;font-size:.76rem;line-height:1.65}.ma-ins li{margin-bottom:3px}
+.ma-chart{overflow-x:auto;margin-top:6px}.ma-chart svg{display:block}
+.ma-tbl td,.ma-tbl th{white-space:nowrap}.ma-tbl td.num,.ma-tbl th.num{text-align:right;font-family:var(--num)}.ma-click{cursor:pointer}.ma-tbl tr.ma-click:hover{background:#f1f8ff}
+.ma-sum td,.ma-sum th{font-weight:900;background:#f4f5f6}.ma-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.ma-bar{position:relative;width:110px;height:14px;background:#f1f3f5;border-radius:4px;overflow:hidden}.ma-bar i{position:absolute;left:0;top:0;bottom:0;background:#74c0fc}.ma-bar span{position:relative;font-size:.62rem;font-weight:800;padding-left:4px;line-height:14px}
+.ma-sh{display:flex;width:90px;height:9px;border-radius:3px;overflow:hidden;background:#f1f3f5}.ma-sh i{display:block;height:100%}
+.ma-up{color:#e03131;font-weight:800}.ma-dn{color:#1c7ed6;font-weight:800}.ma-dz{color:#adb5bd}.ma-sp{display:block}
+.ma-mxw{border-radius:10px;border-top:1px solid var(--line);max-height:70vh}.ma-mx{border-collapse:separate;border-spacing:0;font-size:.72rem;font-family:var(--num)}
+.ma-mx th,.ma-mx td{border-bottom:1px solid #eef0f2;border-right:1px solid #eef0f2;padding:5px 6px;text-align:right;min-width:52px}
+.ma-mx thead th{position:sticky;top:0;background:#343a40;color:#fff;z-index:2;font-weight:800;vertical-align:bottom}.ma-mx thead th span{display:inline-block;max-width:84px;white-space:normal;word-break:keep-all;line-height:1.2}
+.ma-mx .c0{position:sticky;left:0;background:#f8f9fa;text-align:left;white-space:nowrap;z-index:1;font-weight:800}.ma-mx thead .c0{z-index:3;background:#343a40}
+.ma-mx td.tot{background:#f1f3f5;font-weight:900}.ma-mx td.sel{outline:2.5px solid #fab005;outline-offset:-2px}.ma-mx td.ma-click:hover{outline:2px solid #fab005;outline-offset:-2px}
+.ma-det{margin-top:10px;border:1px solid #ffe066;background:#fffbea;border-radius:10px;padding:8px 10px;overflow-x:auto}.ma-det .t{font-size:.78rem;margin-bottom:6px;line-height:1.6}
 .vs-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 @media (max-width:720px){.vs-kpi{grid-template-columns:repeat(2,1fr)}}
 .vs-k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0}
@@ -1656,6 +1671,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <div class="pg" id="pgMtgO"><div id="mtgO"></div></div>
 <!-- v6.22.0: 부관리자 활동 모니터링 (관리자만) -->
 <div class="pg" id="pgSubMon"><div id="smBox"></div></div>
+<div class="pg" id="pgManA"><div id="maBox"></div></div>
 </main>
 <div class="sa-bg" id="saBox"><div class="sa-card" id="saCard"></div></div>
 
@@ -1822,7 +1838,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.41.1',
+  version : '6.42.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4726,6 +4742,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.42.0',d:'12/9',items:[
+    ['👷','출력인원 분석(관리자 전용)','현장 > 👷 출력인원 분석: 일일작업 인원표(업체별 주간·야간·철야)와 금일 작업을 엮어 ① 공종 Class별 ② 하도사(업체)별 ③ Class × 하도사 인원을 연인원·일평균·최대·작업 1건당 인원·최근 7일 증감·추세선으로 분석합니다. 칸을 누르면 일별 추이와 실제 작업 목록, 자동 분석 소견(업체 집중도·야간 의존·인력 밀도·미기재 인원), 기간·근무조·Class/공종 전환, 엑셀 5개 시트 내보내기'],
+  ]},
   {v:'6.41.1',d:'12/8',items:[
     ['🩹','실적비교 화면 복구','공정표 실적(CP 일정관리표)으로만 일찍 착수가 확인된 공정(C12 Metal 해체 및 평탄화)이 있으면 실적비교 화면 전체가 비던 오류를 고쳤습니다. 이런 공정도 ‘당겨서 진행’ 카드에 착수일과 미리 한 작업량으로 나옵니다'],
   ]},
@@ -8836,9 +8855,200 @@ async function mtgRenderOpen0(quiet){
 }
 
 /* ================= 하단 탭 5개 + 그룹 하위 탭 ================= */
-const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgE:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
+/* ================= v6.42 👷 출력인원 분석 (관리자 전용 · 현장 > 출력인원 분석) =================
+ * 원천: 서버 일일작업(daily-range) — 날마다 ① 업체별 출력인원(people: 주간·야간·철야) ② 금일 작업(today: Class·공종·업체·작업명)
+ * 배분: 업체 인원표는 '업체 합계'만 있으므로, 그날 그 업체의 금일 작업 건수 비율로 Class(또는 공종)에 나눠 줌(작업 건수 가중 배분 = 추정).
+ *       그날 금일 작업이 없는 업체 인원은 '작업 미기재'로 따로 모음. 단위: 연인원(명·일) */
+const MA_COL={'1000':'#f08c00','2000':'#e8b100','3000':'#37b24d','4000':'#1c7ed6','5000':'#7048e8','6000':'#e64980','7000':'#0c8599','8000':'#a0522d','9000':'#868e96','—':'#ced4da'};
+const MA_PAL=['#1c7ed6','#f08c00','#37b24d','#e64980','#7048e8','#0c8599','#e8590c','#74b816','#ae3ec9','#495057','#fab005','#15aabf'];
+const MA_SH={all:['day','night','over'],day:['day'],night:['night'],over:['over']}, MA_SHN={all:'전체(주·야·철)',day:'주간',night:'야간',over:'철야'};
+let maRecs=null, maLoading=false, maErr='', maFrom='', maTo='', maShift='all', maDim='cls', maChart='dim', maMx='n', maSel=null, maSortC='n', maSortK='n';
+const maNum=v=>{ const n=parseInt(String(v==null?'':v).replace(/[^\d]/g,''),10); return isNaN(n)?0:n; };
+const maKey=s=>String(s||'').replace(/\s+|㈜|\(주\)|주식회사/g,'').replace(/산업|건설|기전|공작|이앤씨|E&C|엔지니어링/gi,'');
+const maF=v=>Math.round(v).toLocaleString();
+const maF1=v=>(Math.round(v*10)/10).toLocaleString();
+const maDimLab=k=>k==='—'?'작업 미기재':maDim==='cls'?(clsLabel(k)||'Class 없음'):k;
+async function maLoad(force){
+  if(maRecs&&!force) return; maLoading=true; maErr='';
+  try{ const r=await kApi(`daily-range?from=${SD_DAY1<'2026-11-01'?SD_DAY1:'2026-11-01'}&to=${rToday()}`); maRecs={};
+    (r.items||[]).forEach(x=>{ if(x&&x.analysis) maRecs[x.day]=x.analysis; }); }
+  catch(e){ maErr=kErr(e); } maLoading=false; }
+function maCalc(){
+  const all=Object.keys(maRecs||{}).sort(), withP=all.filter(d=>(maRecs[d].people||[]).some(p=>p&&p.company&&!/합\s*계/.test(p.company)));
+  if(!maFrom&&withP.length){ maTo=withP[withP.length-1]; maFrom=withP[Math.max(0,withP.length-14)]; }
+  const days=withP.filter(d=>d>=maFrom&&d<=maTo), SH=MA_SH[maShift];
+  const R={days,all:withP,tot:0,dim:{},co:{},mx:{},dayT:{},dayDim:{},dayCo:{},cell:{},sh:{},tk:{},tkN:{},coDims:{},noP:{},sum:{day:0,night:0,over:0}};
+  const coName={};
+  days.forEach(d=>{ const an=maRecs[d], P=(an.people||[]).filter(p=>p&&p.company&&!/합\s*계/.test(p.company)), T=(an.today||[]).filter(x=>x&&x.task);
+    R.dayT[d]=0; R.dayDim[d]={}; R.dayCo[d]={};
+    const used=new Set();
+    P.forEach(p=>{ const k=maKey(p.company); if(!k) return; const nm=coName[k]=coName[k]||String(p.company).trim();
+      const v={day:maNum(p.day),night:maNum(p.night),over:maNum(p.overnight)}; const n=SH.reduce((a,s)=>a+v[s],0);
+      const sh=R.sh[nm]=R.sh[nm]||{day:0,night:0,over:0}; Object.keys(v).forEach(s=>{ sh[s]+=v[s]; R.sum[s]+=v[s]; });
+      const mine=T.filter(x=>{ const xk=maKey(x.company); return xk&&(xk===k||(xk.length>=2&&k.length>=2&&(xk.includes(k)||k.includes(xk)))); });
+      mine.forEach(x=>used.add(x));
+      const g={}; mine.forEach(x=>{ const dk=maDim==='cls'?(x.cls||guessCls(x.task)||'—'):(String(x.gong||'').trim()||'공종 없음'); (g[dk]=g[dk]||[]).push(x); });
+      const ks=Object.keys(g); if(!ks.length) g['—']=[];
+      const tot=mine.length||1;
+      Object.keys(g).forEach(dk=>{ const share=mine.length?g[dk].length/tot:1, a=n*share;
+        R.dim[dk]=(R.dim[dk]||0)+a; R.co[nm]=(R.co[nm]||0)+a; R.tot+=a; R.dayT[d]+=a;
+        R.dayDim[d][dk]=(R.dayDim[d][dk]||0)+a; R.dayCo[d][nm]=(R.dayCo[d][nm]||0)+a;
+        const ck=dk+'|'+nm; R.mx[ck]=(R.mx[ck]||0)+a; (R.cell[ck]=R.cell[ck]||{})[d]=((R.cell[ck]||{})[d]||0)+a;
+        R.tkN[dk]=(R.tkN[dk]||0)+g[dk].length; (R.coDims[nm]=R.coDims[nm]||{})[dk]=(R.coDims[nm][dk]||0)+a;
+        g[dk].forEach(x=>{ const m=R.tk[ck]=R.tk[ck]||{}; const t=m[x.task]=m[x.task]||{days:new Set(),p:''}; t.days.add(d); if(x.progress) t.p=x.progress; }); }); });
+    T.forEach(x=>{ if(!used.has(x)&&x.company){ const nm=String(x.company).trim(); (R.noP[nm]=R.noP[nm]||new Set()).add(d); } }); });
+  R.n=days.length; R.avg=R.n?R.tot/R.n:0;
+  R.peak=days.reduce((b,d)=>!b||R.dayT[d]>R.dayT[b]?d:b,null);
+  const half=(o,ds)=>ds.length?ds.reduce((a,d)=>a+(o[d]||0),0)/ds.length:null;
+  R.last7=days.slice(-7); R.prev7=days.slice(-14,-7);
+  R.d7=(get)=>{ const a=half(Object.fromEntries(R.last7.map(d=>[d,get(d)])),R.last7), b=half(Object.fromEntries(R.prev7.map(d=>[d,get(d)])),R.prev7); return a==null||b==null||!b?null:{a,b,p:(a-b)/b*100}; };
+  R.tkDays=Object.values(R.tkN).reduce((a,b)=>a+b,0);
+  return R; }
+// 작은 추세선(일별)
+function maSpark(vals,col){ const W=90,H=22, mx=Math.max(1,...vals); if(vals.length<2) return '';
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1)*W).toFixed(1)},${(H-2-v/mx*(H-4)).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="ma-sp"><polyline points="${pts}" fill="none" stroke="${col||'#1c7ed6'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`; }
+const maDelta=x=>x==null?'<span class="ma-dz">—</span>':`<span class="${x.p>=5?'ma-up':x.p<=-5?'ma-dn':'ma-dz'}">${x.p>0?'▲':x.p<0?'▼':''}${Math.abs(Math.round(x.p))}%</span>`;
+// 일별 누적 막대 + 7일 이동평균
+function maChartSVG(R){
+  const days=R.days; if(!days.length) return '';
+  const keys=maChart==='dim'?Object.keys(R.dim).sort((a,b)=>R.dim[b]-R.dim[a]):(()=>{ const t=Object.keys(R.co).sort((a,b)=>R.co[b]-R.co[a]); return t.slice(0,8).concat(t.length>8?['기타']:[]); })();
+  const top=new Set(keys), colOf=(k,i)=>maChart==='dim'?(MA_COL[k]||MA_PAL[i%MA_PAL.length]):k==='기타'?'#adb5bd':MA_PAL[i%MA_PAL.length];
+  const val=(d,k)=>{ if(maChart==='dim') return R.dayDim[d][k]||0; if(k!=='기타') return R.dayCo[d][k]||0; return Object.entries(R.dayCo[d]).filter(([c])=>!top.has(c)).reduce((a,[,v])=>a+v,0); };
+  const BW=Math.max(10,Math.min(48,Math.floor(900/days.length))), W=days.length*BW+48, H=240, PB=36, PT=24, mx=Math.max(1,...days.map(d=>R.dayT[d]))*1.05, Y=v=>H-PB-(v/mx)*(H-PB-PT);
+  let g=''; const step=Math.pow(10,Math.floor(Math.log10(mx)))/(mx/Math.pow(10,Math.floor(Math.log10(mx)))<3?4:2);
+  for(let v=0;v<=mx;v+=step) g+=`<line x1="40" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f2"/><text x="36" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#868e96">${maF(v)}</text>`;
+  days.forEach((d,i)=>{ const x=44+i*BW; let acc=0;
+    keys.forEach((k,j)=>{ const v=val(d,k); if(!v) return; g+=`<rect x="${x}" y="${Y(acc+v)}" width="${BW-3}" height="${Math.max(.5,Y(acc)-Y(acc+v))}" fill="${colOf(k,j)}"><title>${esc(`${sMD(d)} ${maChart==='dim'?maDimLab(k):k} ${maF1(v)}명`)}</title></rect>`; acc+=v; });
+    g+=`<text x="${x+(BW-3)/2}" y="${Y(acc)-3}" font-size="${BW>=40?9.5:BW>=26?8:7}" text-anchor="middle" font-weight="700" fill="${d===R.peak?'#e03131':'#343a40'}">${BW>=26||i%2===0?maF(acc):''}</text>`;
+    if(BW>=18||i%Math.ceil(18/BW)===0) g+=`<text x="${x+(BW-3)/2}" y="${H-PB+13}" font-size="8.5" text-anchor="middle" fill="${d===R.peak?'#e03131':'#495057'}">${sMD(d)}</text><text x="${x+(BW-3)/2}" y="${H-PB+24}" font-size="7.5" text-anchor="middle" fill="#868e96">${dWd(d)}</text>`; });
+  const ma=days.map((d,i)=>{ const w=days.slice(Math.max(0,i-6),i+1); return w.reduce((a,x)=>a+R.dayT[x],0)/w.length; });
+  if(days.length>=3) g+=`<polyline points="${ma.map((v,i)=>`${44+i*BW+(BW-3)/2},${Y(v)}`).join(' ')}" fill="none" stroke="#212529" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+  const lg=keys.map((k,j)=>`<span><i style="background:${colOf(k,j)}"></i>${esc(maChart==='dim'?maDimLab(k):k)}</span>`).join('')+(days.length>=3?'<span><i style="background:repeating-linear-gradient(90deg,#212529 0 5px,transparent 5px 8px);height:3px"></i>7일 이동평균</span>':'');
+  return `<div class="ma-chart"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg></div><div class="vs-legend ma-lg">${lg}</div>`; }
+// 자동 분석 소견
+function maInsights(R){ const L=[], co=Object.entries(R.co).sort((a,b)=>b[1]-a[1]), dm=Object.entries(R.dim).sort((a,b)=>b[1]-a[1]);
+  if(!R.tot) return L;
+  const hhi=Math.round(co.reduce((a,[,v])=>a+Math.pow(v/R.tot*100,2),0)), t3=co.slice(0,3).reduce((a,[,v])=>a+v,0)/R.tot*100;
+  L.push(`<b>업체 집중도</b> — 1위 ${esc(co[0][0])} ${Math.round(co[0][1]/R.tot*100)}%, 상위 3개 업체 ${Math.round(t3)}% (HHI ${hhi.toLocaleString()} · ${hhi>=2500?'소수 업체에 크게 몰림':hhi>=1500?'다소 몰림':'고르게 분산'}). 몰린 업체에 인력 공백이 생기면 공정 전체가 흔들릴 수 있습니다.`);
+  L.push(`<b>Class 비중</b> — ${dm.slice(0,3).map(([k,v])=>`${esc(maDimLab(k))} ${Math.round(v/R.tot*100)}%`).join(' · ')}`);
+  const den=dm.filter(([k])=>k!=='—'&&R.tkN[k]>=3).map(([k,v])=>[k,v/R.tkN[k]]).sort((a,b)=>b[1]-a[1]);
+  if(den.length>=2) L.push(`<b>작업 1건당 인원(인력 밀도)</b> — 가장 많음 ${esc(maDimLab(den[0][0]))} ${maF1(den[0][1])}명/건, 가장 적음 ${esc(maDimLab(den[den.length-1][0]))} ${maF1(den[den.length-1][1])}명/건. 밀도가 높은 곳은 중량물·발파처럼 인원이 몰리는 작업이 많거나, 작업 기재가 뭉뚱그려진 곳입니다.`);
+  const night=Object.entries(R.sh).map(([c,s])=>[c,(s.night+s.over)/Math.max(1,s.day+s.night+s.over),s.day+s.night+s.over]).filter(x=>x[2]>=50).sort((a,b)=>b[1]-a[1]);
+  if(night.length&&night[0][1]>=0.3) L.push(`<b>야간·철야 의존</b> — ${night.filter(x=>x[1]>=0.3).slice(0,3).map(([c,p])=>`${esc(c)} ${Math.round(p*100)}%`).join(' · ')}. 야간 비중이 높으면 피로·안전 관리(야간 조명·감시자)를 함께 챙겨야 합니다.`);
+  if(R.prev7.length>=3){ const ch=Object.keys(R.co).map(c=>[c,R.d7(d=>R.dayCo[d]&&R.dayCo[d][c]||0)]).filter(x=>x[1]&&Math.abs(x[1].a-x[1].b)>=5).sort((a,b)=>(b[1].a-b[1].b)-(a[1].a-a[1].b));
+    if(ch.length){ const up=ch.filter(x=>x[1].p>0).slice(0,3), dn=ch.filter(x=>x[1].p<0).slice(-3).reverse();
+      L.push(`<b>최근 7일 vs 그 전 7일 (일평균)</b> — ${up.length?'늘어난 업체 '+up.map(([c,x])=>`${esc(c)} ${maF(x.b)}→${maF(x.a)}`).join(', '):''}${up.length&&dn.length?' / ':''}${dn.length?'줄어든 업체 '+dn.map(([c,x])=>`${esc(c)} ${maF(x.b)}→${maF(x.a)}`).join(', '):''}`); } }
+  const nd=R.dim['—']||0; if(nd/R.tot>=0.05) L.push(`<b>작업 미기재 인원 ${Math.round(nd/R.tot*100)}%</b> — 인원표에는 있는데 그날 금일 작업에 업체 이름이 없어 Class에 나누지 못한 인원입니다(업체명 표기가 다르거나 작업 기재 누락).`);
+  const np=Object.entries(R.noP).filter(([,s])=>s.size>=2).sort((a,b)=>b[1].size-a[1].size);
+  if(np.length) L.push(`<b>인원표에 없는 작업 업체</b> — ${np.slice(0,5).map(([c,s])=>`${esc(c)}(${s.size}일)`).join(', ')}. 인원표의 업체명과 다르게 적혔거나 다른 업체 인원에 포함된 경우입니다.`);
+  const multi=Object.entries(R.coDims).filter(([,m])=>Object.keys(m).filter(k=>k!=='—').length>=3).map(([c,m])=>[c,Object.keys(m).filter(k=>k!=='—').length]).sort((a,b)=>b[1]-a[1]);
+  if(multi.length) L.push(`<b>여러 Class에 분산된 업체</b> — ${multi.slice(0,4).map(([c,n])=>`${esc(c)} ${n}개`).join(', ')}. 같은 인원이 여러 구역을 오가므로 배분 값은 작업 건수 비율 추정입니다.`);
+  return L; }
+function maRender(){
+  const box=$('maBox'); if(!box) return;
+  if(!isOwner()){ box.innerHTML='<div class="k-empty">출력인원 분석은 총괄 관리자만 볼 수 있습니다.</div>'; return; }
+  if(!maRecs){ box.innerHTML=`<div class="k-empty">${maErr?esc(maErr):'일일작업 출력인원을 불러오는 중…'}</div>`; if(!maLoading&&!maErr) maLoad().then(maRender); return; }
+  const R=maCalc(), D=R.days;
+  const per=n=>{ const a=R.all; if(!a.length) return; maTo=a[a.length-1]; maFrom=n?a[Math.max(0,a.length-n)]:a[0]; maSel=null; maRender(); };
+  let h=`<div class="card"><div class="sec-t">👷 출력인원 분석 <small style="font-weight:600;color:var(--steel);font-size:.7rem">일일작업 인원표(업체별 주간·야간·철야) × 금일 작업(Class·공종) · 단위 연인원(명·일)</small></div>
+    <div class="vs-flt ma-flt"><span class="fp-sep">기간</span>${[[7,'7일'],[14,'14일'],[30,'30일'],[0,'전체']].map(([n,l])=>`<button class="mini-btn" data-map="${n}">${l}</button>`).join('')}
+      <input type="date" id="maF" value="${maFrom}"> ~ <input type="date" id="maT" value="${maTo}"></div>
+    <div class="vs-flt ma-flt"><span class="fp-sep">근무</span>${Object.keys(MA_SHN).map(k=>`<button class="mini-btn${maShift===k?' on':''}" data-mas="${k}">${MA_SHN[k]}</button>`).join('')}
+      <span class="fp-sep">분류</span><button class="mini-btn${maDim==='cls'?' on':''}" data-mad="cls">Class</button><button class="mini-btn${maDim==='gong'?' on':''}" data-mad="gong">공종(기계·전기…)</button>
+      <button class="mini-btn" id="maX">📥 엑셀</button><button class="mini-btn" id="maR">↻</button></div>
+    <div class="paste-hint" style="margin-top:6px">인원표는 <b>업체 합계</b>만 있어서, 그날 그 업체가 올린 금일 작업 건수 비율로 ${maDim==='cls'?'Class':'공종'}에 나눴습니다(예: 삼진공작 180명 · 본체 작업 3건 + 노정 1건 → 본체 135 · 노정 45). 그날 금일 작업이 없는 업체 인원은 ‘작업 미기재’로 따로 모읍니다. 기간 ${sMD(maFrom)}~${sMD(maTo)} · 인원표 있는 날 <b>${R.n}일</b></div></div>`;
+  if(!R.n){ box.innerHTML=h+'<div class="k-empty">이 기간에 인원표가 있는 일일작업이 없습니다.</div>'; maBind(per); return; }
+  const tD=R.d7(d=>R.dayT[d]), shT=R.sum.day+R.sum.night+R.sum.over;
+  const kpi=(c,k,v,s)=>`<div class="vs-k ${c}"><div class="l">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  h+=`<div class="vs-kpi ma-kpi">`+kpi('','총 연인원',`${maF(R.tot)}<small> 명·일</small>`,`${R.n}일 · ${MA_SHN[maShift]}`)
+    +kpi('','일평균',`${maF(R.avg)}<small> 명</small>`,`최근 7일 ${tD?maF(tD.a)+'명 · 그 전 7일 '+maF(tD.b)+'명 '+maDelta(tD):'—'}`)
+    +kpi('','최대 투입일',`${R.peak?maF(R.dayT[R.peak]):'—'}<small> 명</small>`,R.peak?`${sMD(R.peak)}(${dWd(R.peak)}) ${dPlus(R.peak)}`:'')
+    +kpi('','주간 · 야간 · 철야',`${shT?Math.round(R.sum.day/shT*100):0}<small>% · ${shT?Math.round(R.sum.night/shT*100):0}% · ${shT?Math.round(R.sum.over/shT*100):0}%</small>`,`연인원 ${maF(R.sum.day)} · ${maF(R.sum.night)} · ${maF(R.sum.over)}`)
+    +kpi('','투입 업체 · 작업 1건당',`${Object.keys(R.co).length}<small> 곳 · ${R.tkDays?maF1((R.tot-(R.dim['—']||0))/R.tkDays):'—'}명/건</small>`,`금일 작업 ${R.tkDays.toLocaleString()}건(연작업일)`)+`</div>`;
+  const ins=maInsights(R); if(ins.length) h+=`<div class="card ma-ins"><div class="sec-t">🔎 분석 소견</div><ul>${ins.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  h+=`<div class="card"><div class="sec-t">📊 일별 출력인원 <small style="font-weight:600;color:var(--steel)">막대 = ${maChart==='dim'?(maDim==='cls'?'Class':'공종'):'업체(상위 8)'}별 누적 · 점선 = 7일 이동평균 · 빨간 날짜 = 최대</small></div>
+    <div class="vs-flt"><button class="mini-btn${maChart==='dim'?' on':''}" data-mac="dim">${maDim==='cls'?'Class':'공종'}별</button><button class="mini-btn${maChart==='co'?' on':''}" data-mac="co">업체별</button></div>${maChartSVG(R)}</div>`;
+  // ① Class별
+  const dimRows=Object.keys(R.dim).map(k=>({k,n:R.dim[k],tk:R.tkN[k]||0,pk:Math.max(...D.map(d=>R.dayDim[d][k]||0)),d7:R.d7(d=>R.dayDim[d][k]||0),cos:Object.keys(R.co).filter(c=>R.mx[k+'|'+c]>0).length}))
+    .sort((a,b)=>maSortC==='tk'?b.tk-a.tk:maSortC==='den'?(b.tk?b.n/b.tk:0)-(a.tk?a.n/a.tk:0):b.n-a.n);
+  h+=`<div class="card"><div class="sec-t">① ${maDim==='cls'?'공종 Class':'공종'}별 인원 <small style="font-weight:600;color:var(--steel)">정렬 <button class="mini-btn${maSortC==='n'?' on':''}" data-masc="n">인원</button><button class="mini-btn${maSortC==='tk'?' on':''}" data-masc="tk">작업 수</button><button class="mini-btn${maSortC==='den'?' on':''}" data-masc="den">1건당</button></small></div>
+    <div class="r-wrap"><table class="r-tbl ma-tbl"><thead><tr><th>${maDim==='cls'?'Class':'공종'}</th><th class="num">연인원</th><th>비중</th><th class="num">일평균</th><th class="num">최대</th><th class="num">작업(건)</th><th class="num">1건당</th><th class="num">업체</th><th>추세</th><th class="num">7일</th></tr></thead><tbody>
+    ${dimRows.map(o=>`<tr data-mak="${esc(o.k)}" class="ma-click"><td><i class="ma-dot" style="background:${MA_COL[o.k]||'#adb5bd'}"></i><b>${esc(maDimLab(o.k))}</b></td><td class="num"><b>${maF(o.n)}</b></td><td><div class="ma-bar"><i style="width:${(o.n/R.tot*100).toFixed(1)}%;background:${MA_COL[o.k]||'#74c0fc'}"></i><span>${(o.n/R.tot*100).toFixed(1)}%</span></div></td><td class="num">${maF1(o.n/R.n)}</td><td class="num">${maF(o.pk)}</td><td class="num">${o.tk||'—'}</td><td class="num">${o.tk?maF1(o.n/o.tk):'—'}</td><td class="num">${o.cos}</td><td>${maSpark(D.map(d=>R.dayDim[d][o.k]||0),MA_COL[o.k])}</td><td class="num">${maDelta(o.d7)}</td></tr>`).join('')}
+    <tr class="ma-sum"><td>합계</td><td class="num">${maF(R.tot)}</td><td></td><td class="num">${maF1(R.avg)}</td><td class="num">${R.peak?maF(R.dayT[R.peak]):''}</td><td class="num">${R.tkDays}</td><td class="num">${R.tkDays?maF1((R.tot-(R.dim['—']||0))/R.tkDays):''}</td><td class="num">${Object.keys(R.co).length}</td><td>${maSpark(D.map(d=>R.dayT[d]),'#212529')}</td><td class="num">${maDelta(tD)}</td></tr></tbody></table></div></div>`;
+  // ② 하도사별
+  const coRows=Object.keys(R.co).map(c=>{ const s=R.sh[c]||{day:0,night:0,over:0}, st=s.day+s.night+s.over, dd=D.filter(d=>R.dayCo[d][c]>0).length, main=Object.entries(R.coDims[c]||{}).filter(([k])=>k!=='—').sort((a,b)=>b[1]-a[1]);
+    return {c,n:R.co[c],s,st,dd,main,d7:R.d7(d=>R.dayCo[d][c]||0),pk:Math.max(...D.map(d=>R.dayCo[d][c]||0))}; })
+    .sort((a,b)=>maSortK==='night'?((b.s.night+b.s.over)/Math.max(1,b.st))-((a.s.night+a.s.over)/Math.max(1,a.st)):maSortK==='d7'?((b.d7&&b.d7.p)||0)-((a.d7&&a.d7.p)||0):b.n-a.n);
+  h+=`<div class="card"><div class="sec-t">② 하도사(업체)별 인원 <small style="font-weight:600;color:var(--steel)">정렬 <button class="mini-btn${maSortK==='n'?' on':''}" data-mask="n">인원</button><button class="mini-btn${maSortK==='night'?' on':''}" data-mask="night">야간 비중</button><button class="mini-btn${maSortK==='d7'?' on':''}" data-mask="d7">최근 증감</button></small></div>
+    <div class="r-wrap"><table class="r-tbl ma-tbl"><thead><tr><th>업체</th><th class="num">연인원</th><th>비중</th><th class="num">일평균</th><th class="num">최대</th><th class="num">투입일</th><th>주·야·철</th><th>주력 ${maDim==='cls'?'Class':'공종'}</th><th>추세</th><th class="num">7일</th></tr></thead><tbody>
+    ${coRows.map((o,i)=>`<tr data-mac2="${esc(o.c)}" class="ma-click"><td><i class="ma-dot" style="background:${MA_PAL[i%MA_PAL.length]}"></i><b>${esc(o.c)}</b></td><td class="num"><b>${maF(o.n)}</b></td><td><div class="ma-bar"><i style="width:${(o.n/R.tot*100).toFixed(1)}%"></i><span>${(o.n/R.tot*100).toFixed(1)}%</span></div></td><td class="num">${maF1(o.n/R.n)}</td><td class="num">${maF(o.pk)}</td><td class="num">${o.dd}/${R.n}</td>
+      <td><div class="ma-sh" title="주간 ${o.s.day} · 야간 ${o.s.night} · 철야 ${o.s.over}">${o.st?`<i style="width:${o.s.day/o.st*100}%;background:#74c0fc"></i><i style="width:${o.s.night/o.st*100}%;background:#5c7cfa"></i><i style="width:${o.s.over/o.st*100}%;background:#364fc7"></i>`:''}</div><small>${o.st?Math.round((o.s.night+o.s.over)/o.st*100):0}% 야간·철야</small></td>
+      <td><small>${o.main.slice(0,2).map(([k,v])=>`${esc(maDimLab(k))} ${Math.round(v/o.n*100)}%`).join('<br>')||'—'}</small></td><td>${maSpark(D.map(d=>R.dayCo[d][o.c]||0),MA_PAL[i%MA_PAL.length])}</td><td class="num">${maDelta(o.d7)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="vs-legend"><span><i style="background:#74c0fc"></i>주간</span><span><i style="background:#5c7cfa"></i>야간</span><span><i style="background:#364fc7"></i>철야</span></div></div>`;
+  // ③ Class × 하도사
+  const dk=dimRows.map(o=>o.k), ck=coRows.map(o=>o.c), cv=(k,c)=>R.mx[k+'|'+c]||0, mxv=Math.max(1,...dk.flatMap(k=>ck.map(c=>cv(k,c))));
+  const show=(k,c)=>{ const v=cv(k,c); if(!v) return ''; return maMx==='row'?Math.round(v/R.dim[k]*100)+'%':maMx==='col'?Math.round(v/R.co[c]*100)+'%':maMx==='avg'?maF1(v/R.n):maF(v); };
+  const heat=(k,c)=>{ const v=cv(k,c); if(!v) return ''; const r=maMx==='row'?v/R.dim[k]:maMx==='col'?v/R.co[c]:v/mxv; return `background:rgba(28,126,214,${(0.08+0.72*Math.sqrt(r)).toFixed(2)});color:${r>0.45?'#fff':'#212529'}`; };
+  h+=`<div class="card"><div class="sec-t">③ ${maDim==='cls'?'Class':'공종'} × 하도사 인원 <small style="font-weight:600;color:var(--steel)">칸을 누르면 일별 추이와 실제 작업 목록</small></div>
+    <div class="vs-flt">${[['n','연인원'],['avg','일평균'],['row','행 비중(그 '+(maDim==='cls'?'Class':'공종')+' 안에서)'],['col','열 비중(그 업체 안에서)']].map(([k,l])=>`<button class="mini-btn${maMx===k?' on':''}" data-mam="${k}">${l}</button>`).join('')}</div>
+    <div class="r-wrap ma-mxw"><table class="ma-mx"><thead><tr><th class="c0">${maDim==='cls'?'Class':'공종'} \\ 업체</th>${ck.map(c=>`<th><span>${esc(c)}</span></th>`).join('')}<th>합계</th></tr></thead><tbody>
+    ${dk.map(k=>`<tr><th class="c0"><i class="ma-dot" style="background:${MA_COL[k]||'#adb5bd'}"></i>${esc(maDimLab(k))}</th>${ck.map(c=>`<td class="${cv(k,c)?'ma-click':''}${maSel===k+'|'+c?' sel':''}" ${cv(k,c)?`data-mx="${esc(k+'|'+c)}"`:''} style="${heat(k,c)}">${show(k,c)}</td>`).join('')}<td class="tot">${maF(R.dim[k])}</td></tr>`).join('')}
+    <tr class="ma-sum"><th class="c0">합계</th>${ck.map(c=>`<td class="tot">${maF(R.co[c])}</td>`).join('')}<td class="tot">${maF(R.tot)}</td></tr></tbody></table></div>
+    <div id="maDet">${maSel?maDetail(R,maSel):''}</div></div>`;
+  box.innerHTML=h; maBind(per);
+}
+function maDetail(R,key){ const [k,c]=key.split('|'), v=R.mx[key]||0; if(!v) return '';
+  const D=R.days, vals=D.map(d=>(R.cell[key]||{})[d]||0), mx=Math.max(1,...vals), BW=Math.max(8,Math.min(26,Math.floor(640/D.length)));
+  const bars=D.map((d,i)=>`<rect x="${i*BW}" y="${70-vals[i]/mx*60}" width="${BW-2}" height="${Math.max(.5,vals[i]/mx*60)}" fill="${MA_COL[k]||'#1c7ed6'}"><title>${sMD(d)} ${maF1(vals[i])}명</title></rect>${BW>=18||i%3===0?`<text x="${i*BW+(BW-2)/2}" y="82" font-size="8" text-anchor="middle" fill="#868e96">${sMD(d)}</text>`:''}`).join('');
+  const tk=Object.entries(R.tk[key]||{}).map(([t,o])=>({t,n:o.days.size,p:o.p,l:[...o.days].sort().pop()})).sort((a,b)=>b.n-a.n||(a.l<b.l?1:-1));
+  const on=vals.filter(x=>x>0).length;
+  return `<div class="ma-det"><div class="t"><b>${esc(maDimLab(k))} × ${esc(c)}</b> — 연인원 <b>${maF(v)}</b>명·일 · 투입 ${on}일 · 투입일 평균 <b>${maF1(v/Math.max(1,on))}</b>명 · ${esc(maDimLab(k))}의 ${Math.round(v/R.dim[k]*100)}% · ${esc(c)} 인원의 ${Math.round(v/R.co[c]*100)}% <button class="mini-btn" id="maDetX">닫기</button></div>
+    <svg width="${D.length*BW}" height="86" viewBox="0 0 ${D.length*BW} 86">${bars}</svg>
+    ${tk.length?`<div class="r-wrap"><table class="r-tbl"><thead><tr><th>실제 작업(금일 작업)</th><th class="num">나온 날</th><th>최근</th><th>공정률</th></tr></thead><tbody>${tk.slice(0,30).map(o=>`<tr><td>${esc(o.t)}</td><td class="num">${o.n}</td><td>${sMD(o.l)}</td><td>${esc(o.p||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="paste-hint">그날 금일 작업에 이 업체 이름이 없어 Class에 나누지 못한 인원입니다.</div>'}</div>`; }
+function maBind(per){
+  const box=$('maBox');
+  box.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>per(+b.dataset.map));
+  if($('maF')) $('maF').onchange=e=>{ maFrom=e.target.value; if(maFrom>maTo) maTo=maFrom; maSel=null; maRender(); };
+  if($('maT')) $('maT').onchange=e=>{ maTo=e.target.value; if(maTo<maFrom) maFrom=maTo; maSel=null; maRender(); };
+  box.querySelectorAll('[data-mas]').forEach(b=>b.onclick=()=>{ maShift=b.dataset.mas; maRender(); });
+  box.querySelectorAll('[data-mad]').forEach(b=>b.onclick=()=>{ maDim=b.dataset.mad; maSel=null; maRender(); });
+  box.querySelectorAll('[data-mac]').forEach(b=>b.onclick=()=>{ maChart=b.dataset.mac; maRender(); });
+  box.querySelectorAll('[data-mam]').forEach(b=>b.onclick=()=>{ maMx=b.dataset.mam; maRender(); });
+  box.querySelectorAll('[data-masc]').forEach(b=>b.onclick=()=>{ maSortC=b.dataset.masc; maRender(); });
+  box.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>{ maSortK=b.dataset.mask; maRender(); });
+  const goDet=()=>{ maRender(); const d=$('maDet'); if(d) d.scrollIntoView({behavior:'smooth',block:'nearest'}); };
+  box.querySelectorAll('[data-mx]').forEach(td=>td.onclick=()=>{ maSel=maSel===td.dataset.mx?null:td.dataset.mx; goDet(); });
+  // 표 줄을 누르면 매트릭스에서 그 줄/열의 가장 큰 칸을 엶
+  box.querySelectorAll('[data-mak]').forEach(tr=>tr.onclick=()=>{ const R=maCalc(), k=tr.dataset.mak, c=Object.keys(R.co).sort((a,b)=>(R.mx[k+'|'+b]||0)-(R.mx[k+'|'+a]||0))[0]; if(c){ maSel=k+'|'+c; goDet(); } });
+  box.querySelectorAll('[data-mac2]').forEach(tr=>tr.onclick=()=>{ const R=maCalc(), c=tr.dataset.mac2, k=Object.keys(R.dim).sort((a,b)=>(R.mx[b+'|'+c]||0)-(R.mx[a+'|'+c]||0))[0]; if(k){ maSel=k+'|'+c; goDet(); } });
+  if($('maDetX')) $('maDetX').onclick=()=>{ maSel=null; maRender(); };
+  if($('maR')) $('maR').onclick=async()=>{ maRecs=null; maRender(); await maLoad(true); maRender(); };
+  if($('maX')) $('maX').onclick=()=>{ try{ maExcel(); }catch(e){ console.warn('[인원분석 엑셀]',e); toast('엑셀을 만들지 못했습니다'); } };
+}
+function maExcel(){
+  const R=maCalc(), D=R.days, B=xBook(), S=B.S, H=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1}), T=S({b:1,sz:14}), N=S({sz:9,c:'868E96'}), C=S({bd:1}), Cn=S({bd:1,h:'right'}), Sm=S({bd:1,b:1,f:'F1F3F5'});
+  const r1=v=>Math.round(v*10)/10, dl=maDim==='cls'?'Class':'공종', note=`기간 ${maFrom}~${maTo} · 인원표 있는 날 ${R.n}일 · ${MA_SHN[maShift]} · 업체 합계 인원을 그날 금일 작업 건수 비율로 ${dl}에 배분(추정) · 출력 ${rToday()}`;
+  const dk=Object.keys(R.dim).sort((a,b)=>R.dim[b]-R.dim[a]), ck=Object.keys(R.co).sort((a,b)=>R.co[b]-R.co[a]);
+  B.add(`${dl}별`,[[{v:`G2R2 출력인원 분석 — ${dl}별`,s:T}],[{v:note,s:N}],[dl,'연인원','비중%','일평균','최대','작업(건)','1건당','업체 수'].map(v=>({v,s:H}))]
+    .concat(dk.map(k=>[{v:maDimLab(k),s:C},{v:r1(R.dim[k]),s:Cn},{v:r1(R.dim[k]/R.tot*100),s:Cn},{v:r1(R.dim[k]/R.n),s:Cn},{v:r1(Math.max(...D.map(d=>R.dayDim[d][k]||0))),s:Cn},{v:R.tkN[k]||0,s:Cn},{v:R.tkN[k]?r1(R.dim[k]/R.tkN[k]):'',s:Cn},{v:ck.filter(c=>R.mx[k+'|'+c]).length,s:Cn}]))
+    .concat([[{v:'합계',s:Sm},{v:r1(R.tot),s:Sm},{v:100,s:Sm},{v:r1(R.avg),s:Sm},{v:'',s:Sm},{v:R.tkDays,s:Sm},{v:'',s:Sm},{v:ck.length,s:Sm}]]),{cols:[22,10,8,9,9,9,8,8],fy:3});
+  B.add('하도사별',[[{v:'G2R2 출력인원 분석 — 하도사(업체)별',s:T}],[{v:note,s:N}],['업체','연인원','비중%','일평균','최대','투입일','주간 연인원','야간 연인원','철야 연인원','야간·철야%',`주력 ${dl}`].map(v=>({v,s:H}))]
+    .concat(ck.map(c=>{ const s=R.sh[c]||{day:0,night:0,over:0}, st=s.day+s.night+s.over, m=Object.entries(R.coDims[c]||{}).filter(([k])=>k!=='—').sort((a,b)=>b[1]-a[1])[0];
+      return [{v:c,s:C},{v:r1(R.co[c]),s:Cn},{v:r1(R.co[c]/R.tot*100),s:Cn},{v:r1(R.co[c]/R.n),s:Cn},{v:r1(Math.max(...D.map(d=>R.dayCo[d][c]||0))),s:Cn},{v:D.filter(d=>R.dayCo[d][c]>0).length,s:Cn},{v:s.day,s:Cn},{v:s.night,s:Cn},{v:s.over,s:Cn},{v:st?r1((s.night+s.over)/st*100):0,s:Cn},{v:m?maDimLab(m[0]):'',s:C}]; })),{cols:[16,10,8,9,9,8,11,11,11,10,18],fy:3});
+  B.add(`${dl}×하도사`,[[{v:`G2R2 출력인원 분석 — ${dl} × 하도사 (연인원)`,s:T}],[{v:note,s:N}],[`${dl} \\ 업체`].concat(ck,['합계']).map(v=>({v,s:H}))]
+    .concat(dk.map(k=>[{v:maDimLab(k),s:C}].concat(ck.map(c=>({v:R.mx[k+'|'+c]?r1(R.mx[k+'|'+c]):'',s:Cn})),[{v:r1(R.dim[k]),s:Sm}])))
+    .concat([[{v:'합계',s:Sm}].concat(ck.map(c=>({v:r1(R.co[c]),s:Sm})),[{v:r1(R.tot),s:Sm}])]),{cols:[22].concat(ck.map(()=>11),[10]),fx:1,fy:3});
+  B.add(`일별 ${dl}`,[[{v:`G2R2 출력인원 — 일별 ${dl}`,s:T}],[{v:note,s:N}],['날짜','D+','요일'].concat(dk.map(maDimLab),['합계']).map(v=>({v,s:H}))]
+    .concat(D.map(d=>[{v:d,s:C},{v:dPlus(d),s:C},{v:dWd(d),s:C}].concat(dk.map(k=>({v:R.dayDim[d][k]?r1(R.dayDim[d][k]):'',s:Cn})),[{v:r1(R.dayT[d]),s:Sm}]))),{cols:[11,7,5].concat(dk.map(()=>12),[9]),fx:3,fy:3});
+  B.add('일별 하도사',[[{v:'G2R2 출력인원 — 일별 하도사',s:T}],[{v:note,s:N}],['날짜','D+','요일'].concat(ck,['합계']).map(v=>({v,s:H}))]
+    .concat(D.map(d=>[{v:d,s:C},{v:dPlus(d),s:C},{v:dWd(d),s:C}].concat(ck.map(c=>({v:R.dayCo[d][c]?r1(R.dayCo[d][c]):'',s:Cn})),[{v:r1(R.dayT[d]),s:Sm}]))),{cols:[11,7,5].concat(ck.map(()=>11),[9]),fx:3,fy:3});
+  const fn=`G2R2_출력인원분석_${dPlus(maFrom)}~${dPlus(maTo)}.xlsx`; B.save(fn); toast('엑셀을 만들었습니다');
+}
+
+const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgE:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgManA:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
 // v6.25: 회의결과 C.P회의 → 일일안전회의 → 미결(보통 C.P만 올림) · 점검메모(옛 순시메모)는 안전 탭 오늘 TBM 옆(누구나)
-const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgE','🗂 기타회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
+const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgE','🗂 기타회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgManA','👷 출력인원 분석'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
 const SUB_NEED={}; // v6.25.1: 점검메모는 누구나(로그인 없이) 쓰고 모두가 봄 — 삭제만 관리자·부관리자
 const lastPg={};
 function grpBarRender(g,pg){
@@ -8868,13 +9078,14 @@ function showPage(pg){
   if(pg==='pgMtgE') mtgRender('etc');
   if(pg==='pgMtgO') mtgRenderOpen();
   if(pg==='pgSubMon') smRender(true);
+  if(pg==='pgManA') maRender();
   if(pg==='pgMemo'){ if(pMode==='patrol') pLoad(); else renderMemo(); }
   if(pg==='pgToday'&&wx) renderToday();
   window.scrollTo(0,0);
   setHash();
 }
 /* 주소 해시로 탭 전환·북마크: #today #gantt #list #look #config #daily #manpower #kakao #memo #tbm #law … */
-const PG_HASH={pgSubMon:'sub-monitor',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgE:'etc-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
+const PG_HASH={pgSubMon:'sub-monitor',pgManA:'manpower-analysis',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgE:'etc-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
 function setHash(){
   const h=navHash(navCurPg());
   if(location.hash!==h) navPush(); else navUpd();
