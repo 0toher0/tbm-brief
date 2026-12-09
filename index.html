@@ -664,6 +664,16 @@ table.s-t tr[data-act]{cursor:pointer}
 .fp-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.66rem;color:var(--ink2);margin:0 2px 6px}
 .fp-leg span{display:inline-flex;align-items:center;gap:4px}.fp-leg i{display:inline-block;width:14px;height:7px;border-radius:2px}
 .fp-leg i.ln{height:0;border-top:2px solid #e03131;border-radius:0}.fp-leg i.ln.old{border-top:1.5px dashed #ff8787}.fp-leg i.ln.td{border-top:1.5px dashed #1c7ed6}
+.fp-mm{position:relative;height:44px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;margin:4px 0;overflow:hidden;cursor:pointer;touch-action:none}.fp-mm svg{display:block;width:100%;height:44px}
+.fp-mm.fp-full{position:fixed;left:0;right:0;top:46px;margin:0;border-radius:0;z-index:1201;border-width:0 0 1px}#fpGW.fp-full{top:90px}.fp-fullbar{scrollbar-width:none}.fp-fullbar::-webkit-scrollbar{display:none}
+.fp-mmv{position:absolute;border:2px solid #1c7ed6;background:rgba(28,126,214,.12);border-radius:3px;pointer-events:none}
+.fp-xv{position:absolute;background:rgba(250,176,5,.13);pointer-events:none;z-index:1;display:none}.fp-xh{position:absolute;background:rgba(28,126,214,.07);pointer-events:none;z-index:1;display:none;border-top:1px solid rgba(28,126,214,.25);border-bottom:1px solid rgba(28,126,214,.25)}
+.fp-xtip{position:absolute;z-index:4;display:none;pointer-events:none;background:#212529;color:#fff;font-size:.7rem;padding:2px 7px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.fp-loupe{position:fixed;z-index:2000;border-radius:50%;overflow:hidden;border:3px solid #fab005;box-shadow:0 6px 24px rgba(0,0,0,.35),inset 0 0 0 1px #fff;background:#fff;pointer-events:none}
+.fp-loupe::after{content:attr(data-lab);position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(33,37,41,.85);color:#fff;font-size:11px;padding:1px 7px;border-radius:8px;white-space:nowrap}
+.fp-gw.fp-lp{cursor:zoom-in}.fp-gw.drag{cursor:grabbing;user-select:none}.fp-gw:focus{outline:none}
+#fpGB .fp-bn.stk{paint-order:stroke;stroke:#fff;stroke-width:3px}
+.fp-tip{font-size:.68rem;color:var(--steel);margin:2px 2px 4px;line-height:1.5}.fp-big.on{background:#fab005;border-color:#f08c00;color:#212529}
 .fp-zoom{align-items:center}.fp-scv{font-size:.7rem;font-weight:800;color:#1c7ed6;min-width:56px;text-align:center}.fp-sep{font-size:.66rem;color:var(--steel);margin-left:4px}.fp-big{font-weight:900;border-color:#1c7ed6;color:#1864ab}
 .fp-gw.fp-full{position:fixed;left:0;right:0;top:46px;bottom:0;max-height:none;z-index:1200;border-radius:0;border:0}
 .fp-fullbar{position:fixed;left:0;right:0;top:0;height:46px;z-index:1201;background:#0b2a5b;color:#fff;display:flex;align-items:center;gap:5px;padding:0 8px;overflow-x:auto;white-space:nowrap;font-size:.78rem}
@@ -1853,7 +1863,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.43.0',
+  version : '6.44.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4757,6 +4767,11 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.44.0',d:'12/10',items:[
+    ['🔍','전체 공정표 돋보기','🔍 돋보기를 켜고 마우스나 손가락을 올리면 그 부분이 둥근 렌즈로 2~3.5배 크게 보입니다(렌즈 아래에 날짜·단위작업 표시). 폰에서는 한 손가락으로 끌면 렌즈가 따라옵니다'],
+    ['🖥','큰 화면·쉬운 조작','⛶ 크게 보기가 브라우저 전체 화면까지 써서 큰 모니터·TV에 꽉 차게 나옵니다. 위쪽 지도 띠(미니맵)를 누르면 그 위치로 바로 이동, 빈 곳을 끌면 지도처럼 이동, 마우스를 올리면 그 줄과 날짜가 십자로 강조됩니다. 단축키 + − 0(확대) T(오늘) L(돋보기) F(크게) Esc'],
+    ['👓','가독성','글자 크기 100·120·140%, 막대가 화면 왼쪽 밖에서 시작해도 작업 이름이 화면 안에 따라붙음, 자주 안 쓰는 버튼은 ⚙ 보기 옵션으로 접음'],
+  ]},
   {v:'6.43.0',d:'12/10',items:[
     ['👁','임원 보고서 미리보기·항목 빼기','실적비교 > 공정관리 리포트의 ‘📊 임원 보고서 PPT’가 먼저 미리보기를 엽니다. 슬라이드마다 들어갈 숫자·공정·메시지·리스크를 확인하고, 빼고 싶은 슬라이드나 줄의 체크를 끄면 쪽 번호를 다시 매겨 그 내용대로 PPT를 다시 만듭니다. 맨 위 ‘정합성 점검’이 서로 어긋나 보이는 숫자(공사진도 vs 화입 전망), 오래된 진도선·공사진도, 근거 없이 착수된 공정, 뺀 상(上) 리스크를 짚어 줍니다. 뺀 항목은 그날 동안 기억하고 ‘⚡ 바로 받기’에도 적용됩니다'],
   ]},
@@ -7220,11 +7235,13 @@ function fpRender(){
   // v6.34: 간트 / 목록
   h+=`<div class="fp-seg"><button class="mini-btn${fpMode==='gantt'?' on':''}" data-fpmode="gantt">📊 간트 (공종별)</button><button class="mini-btn${fpMode==='orig'?' on':''}" data-fpmode="orig">📄 원본 공정표</button><button class="mini-btn${fpMode==='list'?' on':''}" data-fpmode="list">📋 작업 목록</button></div>`;
   if(fpMode!=='list'){ const gs0=[...new Set(T.map(t=>t[1]))].sort();
-    h+=`<div class="vs-flt fp-zoom"><button class="mini-btn fp-big" data-fpfull="1">⛶ 크게 보기</button><span class="fp-scv">확대 ${Math.round(fpSc*100)}%</span><button class="mini-btn" data-fpsc="-1" title="축소">－</button><button class="mini-btn" data-fpsc="1" title="확대">＋</button><button class="mini-btn" data-fpsc="0">100%</button><span class="fp-sep">날짜 폭</span>${[[4,'한눈에'],[8,'좁게'],[14,'보통'],[22,'넓게'],[32,'아주 넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn" data-fptoday="1">오늘로</button></div>
-    <div class="vs-flt"><button class="mini-btn${fpDim?' on':''}" data-fpdim="1">지난 작업 흐리게</button><button class="mini-btn" data-fplw="1">작업명 열 ${fpLW&&fpLW>(innerWidth<600?118:210)?'좁게':'넓게'}</button><button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn${fpGCP?' on':''}" data-fpgcp="1" style="font-weight:800">🔴 Critical Path만</button>${fpMode==='gantt'?`<button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button>`:''}<button class="mini-btn${fpPV?' on':''}" data-fpal="1" style="border-color:#e03131;color:#c92a2a;font-weight:800">✏️ 실적 진도선 긋기</button></div>${fpALHTML()}
+    h+=`<div class="vs-flt fp-zoom"><button class="mini-btn fp-big" data-fpfull="1">⛶ 크게 보기</button><button class="mini-btn fp-big${fpLoupe?' on':''}" data-fploupe="1" title="L">🔍 돋보기${fpLoupe?' 켜짐':''}</button>${fpLoupe?[2,2.5,3.5].map(k=>`<button class="mini-btn${fpLK===k?' on':''}" data-fplk="${k}">${k}배</button>`).join(''):''}<span class="fp-scv">확대 ${Math.round(fpSc*100)}%</span><button class="mini-btn" data-fpsc="-1" title="축소 (−)">－</button><button class="mini-btn" data-fpsc="1" title="확대 (+)">＋</button><button class="mini-btn" data-fpsc="0" title="0">100%</button><button class="mini-btn" data-fpfs="1" title="글자 크기">가 ${Math.round(fpFs*100)}%</button><button class="mini-btn${fpOpt?' on':''}" data-fpopt="1">⚙ 보기 옵션</button></div>
+    <div class="vs-flt fp-zoom"><span class="fp-sep">날짜 폭</span>${[[4,'한눈에'],[8,'좁게'],[14,'보통'],[22,'넓게'],[32,'아주 넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn" data-fptoday="1">오늘로</button></div>
+    <div class="vs-flt fp-optrow"${fpOpt?'':' hidden'}><button class="mini-btn${fpXh?' on':''}" data-fpxh="1">✚ 십자선(줄·날짜 강조)</button><button class="mini-btn${fpDim?' on':''}" data-fpdim="1">지난 작업 흐리게</button><button class="mini-btn" data-fplw="1">작업명 열 ${fpLW&&fpLW>(innerWidth<600?118:210)?'좁게':'넓게'}</button><button class="mini-btn${fpGOld?' on':''}" data-fpgo="1">이전 진도선</button><button class="mini-btn${fpGAct?' on':''}" data-fpga="1">일일작업 실적</button><button class="mini-btn${fpGCP?' on':''}" data-fpgcp="1" style="font-weight:800">🔴 Critical Path만</button>${fpMode==='gantt'?`<button class="mini-btn" data-fpgall="1">${Object.values(fpGC).some(Boolean)?'모두 펼치기':'모두 접기'}</button>`:''}<button class="mini-btn${fpPV?' on':''}" data-fpal="1" style="border-color:#e03131;color:#c92a2a;font-weight:800">✏️ 실적 진도선 긋기</button></div>${fpALHTML()}
     <div style="display:flex;gap:6px;margin-bottom:6px"><select class="f-input" id="fpG" style="width:150px;flex:none"><option value="">공종 전체</option>${gs0.map(g=>`<option value="${g}"${fpG===g?' selected':''}>${esc(fpGName(g))}</option>`).join('')}</select></div>
     <div class="fp-find"><input class="f-input" id="fpQ" placeholder="🔍 작업 찾기 (작업명·단위작업·비고)" value="${esc(fpQ)}" enterkeyhint="search"><button class="mini-btn" id="fpQGo">찾기</button>${fpQ.trim()?(()=>{ const n=fpGHits().length; return `<span class="fp-fn">${n?`${fpGHit>=0?fpGHit+1:'-'} / ${n}건`:'없음'}</span>${n?'<button class="mini-btn" id="fpQPrev">◀</button><button class="mini-btn" id="fpQNext">▶</button>':''}<button class="mini-btn${fpGOnly?' on':''}" id="fpQOnly">찾은 것만</button><button class="mini-btn" id="fpQClr">✕</button>`; })():''}</div>
     <div class="fp-leg"><span><i style="background:#495057"></i>일반</span><span><i style="background:#e03131"></i>Critical Path</span><span><i style="background:#74c0fc"></i>POSCO·조업</span><span><i style="background:#dee2e6"></i>대기</span>${fpGAct?'<span><i style="background:#2f9e44;height:4px"></i>일일작업 나온 날</span>':''}<span><i class="ln"></i>진도선 ${fpPV?sMD(fpPV.d)+' 미리보기':S.lastP?sMD(S.lastP):''}(오른쪽 앞섬 · 왼쪽 지연)</span>${fpGOld&&P.length>1?'<span><i class="ln old"></i>이전 진도선</span>':''}<span><i class="ln td"></i>오늘</span><span><i style="background:#40c057;opacity:.45"></i>진도선 앞섬 면</span><span><i style="background:#fa5252;opacity:.45"></i>지연 면</span>${fpDim?'<span><i style="background:#495057;opacity:.38"></i>계획상 끝난 작업(흐리게)</span>':''}</div>`;
+    h+=`<div class="fp-tip">💡 빈 곳을 <b>끌면</b> 지도처럼 이동 · <b>위 지도 띠</b>를 누르면 그 위치로 · 🔍 돋보기를 켜고 마우스(손가락)를 올리면 크게 · 단축키 <b>+ − 0 T L F</b></div>`;
     h+=fpGantt(C)+'<div id="fpGI" style="margin-top:6px"></div>';
     box.innerHTML=h; fpBind(); fpGBind(C); fpALBind(); return; }
   // 필터
@@ -7268,9 +7285,14 @@ function fpBind(){
   document.querySelectorAll('#gvFull [data-fpmode]').forEach(b=>b.onclick=()=>{ fpMode=b.dataset.fpmode; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpz]').forEach(b=>b.onclick=()=>{ const w=$('fpGW'), z0=fpZ; fpZ=+b.dataset.fpz; if(w){ const cx=(w.scrollLeft+w.clientWidth/2)/z0; fpGPos=[Math.max(0,cx*fpZ-w.clientWidth/2),w.scrollTop]; } else fpGPos=null; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpsc]').forEach(b=>b.onclick=()=>{ const v=+b.dataset.fpsc; fpSetSc(v===0?1:fpSc*(v>0?1.25:0.8)); });
-  document.querySelectorAll('#gvFull [data-fpfull]').forEach(b=>b.onclick=()=>{ fpFull=b.dataset.fpfull==='1'; document.body.classList.toggle('fp-noscroll',fpFull); fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpfull]').forEach(b=>b.onclick=()=>fpFullSet(b.dataset.fpfull==='1'));
   document.querySelectorAll('#gvFull [data-fptoday]').forEach(b=>b.onclick=()=>{ fpGPos=null; fpGJumpD=rToday(); fpRender(); });
   document.querySelectorAll('#gvFull [data-fpdim]').forEach(b=>b.onclick=()=>{ fpDim=!fpDim; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fploupe]').forEach(b=>b.onclick=()=>fpLoupeTog());
+  document.querySelectorAll('#gvFull [data-fplk]').forEach(b=>b.onclick=()=>{ fpLK=+b.dataset.fplk; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpfs]').forEach(b=>b.onclick=()=>{ const L=[1,1.2,1.4]; fpFs=L[(L.indexOf(fpFs)+1)%L.length]; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpopt]').forEach(b=>b.onclick=()=>{ fpOpt=!fpOpt; fpRender(); });
+  document.querySelectorAll('#gvFull [data-fpxh]').forEach(b=>b.onclick=()=>{ fpXh=!fpXh; fpRender(); });
   document.querySelectorAll('#gvFull [data-fplw]').forEach(b=>b.onclick=()=>{ const base=innerWidth<600?118:210; fpLW=fpLW&&fpLW>base?0:Math.round(base*1.6); fpRender(); });
   document.querySelectorAll('#gvFull [data-fpgo]').forEach(b=>b.onclick=()=>{ fpGOld=!fpGOld; fpRender(); });
   document.querySelectorAll('#gvFull [data-fpga]').forEach(b=>b.onclick=()=>{ fpGAct=!fpGAct; fpRender(); });
@@ -7283,13 +7305,15 @@ function fpBind(){
 let fpGCP=false, fpMode='gantt', fpZ=14, fpGOnly=false, fpGHit=-1, fpGOld=true, fpGAct=true, fpGC={}, fpGSel=null, fpGPos=null;
 // v6.41: 가독성·확대 — fpSc 전체 배율(가로·세로 함께, 그림은 벡터라 선명), fpFull 크게 보기(전체 화면), fpDim 지난 작업 흐리게, fpLW 작업명 열 폭
 let fpSc=1, fpFull=false, fpDim=true, fpLW=0;
+// v6.44: 🔍 돋보기(fpLoupe, 배율 fpLK) · 글자 크기(fpFs) · 십자선(fpXh) · 미니맵 · 끌어서 이동 · 단축키 · 막대 이름 따라붙기
+let fpLoupe=false, fpLK=2.5, fpFs=1, fpXh=true, fpOpt=false, fpGMeta=null;
 const FP_SC_MIN=0.5, FP_SC_MAX=3;
 const fpCW=(ch,fs)=>/[\u1100-\uffef]/.test(ch)?fs*1.04:fs*0.62, fpTW=(s,fs)=>{ let w=0; for(const ch of String(s||'')) w+=fpCW(ch,fs); return w; };
 const fpFit=(s,px,fs)=>{ s=String(s||''); let w=0,o=''; for(const ch of s){ const cw=fpCW(ch,fs); if(w+cw>px) return o.length>1?o.slice(0,-1)+'…':''; w+=cw; o+=ch; } return o; };
 function fpGantt(C){
   const T=fpDoc.plan.T, td=rToday(), PG=fpPV?{...fpDoc.prog.L,[fpPV.d]:{auto:1,pv:1,items:fpALItems(fpPV.d)}}:fpDoc.prog.L, PD=Object.keys(PG).sort(), lastP=fpPV?fpPV.d:PD[PD.length-1];
   const d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31'), d1=[S_FIRE,td,...T.map(t=>t[6])].sort().pop();
-  const N=sDiff(d0,d1)+1, DW=fpZ, W=N*DW, LW=fpLW||(innerWidth<600?118:210), X=d=>sDiff(d0,d)*DW, LH=DW>=22?38:34, GH=26, HH=56, sc=fpSc;
+  const N=sDiff(d0,d1)+1, DW=fpZ, W=N*DW, LW=fpLW||(innerWidth<600?118:210), X=d=>sDiff(d0,d)*DW, LH=Math.round((DW>=22?38:34)+(fpFs-1)*30), GH=Math.round(26*Math.min(1.25,fpFs)), HH=56, sc=fpSc, FS=fpFs;
   const hol=sPlan?sHolSet(sPlan):new Set(), days=[]; for(let i=0;i<N;i++) days.push(sISO(sT(d0)+i*sDAY));
   const q=fpQ.trim().toLowerCase(), qf=fpGOnly?q:'', hit=i=>!!q&&(T[i][3]+' '+T[i][4]+' '+(T[i][8]||'')).toLowerCase().includes(q), gs=[...new Set(T.map(t=>t[1]))].sort().filter(g=>!fpG||g===fpG);
   const rows=[], unitY={}; let y=0;
@@ -7340,12 +7364,12 @@ function fpGantt(C){
     const u=r.u, yb=r.y+6+15; zi++;
     if(zi%2===0){ bg.push(`<rect x="0" y="${r.y}" width="${W}" height="${r.h}" fill="#f8f9fb"/>`); lb.push(`<rect x="0" y="${r.y}" width="${LW}" height="${r.h}" fill="#f8f9fb"/>`); }
     bg.push(`<line x1="0" y1="${r.y+r.h}" x2="${W}" y2="${r.y+r.h}" stroke="#e9ecef"/>`); if(r.sep){ bg.push(`<line x1="0" y1="${r.y}" x2="${W}" y2="${r.y}" stroke="#868e96" stroke-width="1.2"/>`); lb.push(`<line x1="0" y1="${r.y}" x2="${LW}" y2="${r.y}" stroke="#868e96" stroke-width="1.2"/>`); }
-    lb.push(`<line x1="0" y1="${r.y+r.h}" x2="${LW}" y2="${r.y+r.h}" stroke="#f1f3f5"/><text x="10" y="${r.y+18}" font-size="10.5" font-weight="700" fill="#212529">${esc(fpFit(u.n,LW-16,10.5))}<title>${esc(u.n)}</title></text><text x="10" y="${r.y+31}" font-size="8.5" fill="#868e96">${esc(fpFit((fpMode==='orig'?fpGName(r.g).replace(/_?\[R\d+\]/,'')+' · ':'')+u.f,LW-16,8.5))}</text>`);
+    lb.push(`<line x1="0" y1="${r.y+r.h}" x2="${LW}" y2="${r.y+r.h}" stroke="#f1f3f5"/><text x="10" y="${r.y+18*FS}" font-size="${10.5*FS}" font-weight="700" fill="#212529">${esc(fpFit(u.n,LW-16,10.5*FS))}<title>${esc(u.n)}</title></text><text x="10" y="${r.y+31*FS}" font-size="${8.5*FS}" fill="#868e96">${esc(fpFit((fpMode==='orig'?fpGName(r.g).replace(/_?\[R\d+\]/,'')+' · ':'')+u.f,LW-16,8.5*FS))}</text>`);
     (fpDoc.plan.W||[]).filter(w=>w[0]===r.g&&w[1]===u.n).forEach(w=>{ const x=X(w[2]), ww=(sDiff(w[2],w[3])+1)*DW; bg.push(`<rect x="${x}" y="${yb+3}" width="${ww}" height="5" fill="#dee2e6"><title>${esc(`[대기] ${w[4]||''} ${sMD(w[2])}~${sMD(w[3])}`)}</title></rect>`); });
     u.st.forEach((i,k)=>{ const t=T[i], x=X(t[5]), yb=r.y+6+15+u.ln[i]*LH, nj=u.st.slice(k+1).find(j=>u.ln[j]===u.ln[i]), room=nj!=null?X(T[nj][5])-x-6:300, hq=hit(i);
       if(hq) fg.push(`<rect x="${x-2}" y="${yb-14}" width="${Math.max((sDiff(t[5],t[6])+1)*DW,Math.min(fpTW(t[4],9),room))+4}" height="${LH-4}" rx="4" fill="#fff3bf" stroke="#fab005" stroke-width="1"${fpGHit>=0&&fpGHits()[fpGHit]===i?' stroke-width="2.5"':''} pointer-events="none"/>`);
-      fg.push(bar(i,yb,11)); const fs=DW>=22?10.5:9.5, nmx=t[4]+(DW>=14?` (${sDiff(t[5],t[6])+1}일)`:''), tx=fpFit(nmx,Math.min(room,DW>=22?420:300),fs), dim=fpDim&&t[6]<td;
-      if(tx) fg.push(`<text x="${x+1}" y="${yb-3}" font-size="${fs}" font-weight="${t[7]==='c'?800:600}" fill="${t[7]==='c'?'#c92a2a':t[7]==='p'?'#1864ab':'#212529'}"${dim?' opacity=".55"':''} pointer-events="none">${esc(tx)}</text>`);
+      fg.push(bar(i,yb,11)); const fs=(DW>=22?10.5:9.5)*FS, nmx=t[4]+(DW>=14?` (${sDiff(t[5],t[6])+1}일)`:''), tx=fpFit(nmx,Math.min(room,DW>=22?420:300),fs), dim=fpDim&&t[6]<td;
+      if(tx) fg.push(`<text class="fp-bn" data-bx0="${x+1}" data-bx1="${x+(sDiff(t[5],t[6])+1)*DW}" x="${x+1}" y="${yb-3}" font-size="${fs}" font-weight="${t[7]==='c'?800:600}" fill="${t[7]==='c'?'#c92a2a':t[7]==='p'?'#1864ab':'#212529'}"${dim?' opacity=".55"':''} pointer-events="none">${esc(tx)}</text>`);
       const o=C.info[i]; if(fpGAct&&o&&o.as){ const ev=new Set(o.ev.map(e=>e.d)); fg.push(`<rect x="${X(o.as)}" y="${yb+13}" width="${(sDiff(o.as,o.al)+1)*DW}" height="4" fill="#b2f2bb" data-fi="${i}" class="fp-gb"><title>${esc(`일일작업 ${sMD(o.as)}~${sMD(o.al)} · ${o.n}일`)}</title></rect>`);
         ev.forEach(d=>fg.push(`<rect x="${X(d)}" y="${yb+13}" width="${DW}" height="4" fill="#2f9e44" pointer-events="none"/>`)); } });
   });
@@ -7364,9 +7388,10 @@ function fpGantt(C){
       cy=yc+K; pts.push([sx,cy]); });
     pts.push([sx,H]);
     fg.push(`<polyline points="${pts.map(p=>p.map(v=>Math.round(v*10)/10).join(',')).join(' ')}" fill="none" stroke="${latest?'#e03131':'#ff8787'}" stroke-width="${latest?2:1.2}"${latest?'':' stroke-dasharray="5 3" opacity=".75"'} stroke-linejoin="round" pointer-events="none"/>`); });
+  fpGMeta={LW,HH,DW,d0,N,W,H,sc,rows:rows.map(r=>({y:r.y,h:r.h,k:r.k,g:r.g,u:r.u?r.u.n:'',f:r.u?r.u.f:'',ts:(r.u?r.u.ts:r.ts)||[]}))};
   const svg=(w,h,body,id)=>`<svg ${id?`id="${id}" `:''}width="${Math.round(w*sc)}" height="${Math.round(h*sc)}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-  const bar0=fpFull?`<div class="fp-fullbar"><b>전체 공정 크게 보기</b><span class="fp-scv">${Math.round(sc*100)}%</span><button class="mini-btn" data-fpsc="-1">－</button><button class="mini-btn" data-fpsc="1">＋</button><button class="mini-btn" data-fpsc="0">100%</button>${[[4,'한눈에'],[8,'좁게'],[14,'보통'],[22,'넓게'],[32,'아주 넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn" data-fptoday="1">오늘로</button><button class="mini-btn fp-x" data-fpfull="0">✕ 닫기</button><small>두 손가락·Ctrl+휠로 확대</small></div>`:'';
-  return `${bar0}<div class="fp-gw${fpFull?' fp-full':''}" id="fpGW"><div class="fp-gg"><div class="fp-gr hdr">
+  const bar0=fpFull?`<div class="fp-fullbar"><b>전체 공정 크게 보기</b><span class="fp-scv">${Math.round(sc*100)}%</span><button class="mini-btn" data-fpsc="-1">－</button><button class="mini-btn" data-fpsc="1">＋</button><button class="mini-btn" data-fpsc="0">100%</button>${[[4,'한눈에'],[8,'좁게'],[14,'보통'],[22,'넓게'],[32,'아주 넓게']].map(([z,l])=>`<button class="mini-btn${fpZ===z?' on':''}" data-fpz="${z}">${l}</button>`).join('')}<button class="mini-btn" data-fptoday="1">오늘로</button><button class="mini-btn${fpLoupe?' on':''}" data-fploupe="1">🔍 돋보기</button><button class="mini-btn" data-fpfs="1">가 글자 ${Math.round(fpFs*100)}%</button><button class="mini-btn fp-x" data-fpfull="0">✕ 닫기 (Esc)</button><small>+ − 0 확대 · T 오늘 · L 돋보기 · 끌어서 이동</small></div>`:'';
+  return `${bar0}<div class="fp-mm${fpFull?' fp-full':''}" id="fpMM" title="전체 지도 — 누르거나 끌면 그 위치로 이동"></div><div class="fp-gw${fpFull?' fp-full':''}${fpLoupe?' fp-lp':''}" id="fpGW" tabindex="0"><div class="fp-gg"><div class="fp-gr hdr">
     <div class="c0" style="width:${Math.round(LW*sc)}px;height:${Math.round(HH*sc)}px;font-size:${Math.max(.55,Math.min(1,.66*sc))}rem">${fpMode==='orig'?'단위작업 (원본 순서)':'공종 · 단위작업'}${fpGCP?' · CP':''}<br><small>${N}일 · ${sMD(d0)}~${sMD(d1)}</small></div>
     <div class="hd">${svg(W,HH,hd.join(''))}</div></div><div class="fp-gr">
     <div class="lb">${svg(LW,H,lb.join(''),'fpGL')}</div>
@@ -7468,18 +7493,85 @@ function fpZoomGest(w){
     const g=gg(); if(g){ g.style.transformOrigin=`${w.scrollLeft+e.clientX-r.left}px ${w.scrollTop+e.clientY-r.top}px`; g.style.transform=`scale(${wsc/fpSc})`; }
     clearTimeout(wt); const cx=e.clientX-r.left, cy=e.clientY-r.top; wt=setTimeout(()=>{ const v=wsc; wsc=null; fpSetSc(v,cx,cy); },160); },{passive:false});
 }
+// v6.44 크게 보기: 앱 안 전체 화면 + (가능하면) 브라우저 전체 화면 — 큰 모니터·TV에서 공정표만 꽉 차게
+function fpFullSet(on,fromEvt){ fpFull=on; document.body.classList.toggle('fp-noscroll',on);
+  try{ if(on&&!fromEvt&&document.documentElement.requestFullscreen&&!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    if(!on&&!fromEvt&&document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }catch(e){}
+  fpRender(); }
+function fpLoupeTog(){ fpLoupe=!fpLoupe; fpRender(); toast(fpLoupe?'🔍 돋보기 켜짐 — 보고 싶은 곳에 마우스(손가락)를 올리세요':'돋보기 끔'); }
+// 단축키: + − 0 확대 · T 오늘 · L 돋보기 · F 크게 보기 · Esc 닫기 · 화살표 이동 (입력칸에 쓰는 중이면 무시)
+function fpKey(e){ const w=$('fpGW'); if(!w||!w.getClientRects().length) return; const tg=e.target; if(tg&&/INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const k=e.key; let ok=1;
+  if(k==='Escape'){ if(fpLoupe) fpLoupeTog(); else if(fpFull) fpFullSet(false); else ok=0; }
+  else if(k==='+'||k==='=') fpSetSc(fpSc*1.25); else if(k==='-'||k==='_') fpSetSc(fpSc*0.8); else if(k==='0') fpSetSc(1);
+  else if(k==='t'||k==='T'||k==='ㅅ'){ fpGPos=null; fpGJumpD=rToday(); fpRender(); }
+  else if(k==='l'||k==='L'||k==='ㅣ') fpLoupeTog(); else if(k==='f'||k==='F'||k==='ㄹ') fpFullSet(!fpFull);
+  else if(k==='ArrowRight') w.scrollLeft+=fpZ*fpSc*7; else if(k==='ArrowLeft') w.scrollLeft-=fpZ*fpSc*7; else if(k==='ArrowDown') w.scrollTop+=120; else if(k==='ArrowUp') w.scrollTop-=120;
+  else ok=0; if(ok) e.preventDefault(); }
+// 막대 이름 따라붙기: 막대가 화면 왼쪽 밖에서 시작하면 이름을 화면 안 왼쪽 끝으로 옮겨 계속 보이게(노션·지라 타임라인처럼)
+function fpStick(w){ if(fpStick.r) return; fpStick.r=requestAnimationFrame(()=>{ fpStick.r=0; const M=fpGMeta; if(!M) return;
+  const vx=w.scrollLeft/M.sc+4, y0=w.scrollTop/M.sc-40, y1=y0+w.clientHeight/M.sc+80;
+  w.querySelectorAll('#fpGB .fp-bn').forEach(t=>{ const y=+t.getAttribute('y'); if(y<y0||y>y1) return; const a=+t.dataset.bx0, b=+t.dataset.bx1, nx=a<vx&&b-60>vx?vx:a; if(+t.getAttribute('x')!==nx){ t.setAttribute('x',nx); t.classList.toggle('stk',nx!==a); } }); }); }
+// 미니맵: 전체 공정을 한 줄 지도로(공종별 막대 점), 지금 보이는 곳은 파란 상자 — 누르거나 끌면 이동
+function fpMMDraw(){ const mm=$('fpMM'), M=fpGMeta; if(!mm||!M||!fpDoc) return; const T=fpDoc.plan.T, Wm=Math.max(200,mm.clientWidth||600), Hm=44, sx=Wm/M.W, sy=Hm/Math.max(1,M.H);
+  let g=''; M.rows.forEach(r=>{ if(r.k==='g') g+=`<rect x="0" y="${(r.y*sy).toFixed(1)}" width="${Wm}" height="${Math.max(.5,r.h*sy).toFixed(1)}" fill="#e7edf5"/>`; });
+  M.rows.forEach(r=>{ if(r.k!=='u') return; r.ts.forEach(i=>{ const t=T[i]; if(!t) return; const x=sDiff(M.d0,t[5])*M.DW*sx, w=Math.max(1,(sDiff(t[5],t[6])+1)*M.DW*sx); g+=`<rect x="${x.toFixed(1)}" y="${(r.y*sy).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1,r.h*sy*0.7).toFixed(1)}" fill="${t[7]==='c'?'#e03131':t[7]==='p'?'#74c0fc':'#868e96'}"/>`; }); });
+  const tx=sDiff(M.d0,rToday())*M.DW*sx; g+=`<line x1="${tx}" x2="${tx}" y1="0" y2="${Hm}" stroke="#1c7ed6" stroke-width="1.5"/>`;
+  mm.innerHTML=`<svg width="${Wm}" height="${Hm}" viewBox="0 0 ${Wm} ${Hm}" preserveAspectRatio="none">${g}</svg><div class="fp-mmv" id="fpMMV"></div>`; fpMM.sx=sx; fpMM.sy=sy; fpMMView();
+  const go=e=>{ const w=$('fpGW'), r=mm.getBoundingClientRect(), p=e.touches?e.touches[0]:e, cx=(p.clientX-r.left)/sx, cy=(p.clientY-r.top)/sy; if(!w) return;
+    w.scrollLeft=Math.max(0,cx*M.sc-(w.clientWidth-M.LW*M.sc)/2-M.LW*M.sc*0); w.scrollTop=Math.max(0,cy*M.sc-w.clientHeight/2); };
+  let dn=false; mm.onpointerdown=e=>{ dn=true; mm.setPointerCapture&&mm.setPointerCapture(e.pointerId); go(e); }; mm.onpointermove=e=>{ if(dn) go(e); }; mm.onpointerup=mm.onpointercancel=()=>{ dn=false; }; }
+function fpMM(){}
+function fpMMView(){ const v=$('fpMMV'), w=$('fpGW'), M=fpGMeta; if(!v||!w||!M||!fpMM.sx) return;
+  const vw=(w.clientWidth-M.LW*M.sc)/M.sc, vh=(w.clientHeight-M.HH*M.sc)/M.sc;
+  v.style.left=(w.scrollLeft/M.sc*fpMM.sx)+'px'; v.style.width=Math.max(6,vw*fpMM.sx)+'px'; v.style.top=(w.scrollTop/M.sc*fpMM.sy)+'px'; v.style.height=Math.max(6,vh*fpMM.sy)+'px'; }
+// 끌어서 이동(마우스) · 십자선 · 돋보기
+function fpGPlus(w){
+  const gg=w.querySelector('.fp-gg'), M=fpGMeta; if(!gg||!M) return; gg.style.position='relative';
+  const xv=document.createElement('div'), xh=document.createElement('div'), tip=document.createElement('div'); xv.className='fp-xv'; xh.className='fp-xh'; tip.className='fp-xtip'; gg.append(xv,xh,tip);
+  const at=(cx,cy)=>{ const r=w.getBoundingClientRect(), X=(cx-r.left+w.scrollLeft)/M.sc, Y=(cy-r.top+w.scrollTop)/M.sc; return {X,Y,bx:X-M.LW,by:Y-M.HH,r}; };
+  const rowAt=by=>M.rows.find(r=>by>=r.y&&by<r.y+r.h);
+  const cross=(cx,cy)=>{ const p=at(cx,cy); if(!fpXh||p.bx<0||p.by<0||p.bx>M.W){ xv.style.display=xh.style.display=tip.style.display='none'; return; }
+    const di=Math.floor(p.bx/M.DW), d=sISO(sT(M.d0)+di*sDAY), rw=rowAt(p.by);
+    xv.style.cssText=`display:block;left:${(M.LW+di*M.DW)*M.sc}px;width:${M.DW*M.sc}px;top:0;height:${(M.HH+M.H)*M.sc}px`;
+    if(rw){ xh.style.cssText=`display:block;top:${(M.HH+rw.y)*M.sc}px;height:${rw.h*M.sc}px;left:0;width:${(M.LW+M.W)*M.sc}px`; } else xh.style.display='none';
+    tip.innerHTML=`<b>${sMD(d)}(${dWd(d)})</b> ${dPlus(d)||''}${rw&&rw.u?` · ${esc(rw.u)}`:rw&&rw.k==='g'?` · ${esc(fpGName(rw.g))}`:''}`;
+    tip.style.cssText=`display:block;left:${w.scrollLeft+(M.LW+4)*M.sc}px;top:${w.scrollTop+(M.HH+2)*M.sc}px`; };
+  // 돋보기 렌즈
+  let lens=null, inner=null;
+  const lensOn=()=>{ if(lens) return; lens=document.createElement('div'); lens.className='fp-loupe'; inner=gg.cloneNode(true); inner.querySelectorAll('.fp-xv,.fp-xh,.fp-xtip').forEach(x=>x.remove()); inner.removeAttribute('style');
+    inner.style.cssText=`position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(${fpLK})`; lens.appendChild(inner); document.body.appendChild(lens); };
+  const lensOff=()=>{ if(lens){ lens.remove(); lens=null; inner=null; } };
+  const lensMv=(cx,cy,touch)=>{ if(!fpLoupe) return; lensOn(); const R=110, p=at(cx,cy), ly=touch?cy-R-70:cy-R, lx=cx-R;
+    // 머리줄·작업명 열은 고정(sticky)이라 렌즈에도 보이는 위치 그대로: 화면 안 좌표로 환산
+    const sx=p.X*M.sc, sy=p.Y*M.sc; lens.style.cssText=`left:${lx}px;top:${Math.max(4,ly)}px;width:${R*2}px;height:${R*2}px`;
+    inner.style.left=(R-sx*fpLK)+'px'; inner.style.top=(R-sy*fpLK)+'px';
+    const di=Math.floor(p.bx/M.DW), d=p.bx>=0?sISO(sT(M.d0)+di*sDAY):'', rw=rowAt(p.by); lens.dataset.lab=d?`${sMD(d)}(${dWd(d)})${rw&&rw.u?' · '+rw.u:''}`:''; };
+  w.addEventListener('mousemove',e=>{ cross(e.clientX,e.clientY); lensMv(e.clientX,e.clientY); });
+  w.addEventListener('mouseleave',()=>{ xv.style.display=xh.style.display=tip.style.display='none'; lensOff(); });
+  // 터치: 돋보기 켜진 동안은 한 손가락 = 렌즈 이동(스크롤 대신), 두 손가락은 기존 확대
+  w.addEventListener('touchstart',e=>{ if(fpLoupe&&e.touches.length===1){ lensMv(e.touches[0].clientX,e.touches[0].clientY,1); } },{passive:true});
+  w.addEventListener('touchmove',e=>{ if(fpLoupe&&e.touches.length===1){ e.preventDefault(); lensMv(e.touches[0].clientX,e.touches[0].clientY,1); } },{passive:false});
+  w.addEventListener('touchend',()=>{ if(fpLoupe) setTimeout(lensOff,900); });
+  // 마우스로 끌어서 이동(지도처럼) — 4px 넘게 움직이면 막대 클릭으로 보지 않음
+  let dr=null; w.addEventListener('mousedown',e=>{ if(e.button!==0||fpLoupe||e.target.closest('[data-fpgc],[data-fpu],a,button,input')) return; dr={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop}; fpGPlus.moved=false; });
+  addEventListener('mousemove',e=>{ if(!dr) return; const dx=e.clientX-dr.x, dy=e.clientY-dr.y; if(Math.abs(dx)+Math.abs(dy)>4){ fpGPlus.moved=true; w.classList.add('drag'); } if(fpGPlus.moved){ w.scrollLeft=dr.l-dx; w.scrollTop=dr.t-dy; } });
+  addEventListener('mouseup',()=>{ if(!dr) return; dr=null; w.classList.remove('drag'); setTimeout(()=>{ fpGPlus.moved=false; },0); });
+}
 function fpGBind(C){
   const w=$('fpGW'); if(!w) return;
   fpZoomGest(w);
-  if(fpFull&&!fpGBind.esc){ fpGBind.esc=1; addEventListener('keydown',e=>{ if(e.key==='Escape'&&fpFull){ fpFull=false; document.body.classList.remove('fp-noscroll'); fpRender(); } }); }
+  if(!fpGBind.esc){ fpGBind.esc=1; addEventListener('keydown',fpKey); document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&fpFull) fpFullSet(false,1); }); }
+  fpGPlus(w);
   w.querySelectorAll('[data-fpu]').forEach(c=>c.addEventListener('click',e=>{ e.stopPropagation(); fpALEdit(c.dataset.fpu); }));
   const td=rToday(), T=fpDoc.plan.T, d0=T.reduce((m,t)=>t[5]<m?t[5]:m,'9999-12-31');
   if(fpGJump!=null){ const el=w.querySelector(`#fpGB [data-fi="${fpGJump}"]`); fpGJump=null; if(el){ const bx=+el.getAttribute('x')*fpSc, by=+el.getAttribute('y')*fpSc; w.scrollLeft=Math.max(0,bx-Math.min(200,w.clientWidth*0.3)); w.scrollTop=Math.max(0,by-w.clientHeight*0.35); fpGPos=[w.scrollLeft,w.scrollTop]; const r=w.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.5) w.scrollIntoView({block:'start',behavior:'smooth'}); } }
   else if(fpGPos){ w.scrollLeft=fpGPos[0]; w.scrollTop=fpGPos[1]; } else w.scrollLeft=Math.max(0,sDiff(d0,fpGJumpD||td)*fpZ*fpSc-Math.min(260,w.clientWidth*0.4));
   fpGJumpD=null;
-  w.onscroll=()=>{ fpGPos=[w.scrollLeft,w.scrollTop]; };
+  w.onscroll=()=>{ fpGPos=[w.scrollLeft,w.scrollTop]; fpStick(w); fpMMView(); };
+  fpStick(w); fpMMDraw();
   w.querySelectorAll('[data-fpgc]').forEach(g=>g.onclick=()=>{ fpGC[g.dataset.fpgc]=!fpGC[g.dataset.fpgc]; fpRender(); });
-  const B=$('fpGB'); if(B) B.onclick=e=>{ const el=e.target.closest('[data-fi]'); if(!el) return; const i=+el.dataset.fi; fpGSel=fpGSel===i?null:i; fpOpenR=fpGSel; fpGInfo(C); };
+  const B=$('fpGB'); if(B) B.onclick=e=>{ if(fpGPlus.moved) return; const el=e.target.closest('[data-fi]'); if(!el) return; const i=+el.dataset.fi; fpGSel=fpGSel===i?null:i; fpOpenR=fpGSel; fpGInfo(C); };
   fpGInfo(C);
 }
 function fpGInfo(C){ const box=$('fpGI'); if(!box) return;
