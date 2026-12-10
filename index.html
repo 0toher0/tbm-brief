@@ -1888,7 +1888,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.45.0',
+  version : '6.45.1',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4792,6 +4792,8 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.45.1',d:'12/10',items:[
+    ['🎯','일정 성과 = 크리티컬 패스 기준','실적비교·임원 보고서의 일정 성과를 크리티컬 패스 기준(CP 시트 현재 위치의 실적−계획)으로 표시합니다. 공사진도 환산(ES)은 \'참고\' 문구로만 남깁니다']]},
   {v:'6.45.0',d:'12/10',items:[
     ['📋','CP 일정 탭','공정표에 📋 CP 일정 탭이 생겼습니다. 관리자가 엑셀 \'Critical Path 일정 관리\' 표를 그대로 붙여넣으면 서버에 저장되고, 액티비티 40개의 계획·실적·예정과 상세 설명·계획 공기 산출 내역을 볼 수 있습니다(엑셀로 받기도 가능)'],
     ['🎯','화입을 CP 기준으로','실적비교·임원 보고서의 예상 화입이 CP 시트 실적을 우선해 계산됩니다(끝난 액티비티는 실적, 남은 액티비티는 계획 공기 그대로). 공정표 실적이 시트와 다르면 \'공정표에 반영\' 한 번으로 맞춥니다'],
@@ -6058,6 +6060,9 @@ function cpCalc(X,today){
     g.d=sDiff(g.pf,g.ef); d=g.d; if(g.st==='done'||g.st==='run') cur=g; return g; });
   const last=[...G].reverse().find(g=>g.ef), D=last?last.d:0;
   return {G,M,D,cur,today,base,fire:sISO(sT(base)+D*sDAY),fire0:X.fire0,fireX:X.fireX,saved:X.saved||'',gain:cur?cur.d:0}; }
+// v6.45.1 일정 성과 = 크리티컬 패스 기준(CP 시트가 있으면 현재 CP 위치의 실적−계획, 없으면 앱 재계산 화입 차이)
+function cpPerf(CX,fireD){ if(CX&&CX.cur){ const c=CX.cur; return {d:CX.gain,why:`CP 시트 No.${c.no} ${c.name} ${c.st==='done'?`${sMD(c.af)} 완료(계획 ${sMD(c.pf)})`:`${sMD(c.as)} 착수(계획 ${sMD(c.ps)})`} 기준`}; }
+  return {d:fireD||0,why:'크리티컬 패스 재계산 예상 화입 기준'}; }
 function cpSafe(){ const X=sPlan&&sPlan.cpx; if(!X||!X.G) return null; try{ return cpCalc(X); }catch(e){ console.warn('[CP 시트]',e); return null; } }
 function cpOverlay(){ cpOv=null; const C=cpSafe(); if(!C) return null; const o={};
   C.G.forEach(g=>{ if(g.id&&g.as) o[g.id]={s:g.as,f:g.af||null,pct:g.af?100:null,note:`CP 일정관리 시트 No.${g.no}`,src:'cp'}; });
@@ -6079,7 +6084,7 @@ function cpCmpHTML(CX,fin,E){
   rows.push(['','🧮 크리티컬 패스 재계산(앱)',dF,`${sMD(b)} → ${sMD(fin)}`,`${CX?'CP 시트 실적 우선 + ':''}공정표 실적·일일작업 판정으로 공정표 공정(작업일·휴일 반영)을 다시 계산${CX&&dF!==CX.D?` — CP 시트와 ${Math.abs(dF-CX.D)}일 차이: 공정표 공정 구성(예: C15 T1~H4 철피철거는 시트에 없음)·반나절 공기(8.5일 등)를 하루 단위로 계산·연결 안 된 액티비티를 확인하세요`:CX?' — CP 시트와 같음':''}`]);
   if(sCalc&&sCalc.fin!==fin){ const DF=cpSyncDiff(CX);
     rows.push(['','🗓 공정표(간트) 화면',sDiff(b,sCalc.fin),`${sMD(b)} → ${sMD(sCalc.fin)}`,`공정표에 직접 넣은 실적만으로 계산한 값${DF.length?` — 공정표 실적 ${DF.length}건이 CP 시트와 다릅니다(📋 CP 일정 탭 '공정표에 반영'으로 맞춤)`:' — 완료·착수 기록이 빠진 공정이 있는지 확인'}`]); }
-  if(E) rows.push(['','📊 공사진도 일정 성과(ES)',-E.off,`약 ${Math.abs(E.off)}일 ${E.off>=0?'앞섬':'늦음'}`,`공사진도 ${E.L.a}%(물량 가중)가 계획 곡선상 며칠째 값인지로 환산 — 여유 있는(비 CP) 작업까지 합친 전체 물량 기준이라 화입 단축 일수와 1:1로 같지 않습니다${E.est?'. 계획 곡선이 끝난 뒤라 최근 추세로 늘려 추정한 값(오차 큼)':''}`]);
+  if(E) rows.push(['','📊 참고: 공사진도 일정 환산(ES)',-E.off,`약 ${Math.abs(E.off)}일 ${E.off>=0?'앞섬':'늦음'}`,`공사진도 ${E.L.a}%(물량 가중)가 계획 곡선상 며칠째 값인지로 환산 — 여유 있는(비 CP) 작업까지 합친 전체 물량 기준이라 화입 단축 일수와 1:1로 같지 않습니다${E.est?'. 계획 곡선이 끝난 뒤라 최근 추세로 늘려 추정한 값(오차 큼)':''}`]);
   return `<div class="vs-h">🔎 단축 일수 비교 <small>왜 숫자가 다른가 — 화입 공식 기준은 CP 일정관리 시트</small></div><div class="cp-cmp">${rows.map(r=>`<div class="r ${r[0]}"><div><b>${r[1]}</b></div><div><b class="n ${r[2]==null?'':cpDc(r[2])}">${typeof r[2]==='number'?cpDd(Math.round(r[2]*10)/10):'—'}</b><div style="font-size:.66rem;color:var(--steel)">${r[3]}</div></div><div class="x">${r[4]}</div></div>`).join('')}</div>`; }
 // 📋 CP 일정 탭
 function cpRender(){
@@ -6162,7 +6167,7 @@ function vsRender(){
   let h=`<div class="paste-hint" style="margin-top:8px">크리티컬 패스는 처음 정한 <b>기준선(고정)</b> 그대로 두고, 일일작업에 올라온 <b>금일 작업 = 그날 실적</b>으로 보고 공정마다 <b>자동으로 착수·완료를 판정</b>합니다(금일 작업에 처음 나온 날 = 착수, 더 이상 안 나오면 = 완료). 일정이 앞서는지·늦는지, 뒤 공정을 미리 당겨서 한 작업 때문에 <b>화입을 앞당길 여지</b>가 있는지 봅니다. ${vsDays.length?`일일작업 ${vsDays.length}일치 (${sMD(vsDays[0])}~${sMD(vsDays[vsDays.length-1])})`:'아직 올린 일일작업이 없습니다'}</div>`;
   h+=`<div class="vs-kpi">`
     +(L?kpi(sv>=0?'good':'bad','공사진도 실적 / 계획',`${L.a}<small>% / ${L.p}%</small>`,`SV ${sv>=0?'+':''}${sv}%p · SPI ${(L.a/L.p).toFixed(3)} · ${sMD(L.d)} ${dPlus(L.d)}`):kpi('','공사진도','—','일일작업 표에 공사진도가 없습니다'))
-    +(E?kpi(E.off>=0?'good':'bad','일정 성과 (Earned Schedule)',`${E.off>=0?'약 '+E.off+'일':'약 '+(-E.off)+'일'}<small> ${E.off>=0?'앞섬':'늦음'}</small>`,`지금 진도 ${E.L.a}%는 계획상 ${E.off>=0?E.off+'일 뒤':(-E.off)+'일 전'}에 도달할 값 ${E.est?' · 계획 곡선을 최근 추세로 늘려 추정':''} · 물량(공사진도) 기준이라 CP 단축 일수와 다름`):kpi('','일정 성과','—','공사진도 기록이 더 필요합니다'))
+    +(()=>{ const P=cpPerf(CX,fireD); return kpi(P.d<0?'good':P.d>0?'bad':'','일정 성과 (크리티컬 패스 기준)',P.d?`${Math.abs(P.d)}일<small> ${P.d<0?'앞섬':'늦음'}</small>`:'계획대로',`${P.why}${E?` · <i>참고: 공사진도 환산(ES) 약 ${Math.abs(E.off)}일 ${E.off>=0?'앞섬':'늦음'} — 물량 기준이라 일정 판단에 쓰지 않음</i>`:''}`); })()
     +kpi(fireD>0?'bad':'good','화입 (기준 → 예상)',`${sMD(sPlan.base.fire||S_FIRE)}<small> → ${sMD(fin)}</small>`,`${fireD>0?fireD+'일 늦어짐':fireD<0?(-fireD)+'일 빨라짐':'기준대로'} — ${CX?'CP 일정관리 시트 실적 우선 + ':''}일일작업 실적을 반영해 크리티컬 패스 재계산${CX?` · CP 시트 기준 ${sMD(CX.fire)}${CX.fire===fin?' ✓ 일치':' ⚠ 다름'}`:''}${sim&&sim.gain>0?` · 당긴 작업 인정 시 ${sMD(sim.fin)}`:''}`)
     +kpi(pulls.length?'good':need.length?'bad':'','기준 공정 실적 판정',`${nEv}<small> / ${J.length} 공정 실적 있음</small>`,`✓ 완료 ${nDone} · 진행 ${nRun} · ⏩ 당겨짐 ${pulls.length} · ⚠ 확인 필요 ${need.length}`)
     +`</div>`;
@@ -7913,7 +7918,8 @@ function rpData(){
 }
 function rpMsgs(R){ const m=[], L=R.L;
   m.push(`예상 화입 ${sFmt(R.fin)} — 기준(${sMD(R.fire0)}) 대비 ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}${R.cx&&R.cx.fire!==R.fin?` · CP 일정관리 시트 기준 ${sMD(R.cx.fire)}`:''}${R.FS?` · 목표 일정·개선 반영 시 ${sMD(R.FS.fin)}(${R.fireS<0?(-R.fireS)+'일 빠름':R.fireS>0?R.fireS+'일 늦음':'기준대로'})`:''}`);
-  if(L) m.push(`공사진도 실적 ${L.a}% / 계획 ${L.p}% (SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p${R.ES?` · 일정 환산 약 ${Math.abs(R.ES.off)}일 ${R.ES.off>=0?'앞섬':'늦음'}`:''})`);
+  { const P=cpPerf(R.cx,R.fireD); m.push(`일정 성과(크리티컬 패스 기준) ${P.d?`${Math.abs(P.d)}일 ${P.d<0?'앞섬':'늦음'}`:'계획대로'}`); }
+  if(L) m.push(`공사진도 실적 ${L.a}% / 계획 ${L.p}% (SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p${R.ES?` · 참고: 일정 환산 약 ${Math.abs(R.ES.off)}일 ${R.ES.off>=0?'앞섬':'늦음'}`:''})`);
   m.push(`크리티컬 패스 ${R.nAll}개 중 완료 ${R.nDone} · 진행 ${R.nRun} — 완료 공정 착수 합계 ${R.sDs<=0?(-R.sDs)+'일 앞당김':R.sDs+'일 늦음'}, 기간 합계 ${R.sDd>0?R.sDd+'일 증가':R.sDd<0?(-R.sDd)+'일 단축':'변화 없음'}`);
   const run=R.hist.filter(h=>!h.f&&h.s); if(run.length) m.push(`진행 중: ${run.map(h=>`${h.name}(${sMD(h.s)}~, ${h.ad}일째${h.ds<0?` · ${-h.ds}일 조기`:h.ds>0?` · ${h.ds}일 지연`:''})`).join(' / ')}`);
   if(R.lastP&&R.full){ const it=fpDoc.prog.L[R.lastP].items; m.push(`${fpDoc.prog.L[R.lastP].auto?'앱 실적':'시공사'} 진도선(${sMD(R.lastP)}) 앞섬 ${it.filter(x=>x.d>0).length} · 지연 ${it.filter(x=>x.d<0).length}건 — 지연은 주로 ${[...new Set(it.filter(x=>x.d<0).sort((p,q)=>p.d-q.d).slice(0,3).map(x=>fpGName(x.g||'').replace(/^#\d+\s*/,'')))].join('·')}`); }
@@ -8116,7 +8122,7 @@ function rpPVRender(){
   const CK=rpChecks(R,X), cpd=rpCpdRows(R), cpdOn=cpd.filter(o=>on('g:'+o.a.id));
   const body={
     cover:`<div class="rpv-kv"><span>기준 화입 <b>${sFmt(R.fire0,1)}</b></span><span>예상 화입 <b>${sFmt(R.fin,1)}</b> (${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'})</span><span>공사진도 <b>${R.L?`${R.L.a}% / ${R.L.p}%`:'—'}</b></span><span>CP 완료 <b>${R.nDone}/${R.nAll}</b></span></div>`,
-    sum:`<div class="rpv-kv"><span>예상 화입 <b>${sMD(R.fin)}</b></span><span>공사진도 <b>${R.L?R.L.a+'%':'—'}</b>${R.L?` (계획 ${R.L.p}%)`:''}</span><span>일정 성과 <b>${R.ES?sg(R.ES.off)+'일':'—'}</b></span><span>CP 완료 <b>${R.nDone}/${R.nAll}</b></span><span>CP 기간 변화 <b>${sg(R.sDd)}일</b></span></div>
+    sum:`<div class="rpv-kv"><span>예상 화입 <b>${sMD(R.fin)}</b></span><span>공사진도 <b>${R.L?R.L.a+'%':'—'}</b>${R.L?` (계획 ${R.L.p}%)`:''}</span><span>일정 성과(CP) <b>${sg(-cpPerf(R.cx,R.fireD).d)}일</b></span><span>CP 완료 <b>${R.nDone}/${R.nAll}</b></span><span>CP 기간 변화 <b>${sg(R.sDd)}일</b></span></div>
       <div class="rpv-sub">핵심 메시지 <small>(빼고 싶은 줄의 체크를 끄세요)</small></div>${R.msg.map(m=>ck(rpMk(m),esc(m))).join('')}
       <div class="rpv-sub">이번 보고 관리 포인트 <small>(아래 ‘리스크’에서 남긴 것 중 위 3건)</small></div>${R2.risks.slice(0,3).map(r=>`<div class="rpv-li">[${r.lv}] ${esc(r.area)} · ${esc(r.title)}</div>`).join('')||'<div class="rpv-li">없음</div>'}`,
     cpg:`<table class="rpv-t"><tr><th>단계</th><th>기준</th><th>실적·전망</th><th>완료 차이</th></tr>${R.phase.map(p=>{ const f=(R.FS&&p.fs)||p.f, dv=f?sDiff(p.b[1],f[1]):null; return `<tr><td>${esc(p.ph.name)}${p.done?' ✓':''}</td><td>${sMD(p.b[0])}~${sMD(p.b[1])}</td><td>${f?`${p.as&&p.as<f[0]?sMD(p.as):sMD(f[0])}~${sMD(f[1])}`:'—'}</td><td class="${dv<0?'g':dv>0?'r':''}">${dv==null?'':dv?sg(dv)+'일':'±0'}</td></tr>`; }).join('')}</table>`,
@@ -8164,7 +8170,7 @@ function rpPPT(R0,X){
   if(on('sl:sum')){ const S=head('종합 현황 (Executive Summary)',`${day(t)} 기준`); const L=R.L, E=R.ES;
     const K=[['예상 화입',sMD(R.fin),`기준 ${sMD(R.fire0)} · ${R.fireD>0?R.fireD+'일 늦음':R.fireD<0?(-R.fireD)+'일 빠름':'기준대로'}`,R.fireD>0?RD:GN],
       ['공사진도',L?L.a+'%':'—',L?`계획 ${L.p}% · SV ${L.a-L.p>=0?'+':''}${Math.round((L.a-L.p)*100)/100}%p`:'',L&&L.a>=L.p?GN:RD],
-      ['일정 성과(ES)',E?`${E.off>=0?'+':''}${E.off}일`:'—',E?`SPI ${(E.spi||0).toFixed(3)} · 진도 환산`:'',E&&E.off>=0?GN:RD],
+      (P=>['일정 성과(CP 기준)',P.d?`${Math.abs(P.d)}일 ${P.d<0?'앞섬':'늦음'}`:'계획대로',E?`참고: 공사진도 환산 ${E.off>=0?'+':''}${E.off}일`:'크리티컬 패스 기준',P.d>0?RD:GN])(cpPerf(R.cx,R.fireD)),
       ['CP 완료',`${R.nDone}/${R.nAll}`,`진행 ${R.nRun} · 착수 합계 ${sg(R.sDs)}일`,NV],
       ['CP 기간 변화',`${sg(R.sDd)}일`,`완료 ${R.done.length}개 공정 합계`,R.sDd>0?RD:GN],
       [R.lastP&&fpDoc.prog.L[R.lastP]&&fpDoc.prog.L[R.lastP].auto?'진도선(앱 실적)':'시공사 진도선',R.lastP?sMD(R.lastP):'—',R.full&&R.lastP?`앞섬 ${R.full.gs.reduce((m,g)=>m+g.ahead,0)} · 지연 ${R.full.gs.reduce((m,g)=>m+g.late,0)}`:'전체 공정 미등록',NV]];
