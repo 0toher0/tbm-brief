@@ -743,6 +743,22 @@ body.fp-noscroll{overflow:hidden}.fp-gg{transition:none}
 .cp-e{color:#2b8a3e} .cp-l{color:var(--s-crit)} .cp-f{color:#1c7ed6}
 .cp-paste{background:#fff;border:1px solid #74c0fc;border-radius:12px;padding:10px;margin-top:8px}
 .cp-paste textarea{width:100%;min-height:130px;font-size:.72rem;border:1px solid var(--line);border-radius:8px;padding:6px;box-sizing:border-box}
+.cp-chip{border:1px solid #dee2e6;background:#fff;border-radius:14px;padding:2px 9px;font-size:.66rem;font-weight:700;color:#495057;margin:2px 3px 2px 0;cursor:pointer}
+.cp-chip.on{background:#1c7ed6;border-color:#1c7ed6;color:#fff} .cp-chip:disabled{cursor:default}
+.cp-w{background:#fff;border:1px solid var(--line);border-left:4px solid #dee2e6;border-radius:10px;padding:7px 10px;margin-top:5px;font-size:.74rem;line-height:1.5}
+.cp-w.e{border-left-color:#40c057} .cp-w.l{border-left-color:#fa5252} .cp-w .c{margin-top:3px} .cp-w .m{color:#343a40;margin-top:3px}
+.cp-memo,.cp-in{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-size:.72rem;margin-top:4px}
+.cp-in{margin:0;min-width:60px}
+.cp-rs .r{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;font-size:.72rem;margin:3px 0}
+.cp-rs .r i{display:block;height:12px;border-radius:4px;min-width:2px} .cp-rs .r b{text-align:right;font-family:var(--num)}
+.cp-lib{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.cp-lib table{border-collapse:collapse;width:100%;font-size:.7rem}
+.cp-lib th,.cp-lib td{border-bottom:1px solid #f1f3f5;padding:4px 6px;text-align:left;vertical-align:top;white-space:nowrap}
+.cp-lib th{background:#f8f9fa;color:var(--steel);font-weight:800;position:sticky;top:0}
+.cp-lib td.w{white-space:normal;min-width:150px} .cp-lib td.n{text-align:right;font-family:var(--num)}
+.cp-savebar{position:sticky;top:6px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff3bf;border:1px solid #ffe066;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:.74rem;font-weight:800}
+.cp-svg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 4px;margin-top:6px}
+.cp-svg svg{width:100%;height:auto;display:block}
 .cp-sync{border:1px solid #ffd8a8;background:#fff9f0;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:.74rem;line-height:1.6}
 .vs-k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 11px;min-width:0}
 .vs-k .l{font-size:.66rem;font-weight:800;color:var(--steel)}
@@ -1888,7 +1904,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.45.1',
+  version : '6.46.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4792,6 +4808,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.46.0',d:'12/11',items:[
+    ['🔎','단축·지연 원인','CP 일정 › 단축·지연 원인: 액티비티별로 며칠을 벌고 잃었는지 워터폴 차트(착수 앞당김 + 기간 차이)로 보여 주고, 원인(병행·작업방법 개선·장비·날씨·간섭 등)과 메모를 기록해 원인별 합계를 냅니다'],
+    ['📚','공기 라이브러리','CP 일정 › 공기 라이브러리: 액티비티별 이번 실적 공기·물량·장비·인원과 과거 프로젝트(G4R2·P4R3 등, 산출 내역에서 자동으로 읽음) 실적을 한 표로 쌓고, 다음 프로젝트용 엑셀로 받습니다'],
+    ['📈','예측 추이','CP 일정 › 예측 추이: 화입·주요 마일스톤 예측을 하루 1개씩 기록해 \'언제 얼마나 당겨지고 밀렸나\'를 선 그래프와 표로 봅니다']]},
   {v:'6.45.1',d:'12/10',items:[
     ['🎯','일정 성과 = 크리티컬 패스 기준','실적비교·임원 보고서의 일정 성과를 크리티컬 패스 기준(CP 시트 현재 위치의 실적−계획)으로 표시합니다. 공사진도 환산(ES)은 \'참고\' 문구로만 남깁니다']]},
   {v:'6.45.0',d:'12/10',items:[
@@ -6011,7 +6031,7 @@ async function vsView(){
  * CP 기준 산정(사용자 방식): 끝난 액티비티 = 실적 완료 − 계획 완료, 진행 중 = 실적 착수 − 계획 착수(계획 공기 유지),
  *   남은 액티비티는 그 차이를 그대로 이어감 → 예상 화입 = 기준 화입 + 마지막 액티비티 차이.
  * 주 액티비티는 '계획 완료일이 같은' 공정표 공정(C01~C40)에 자동 연결 — 실적비교·리포트 판정에서 CP 시트 실적이 공정표 실적보다 우선. */
-let cpOv=null, cpPaste=null, cpShowPaste=false;
+let cpOv=null, cpPaste=null, cpShowPaste=false, cpSub='act', cpDirty=false, cpMsSel=null;
 const cpKst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,16).replace('T',' ');
 const cpY=(v,fy)=>{ v=String(v||''); const i=/(20\d\d)-(\d\d)-(\d\d)/.exec(v); if(i) return i[0];
   const m=/(\d{1,2})\s*[-./월]\s*(\d{1,2})/.exec(v); if(!m) return null; const mo=+m[1], d=+m[2]; if(mo<1||mo>12||d<1||d>31) return null;
@@ -6107,6 +6127,9 @@ function cpRender(){
       <div style="margin:4px 0">${DF.map(x=>`<div>· ${x.id} ${esc(sA(x.id).name)}: 공정표 ${x.s?sMD(x.s):'—'}~${x.f?sMD(x.f):x.s?'진행':'—'} → 시트 <b>${sMD(x.g.as)}~${x.g.af?sMD(x.g.af):'진행 중'}</b> <small>(No.${x.g.no})</small></div>`).join('')}</div>
       ${ed?`<button class="mini-btn" id="cpSync" style="font-weight:800">공정표에 반영 (${DF.length}건)</button>`:'<small>관리자 로그인 후 반영할 수 있습니다</small>'}</div>`;
   const un=G.filter(g=>!g.id); if(un.length) h+=`<div class="paste-hint" style="margin-top:6px">공정표 공정과 연결 안 된 액티비티: ${un.map(g=>`No.${g.no} ${esc(g.name)}`).join(', ')} <small>(계획 완료일이 같은 공정이 없음 — 종풍처럼 공정표 시작 전 항목은 정상)</small></div>`;
+  h+=`<div class="k-seg" id="cpSeg" style="margin-top:10px">${[['act','📋 액티비티'],['why','🔎 단축·지연 원인'],['lib','📚 공기 라이브러리'],['trend','📈 예측 추이']].map(x=>`<button data-cps="${x[0]}" class="${cpSub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  if(isEditor()&&cpSub!=='act') h+=`<div class="cp-savebar" id="cpSaveBar" style="display:${cpDirty?'':'none'}"><span>저장 안 한 변경이 있습니다</span><button class="mini-btn" id="cpMetaSave" style="font-weight:800">서버에 저장</button></div>`;
+  if(cpSub==='why') h+=cpWhyHTML(C); else if(cpSub==='lib') h+=cpLibHTML(C); else if(cpSub==='trend') h+=cpTrendHTML(C); else {
   h+=`<div class="vs-h">📋 액티비티 ${G.length}개 <small>계획 · 실적(예정) · 실적−계획 · 누르면 세부 작업과 상세 설명·계획 공기 산출 내역</small></div>`;
   const SL={done:'✓ 완료',run:'▶ 진행',plan:'예정',late:'⚠ 착수 실적 없음','?':'날짜 없음'};
   h+=G.map(g=>{ const a=g.id&&sA(g.id);
@@ -6116,6 +6139,7 @@ function cpRender(){
       <div class="bd"><table><tr><th>작업</th><th>공종</th><th>D-Day</th><th>계획</th><th>실적·<span class="cp-f">예정</span></th><th>실적−계획(시트)</th></tr>${rows}</table>
       <div>공정표 연결: ${a?`<b>${g.id}</b> ${esc(a.name)} (기준 ${sMD(sPlan.base.dates[g.id][0])}~${sMD(sPlan.base.dates[g.id][1])})`:'없음'}</div>
       ${g.desc?`<div class="tx"><b>상세 설명</b>\n${esc(g.desc)}</div>`:''}${g.calc?`<div class="tx"><b>계획 공기 산출 내역</b>\n${esc(g.calc)}</div>`:''}</div></details>`; }).join('');
+  }
   h+=`<div class="paste-hint" style="margin-top:8px">시트 저장 ${esc(String(X.saved||'').slice(0,16))} · 기준 화입 ${sMD(C.fire0)}${C.fire0!==b?` <b class="cp-l">(공정표 기준 화입 ${sMD(b)}과 다름)</b>`:''} · 전망은 '남은 액티비티는 계획 공기 그대로, 현재 차이를 이어감'(사용자 CP 관리 방식)으로 계산 — 설 연휴(2/6~2/9) 비가동은 계획 기간 안에 그대로 둡니다.</div>`;
   box.innerHTML=h; cpBind(); }
 function cpBind(){
@@ -6131,11 +6155,138 @@ function cpBind(){
         <div style="margin-top:6px"><button class="mini-btn" id="cpSave" style="font-weight:800">서버에 저장</button></div></div>`;
       on('cpSave',cpSave);
     }catch(e){ cpPaste=null; o.innerHTML=`<div class="vs-warn">${esc(e.message||e)}</div>`; } });
-  on('cpSync',cpSync); on('cpXlsx',cpXlsx);
+  on('cpSync',cpSync); on('cpXlsx',cpXlsx); cpSubBind();
   on('cpGoVs',()=>{ sGv='vs'; sGanttView(); setHash(); }); }
+
+/* ---------- v6.46 ① 단축·지연 원인 · ② 공기 라이브러리 · ④ 예측 추이 — 모두 공정표 저장본(plan)에 저장(서버) ----------
+ * plan.cpMeta[No] = {rc:[원인], rm:메모, ad:실적 공기(일, 직접), qty:물량, res:장비·인원, note:라이브러리 메모}
+ * plan.cpLib = [{no,name,p:프로젝트,plan,act,qty,note}] 과거 프로젝트 실적(직접 입력) · 산출 내역의 'G4R2 PJT 계획 n일 / 실적 m일'은 자동으로 읽음
+ * plan.cpSnap = [{d,at,fire,D,gain,cur,v:{No:계획 대비 일수},cpm,why}] 하루 1개 — 시트 저장·공정표 반영·원인/라이브러리 저장 때 자동 기록 */
+const CP_RSN=['병행·조기착수','작업방법 개선','계획 공기 여유','조기 인계','추가 투입(장비·인원)','장비','인원','자재','날씨','간섭(조업·POSCO)','안전 중지','물량 차이','선행 지연','기타'];
+const cpMetaGet=no=>(sPlan.cpMeta&&sPlan.cpMeta[no])||{};
+const cpMetaSet=(no,k,v)=>{ const M=sPlan.cpMeta=sPlan.cpMeta||{}; const m=M[no]=M[no]||{}; if(v===''||v==null||(Array.isArray(v)&&!v.length)) delete m[k]; else m[k]=v; if(!Object.keys(m).length) delete M[no]; cpDirty=true; const b=$('cpSaveBar'); if(b) b.style.display=''; };
+const cpSg=n=>n==null?'—':n===0?'±0':(n>0?'+':'')+(Math.round(n*10)/10);
+// 액티비티별 기여: 앞 액티비티까지의 차이에서 얼마나 더 벌었나(−)/잃었나(+) = 착수(겹쳐서 먼저 시작) + 기간(빨리·늦게 끝냄)
+function cpContrib(C){ let pd=0; const out=[]; C.G.forEach(g=>{ if((g.st!=='done'&&g.st!=='run')||g.d==null) return;
+  const dl=g.d-pd, sg=g.as?sDiff(g.ps,g.as)-pd:0; out.push({g,dl,sg,dg:dl-sg,cum:g.d,pd}); pd=g.d; }); return out; }
+function cpWfSVG(T,tot){
+  const B=T.filter(x=>x.dl!==0); if(!B.length) return '<div class="paste-hint">아직 계획 대비 차이가 생긴 액티비티가 없습니다</div>';
+  const n=B.length+1, W=Math.max(640,n*46), H=200, l=30, r=10, tp=16, bt=40, bw=(W-l-r)/n;
+  const vs=[0,...B.map(x=>x.cum),...B.map(x=>x.pd),tot]; let y0=Math.min(...vs)-1, y1=Math.max(...vs)+1;
+  const Y=v=>tp+(y1-v)/(y1-y0)*(H-tp-bt), yt=[]; for(let v=Math.ceil(y0);v<=Math.floor(y1);v++) yt.push(v);
+  const bar=(i,a,b,c,lab,top)=>{ const x=l+i*bw+bw*.16, w=bw*.68, ya=Y(Math.max(a,b)), yb=Y(Math.min(a,b));
+    return `<rect x="${x.toFixed(1)}" y="${ya.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(2,yb-ya).toFixed(1)}" rx="3" fill="${c}"/>
+      <text x="${(x+w/2).toFixed(1)}" y="${(Math.min(a,b)<0&&b<a?yb+11:ya-3).toFixed(1)}" font-size="10" font-weight="800" text-anchor="middle" fill="${c}">${top}</text>
+      <text x="${(x+w/2).toFixed(1)}" y="${H-bt+13}" font-size="10" text-anchor="middle" fill="#495057">${lab}</text>`; };
+  return `<div class="cp-svg" style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="${W>640?`min-width:${Math.min(W,900)}px`:''}" role="img" aria-label="단축 기여도 워터폴">
+    ${yt.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#adb5bd':'#f1f3f5'}"/><text x="${l-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#868e96">${v}</text>`).join('')}
+    ${B.map((x,i)=>bar(i,x.pd,x.cum,x.dl<0?'#40c057':'#fa5252',`No.${x.g.no}`,cpSg(x.dl))).join('')}
+    ${bar(B.length,0,tot,'#1c7ed6','현재',cpSg(tot))}
+    <text x="${l}" y="${H-8}" font-size="9" fill="#868e96">계획 대비 일수(− = 빠름) · 초록 = 만회·단축, 빨강 = 손실 · 막대 아래 숫자 = CP 시트 No.</text>
+  </svg></div>`; }
+function cpWhyHTML(C){
+  const T=cpContrib(C), ed=isEditor(), S={};
+  T.filter(x=>x.dl!==0).forEach(x=>{ const rc=cpMetaGet(x.g.no).rc||[], ks=rc.length?rc:['미분류']; ks.forEach(k=>S[k]=(S[k]||0)+x.dl/ks.length); });
+  const ks=Object.keys(S).sort((a,b)=>S[a]-S[b]), mx=Math.max(1,...ks.map(k=>Math.abs(S[k])));
+  const sumS=T.reduce((m,x)=>m+x.sg,0), sumD=T.reduce((m,x)=>m+x.dg,0);
+  let h=`<div class="vs-h">🔎 단축·지연 기여도 <small>지금까지 ${cpDd(C.gain)} = 착수 앞당김 ${cpSg(sumS)}일 + 기간 차이 ${cpSg(sumD)}일</small></div>`+cpWfSVG(T,C.gain);
+  h+=`<div class="vs-h">원인별 합계 <small>한 액티비티에 원인이 여럿이면 일수를 나눠 배분 · 다음 프로젝트 리스크·개선 근거</small></div>`
+    +(ks.length?`<div class="cp-rs">${ks.map(k=>`<div class="r"><span>${esc(k)}</span><i style="width:${(Math.abs(S[k])/mx*100).toFixed(0)}%;background:${S[k]<0?'#40c057':'#fa5252'}"></i><b class="${cpDc(S[k])}">${cpSg(S[k])}일</b></div>`).join('')}</div>`:'<div class="paste-hint">차이가 생긴 액티비티가 없습니다</div>');
+  h+=`<div class="vs-h">액티비티별 원인 기록 <small>${ed?'칩을 눌러 원인을 고르고 메모 → 위 \'서버에 저장\'':'관리자가 원인을 기록합니다'} · 착수 = 앞 액티비티보다 먼저(겹쳐) 시작한 일수, 기간 = 계획 공기보다 빨리/늦게 끝난 일수</small></div>`;
+  h+=T.slice().reverse().map(x=>{ const m=cpMetaGet(x.g.no), rc=m.rc||[];
+    return `<div class="cp-w ${x.dl<0?'e':x.dl>0?'l':''}"><div><b>No.${x.g.no}</b> ${esc(x.g.name)} <b class="${cpDc(x.dl)}">${cpSg(x.dl)}일</b> <small style="color:var(--steel)">착수 ${cpSg(x.sg)} · 기간 ${cpSg(x.dg)} · 누적 ${cpSg(x.cum)}${x.g.st==='run'?' · 진행 중(착수 기준)':''}</small></div>
+      <div class="c">${(ed?CP_RSN:rc).map(k=>`<button class="cp-chip${rc.includes(k)?' on':''}" ${ed?`data-rc="${x.g.no}" data-k="${esc(k)}"`:'disabled'}>${esc(k)}</button>`).join('')}${!ed&&!rc.length?'<small style="color:var(--steel)">원인 미기록</small>':''}</div>
+      ${ed?`<input class="cp-memo" data-mf="${x.g.no}" data-k="rm" value="${esc(m.rm||'')}" placeholder="메모 (예: 상/하 병행으로 1일 단축, 천공기 3대 투입)">`:m.rm?`<div class="m">📝 ${esc(m.rm)}</div>`:''}</div>`; }).join('');
+  return h; }
+// 산출 내역에서 과거 프로젝트 실적 읽기: 'G4R2 PJT 계획 2.5일 / 실적 1.5일'
+function cpPast(g){ const r=[], re=/([A-Z]\d[A-Z]\d)\s*(?:PJT)?\s*계획\s*([\d.]+)\s*일\s*\/\s*실적\s*([\d.]+)\s*일/g, t=String(g.calc||''); let m;
+  while((m=re.exec(t))) r.push({p:m[1],plan:+m[2],act:+m[3],src:'산출 내역'}); return r; }
+function cpLibRows(C){ return C.G.map(g=>{ const m=cpMetaGet(g.no), auto=g.st==='done'&&g.as&&g.af?sDiff(g.as,g.af)+1:null, ad=m.ad!=null&&m.ad!==''?+m.ad:auto;
+  const man=(sPlan.cpLib||[]).map((x,i)=>({...x,i,src:'직접 입력'})).filter(x=>+x.no===g.no), past=cpPast(g).concat(man);
+  const A=past.map(x=>+x.act).concat(ad!=null?[ad]:[]).filter(v=>isFinite(v)&&v>0);
+  return {g,m,auto,ad,past,man,n:A.length,mn:A.length?Math.min(...A):null,mx:A.length?Math.max(...A):null,av:A.length?Math.round(A.reduce((a,b)=>a+b,0)/A.length*10)/10:null}; }); }
+function cpLibHTML(C){
+  const L=cpLibRows(C), ed=isEditor(), P=sPlan.cpx.proj||'G2R2', inp=(no,k,v,ph,w)=>ed?`<input class="cp-in" data-mf="${no}" data-k="${k}" value="${esc(v==null?'':v)}" placeholder="${ph}" style="width:${w}px">`:esc(v==null?'':v);
+  const np=new Set(L.flatMap(r=>r.past.map(x=>x.p)));
+  let h=`<div class="vs-h">📚 공기 라이브러리 <small>액티비티별 이번(${esc(P)})·과거 프로젝트 계획/실적 공기 · 물량 · 장비·인원 — 다음 프로젝트 계획 공기 산출 근거 (과거 ${np.size}개 프로젝트: ${[...np].map(esc).join(', ')||'없음'})</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini-btn" id="cpLibXlsx">⬇ 라이브러리 엑셀(다음 프로젝트용)</button></div>
+    <div class="paste-hint" style="margin-top:4px">이번 실적 공기는 실적 착수~완료 날짜(포함 일수)로 자동 계산 — 반나절 등 정확한 값은 직접 고쳐 넣으세요. 과거 실적은 '계획 공기 산출 내역'의 'G4R2 PJT 계획 n일 / 실적 m일' 문구를 자동으로 읽고, 없는 건 아래에서 추가합니다.</div>
+    <div class="cp-lib"><table><tr><th>No</th><th>액티비티</th><th>${esc(P)} 계획</th><th>${esc(P)} 실적(일)</th><th>과거 실적 (계획→실적)</th><th>실적 범위</th><th>물량</th><th>장비·인원</th><th>메모</th></tr>`
+    +L.map(r=>{ const g=r.g;
+      return `<tr><td class="n">${g.no}</td><td class="w"><b>${esc(g.name)}</b><br><small style="color:var(--steel)">${esc(g.gong)} · ${g.st==='done'?'완료':g.st==='run'?'진행 중':'예정'}</small></td>
+        <td class="n">${g.dur!=null?g.dur:'—'}</td>
+        <td class="n">${ed&&g.st==='done'?inp(g.no,'ad',r.m.ad!=null?r.m.ad:'',r.auto!=null?String(r.auto):'',54):r.ad!=null?r.ad:'—'}${r.m.ad!=null&&r.auto!=null&&+r.m.ad!==r.auto?`<br><small style="color:var(--steel)">날짜 ${r.auto}</small>`:''}</td>
+        <td class="w">${r.past.map(x=>`<div><b>${esc(x.p)}</b> ${x.plan!=null&&x.plan!==''?x.plan:'—'}→${x.act}일${x.note?` <small>${esc(x.note)}</small>`:''}${x.src==='직접 입력'&&ed?` <button class="cp-chip" data-libdel="${x.i}" title="지우기">✕</button>`:''}</div>`).join('')||'<small style="color:var(--steel)">—</small>'}</td>
+        <td class="n">${r.n?`${r.mn}~${r.mx}<br><small>평균 ${r.av} (${r.n}건)</small>`:'—'}</td>
+        <td>${inp(g.no,'qty',r.m.qty,'예: 561공',90)}</td><td>${inp(g.no,'res',r.m.res,'예: 천공기 2대',100)}</td><td class="w">${inp(g.no,'note',r.m.note,'특이사항',150)}</td></tr>`; }).join('')+`</table></div>`;
+  if(ed) h+=`<div class="cp-paste"><div style="font-weight:800;font-size:.78rem;margin-bottom:4px">과거 프로젝트 실적 추가</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="cpLbNo" class="cp-in" style="width:220px">${C.G.map(g=>`<option value="${g.no}">No.${g.no} ${esc(g.name)}</option>`).join('')}</select>
+    <input id="cpLbP" class="cp-in" placeholder="프로젝트 (예: P4R3)" style="width:120px"><input id="cpLbPl" class="cp-in" placeholder="계획(일)" style="width:70px"><input id="cpLbAc" class="cp-in" placeholder="실적(일)" style="width:70px">
+    <input id="cpLbQ" class="cp-in" placeholder="물량" style="width:90px"><input id="cpLbN" class="cp-in" placeholder="메모" style="width:160px"><button class="mini-btn" id="cpLbAdd">추가</button></div></div>`;
+  return h; }
+function cpLibXlsx(){
+  const C=cpSafe(); if(!C) return; const L=cpLibRows(C), P=sPlan.cpx.proj||'G2R2', B=xBook(), S=B.S, H=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1,w:1}), T=S({b:1,sz:14}), N=S({sz:9,c:'868E96'}), Cc=S({bd:1}), Cw=S({bd:1,w:1,v:'top'}), Cn=S({bd:1,h:'right'});
+  B.add('액티비티별',[[{v:'고로 S/D 크리티컬 패스 공기 라이브러리',s:T}],[{v:`기준 프로젝트 ${P} · 출력 ${rToday()} · 실적 공기는 착수~완료 포함 일수(직접 고친 값 우선)`,s:N}],
+    ['No.','액티비티','공종',`${P} 계획(일)`,`${P} 실적(일)`,'과거 실적','최소','평균','최대','건수','물량','장비·인원','메모','계획 공기 산출 내역'].map(v=>({v,s:H}))]
+    .concat(L.map(r=>[{v:r.g.no,s:Cn},{v:r.g.name,s:Cw},{v:r.g.gong,s:Cc},{v:r.g.dur==null?'':r.g.dur,s:Cn},{v:r.ad==null?'':r.ad,s:Cn},{v:r.past.map(x=>`${x.p} ${x.plan==null||x.plan===''?'—':x.plan}→${x.act}`).join(', '),s:Cw},
+      {v:r.mn==null?'':r.mn,s:Cn},{v:r.av==null?'':r.av,s:Cn},{v:r.mx==null?'':r.mx,s:Cn},{v:r.n,s:Cn},{v:r.m.qty||'',s:Cc},{v:r.m.res||'',s:Cc},{v:r.m.note||'',s:Cw},{v:r.g.calc||'',s:Cw}])),{cols:[5,34,7,9,9,26,6,6,6,6,14,16,30,60],fx:2,fy:3});
+  const recs=[]; L.forEach(r=>{ if(r.ad!=null) recs.push([r.g.no,r.g.name,P,r.g.dur,r.ad,r.m.qty||'',r.m.res||'',r.m.note||'',r.m.ad!=null?'직접 입력':'실적 날짜']);
+    r.past.forEach(x=>recs.push([r.g.no,r.g.name,x.p,x.plan,x.act,x.qty||'',x.res||'',x.note||'',x.src])); });
+  B.add('실적 기록(행 단위)',[['No.','액티비티','프로젝트','계획(일)','실적(일)','물량','장비·인원','메모','출처'].map(v=>({v,s:H}))].concat(recs.map(r=>r.map((v,j)=>({v:v==null?'':v,s:j===3||j===4||j===0?Cn:Cc})))),{cols:[5,34,10,9,9,14,16,30,12],fy:1});
+  const RS=cpContrib(C).filter(x=>x.dl!==0);
+  B.add('단축·지연 원인',[['No.','액티비티','계획 대비 변화(일)','착수','기간','누적','원인','메모'].map(v=>({v,s:H}))].concat(RS.map(x=>{ const m=cpMetaGet(x.g.no); return [{v:x.g.no,s:Cn},{v:x.g.name,s:Cw},{v:x.dl,s:Cn},{v:x.sg,s:Cn},{v:x.dg,s:Cn},{v:x.cum,s:Cn},{v:(m.rc||[]).join(', '),s:Cw},{v:m.rm||'',s:Cw}]; })),{cols:[5,34,10,7,7,7,30,40],fy:1});
+  B.save(`${P}_공기라이브러리_${rToday()}.xlsx`); toast('라이브러리 엑셀을 만들었습니다'); }
+// ④ 예측 스냅샷
+function cpSnapTake(C,why){ C=C||cpSafe(); if(!C) return false; const L=sPlan.cpSnap=sPlan.cpSnap||[], d=rToday(), v={};
+  C.G.forEach(g=>{ if(g.d!=null) v[g.no]=g.d; });
+  const s={d,at:cpKst(),fire:C.fire,D:C.D,gain:C.gain,cur:C.cur?C.cur.no:null,v,cpm:sCalc?sCalc.fin:null,why:why||''};
+  const i=L.findIndex(x=>x.d===d); if(i>=0) L[i]={...L[i],...s,why:[L[i].why,why].filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j).join(' · ')}; else L.push(s);
+  L.sort((a,b)=>a.d<b.d?-1:1); if(L.length>400) L.splice(0,L.length-400); return true; }
+function cpMsDef(C){ // 기본 선: 화입 + 중분류(공정표 단계)마다 마지막 액티비티
+  const last={}; C.G.forEach(g=>{ const m=g.id&&/^C(\d+)$/.exec(g.id); if(m) last[S_PH_OF(+m[1])]=g.no; });
+  return new Set(['fire',...['P3','P4','P5','P6'].map(p=>last[p]).filter(Boolean).map(String)]); }
+const CP_COL=['#1c7ed6','#e8590c','#2b8a3e','#9c36b5','#c2255c','#0b7285','#5c940d','#495057'];
+function cpTrendHTML(C){
+  const L=sPlan.cpSnap||[], ed=isEditor(); if(!cpMsSel) cpMsSel=cpMsDef(C);
+  const sel=[...cpMsSel], nm=k=>k==='fire'?'화입':`No.${k} ${(C.G.find(g=>String(g.no)===k)||{}).name||''}`;
+  let h=`<div class="vs-h">📈 예측 추이 (마일스톤 추이 분석) <small>기록할 때마다 '계획 대비 며칠 빠른/늦은 예측이었나' — 선이 아래로 가면 당겨지는 중, 위로 가면 밀리는 중</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${ed?`<button class="mini-btn" id="cpSnapNow" style="font-weight:800">📸 지금 예측 기록</button>`:''}<small style="color:var(--steel);align-self:center">CP 시트 저장·공정표 반영·원인/라이브러리 저장 때 자동으로 하루 1개 기록 · 지금 ${L.length}개</small></div>
+    <div style="margin-top:6px">${['fire',...C.G.map(g=>String(g.no))].map(k=>`<button class="cp-chip${cpMsSel.has(k)?' on':''}" data-ms="${k}" title="${esc(nm(k))}"${cpMsSel.has(k)?` style="background:${CP_COL[sel.indexOf(k)%CP_COL.length]};border-color:${CP_COL[sel.indexOf(k)%CP_COL.length]}"`:''}>${esc(k==='fire'?'화입':'No.'+k)}</button>`).join('')}</div>`;
+  if(!L.length) return h+`<div class="k-empty" style="margin-top:10px">아직 기록이 없습니다${ed?' — 📸 지금 예측 기록을 누르면 오늘 값부터 쌓입니다':''}</div>`;
+  const val=(s,k)=>k==='fire'?s.D:(s.v||{})[k], W=640, H=230, l=34, r=80, tp=14, bt=24, x0=sDN(L[0].d), x1=Math.max(x0+1,sDN(L[L.length-1].d));
+  const vs=L.flatMap(s=>sel.map(k=>val(s,k))).filter(v=>v!=null); let y0=Math.min(0,...vs)-1, y1=Math.max(0,...vs)+1;
+  const X=d=>l+(sDN(d)-x0)/(x1-x0)*(W-l-r), Y=v=>tp+(y1-v)/(y1-y0)*(H-tp-bt), yt=[]; for(let v=Math.ceil(y0);v<=Math.floor(y1);v++) yt.push(v);
+  const st=Math.max(1,Math.ceil(L.length/7)), LY={};
+  h+=`<div class="cp-svg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="예측 추이">
+    ${yt.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#adb5bd':'#f1f3f5'}"/><text x="${l-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#868e96">${v>0?'+':''}${v}</text>`).join('')}
+    ${L.filter((s,i)=>i%st===0||i===L.length-1).map(s=>`<text x="${X(s.d)}" y="${H-8}" font-size="9" text-anchor="middle" fill="#868e96">${sMD(s.d)}</text>`).join('')}
+    ${(()=>{ const LB=sel.map((k,j)=>{ const P=L.map(s=>({s,v:val(s,k)})).filter(p=>p.v!=null); return P.length?{k,j,y:Y(P[P.length-1].v)}:null; }).filter(Boolean).sort((a,b)=>a.y-b.y);
+      for(let i=1;i<LB.length;i++) if(LB[i].y-LB[i-1].y<13) LB[i].y=LB[i-1].y+13; const ov=LB.length?LB[LB.length-1].y-(H-bt-4):0; LB.forEach(o=>LY[o.k]=ov>0?o.y-ov:o.y); return ''; })()}
+    ${sel.map((k,j)=>{ const c=CP_COL[j%CP_COL.length], P=L.map(s=>({s,v:val(s,k)})).filter(p=>p.v!=null); if(!P.length) return ''; const lp=P[P.length-1];
+      return `<polyline points="${P.map(p=>`${X(p.s.d).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${k==='fire'?3:2}"/>${P.map(p=>`<circle cx="${X(p.s.d).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.8" fill="${c}"/>`).join('')}
+        <text x="${(X(lp.s.d)+6).toFixed(1)}" y="${(LY[k]+3).toFixed(1)}" font-size="10" font-weight="800" fill="${c}">${k==='fire'?'화입':'No.'+k} ${cpSg(lp.v)}</text>`; }).join('')}
+  </svg><div class="vs-legend">${sel.map((k,j)=>`<span><i style="background:${CP_COL[j%CP_COL.length]}"></i>${esc(nm(k))}</span>`).join('')}</div></div>`;
+  h+=`<div class="cp-lib"><table><tr><th>기록일</th><th>화입 예상(CP)</th><th>계획 대비</th><th>지난 기록 대비</th><th>현재 위치</th><th>공정표 계산</th><th>기록 계기</th></tr>${L.slice().reverse().map((s,i,a)=>{ const p=a[i+1], ch=p?s.D-p.D:null, g=C.G.find(x=>x.no===s.cur);
+    return `<tr><td>${sMD(s.d)} ${dPlus(s.d)}</td><td><b>${sMD(s.fire)}</b></td><td class="${cpDc(s.D)}">${cpDd(s.D)}</td><td class="${ch?cpDc(ch):''}">${ch==null?'—':ch===0?'변화 없음':ch<0?`${-ch}일 당겨짐`:`${ch}일 밀림`}</td><td>${s.cur?`No.${s.cur} ${esc(g?g.name:'')}`:'—'}</td><td>${s.cpm?sMD(s.cpm):'—'}</td><td>${esc(s.why||'')}</td></tr>`; }).join('')}</table></div>`;
+  return h; }
+function cpSubBind(){
+  document.querySelectorAll('#cpSeg [data-cps]').forEach(b=>b.onclick=()=>{ cpSub=b.dataset.cps; cpRender(); });
+  document.querySelectorAll('#gvCp [data-rc]').forEach(b=>b.onclick=()=>{ const no=b.dataset.rc, k=b.dataset.k, rc=(cpMetaGet(no).rc||[]).slice(), i=rc.indexOf(k);
+    if(i>=0) rc.splice(i,1); else rc.push(k); cpMetaSet(no,'rc',rc); b.classList.toggle('on',i<0); });
+  document.querySelectorAll('#gvCp [data-mf]').forEach(e=>e.onchange=()=>{ const k=e.dataset.k, v=e.value.trim();
+    if(k==='ad'&&v!==''&&!(+v>0)){ toast('실적 공기는 숫자(일)로 넣어 주세요 — 예: 1.5'); e.value=''; return; } cpMetaSet(e.dataset.mf,k,k==='ad'&&v!==''?+v:v); });
+  document.querySelectorAll('#gvCp [data-libdel]').forEach(b=>b.onclick=()=>{ (sPlan.cpLib||[]).splice(+b.dataset.libdel,1); cpDirty=true; cpRender(); });
+  document.querySelectorAll('#gvCp [data-ms]').forEach(b=>b.onclick=()=>{ const k=b.dataset.ms; if(cpMsSel.has(k)) cpMsSel.delete(k); else cpMsSel.add(k); cpRender(); });
+  const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
+  on('cpLibXlsx',cpLibXlsx);
+  on('cpLbAdd',()=>{ const p=$('cpLbP').value.trim(), ac=+$('cpLbAc').value, pl=$('cpLbPl').value.trim(), no=+$('cpLbNo').value;
+    if(!p||!(ac>0)){ toast('프로젝트 이름과 실적(일)을 넣어 주세요'); return; }
+    const g=(cpSafe()||{G:[]}).G.find(x=>x.no===no); (sPlan.cpLib=sPlan.cpLib||[]).push({no,name:g?g.name:'',p,plan:pl===''?null:+pl,act:ac,qty:$('cpLbQ').value.trim(),note:$('cpLbN').value.trim()}); cpDirty=true; cpRender(); });
+  on('cpMetaSave',async()=>{ cpSnapTake(null,cpSub==='why'?'원인 기록':'라이브러리'); const ok=await sSavePlan(); if(ok){ cpDirty=false; toast('저장했습니다'); } cpRender(); });
+  on('cpSnapNow',async()=>{ cpSnapTake(null,'직접 기록'); const ok=await sSavePlan(); if(ok){ cpDirty=false; toast('오늘 예측을 기록했습니다'); } cpRender(); }); }
 async function cpSave(){
   if(!cpPaste||!isEditor()) return; const prev=sPlan.cpx, nx={...cpPaste,saved:cpKst()}; sPlan.cpx=nx;
-  const ok=await sSavePlan();
+  cpSnapTake(null,'시트 저장'); const ok=await sSavePlan();
   if(!ok){ if(sPlan.cpx===nx) sPlan.cpx=prev; cpRender(); return; }
   cpShowPaste=false; cpPaste=null; sRenderAll(); cpRender(); toast('CP 일정관리 시트를 저장했습니다 — 실적비교·리포트가 이 기준으로 계산됩니다'); }
 async function cpSync(){
@@ -6145,7 +6296,8 @@ async function cpSync(){
   for(const x of DF){ const g=x.g, cur=sAct[x.id]||{}, ac={s:g.as,f:g.af||'',pct:g.af?100:(cur.f?'':(cur.pct==null?'':cur.pct)),note:`CP 일정관리 시트 No.${g.no}`};
     try{ const r=await kApi('sched-actual',{id:x.id,...ac,what:'CP 시트 반영'}); sAct[x.id]={s:ac.s,f:ac.f||null,pct:ac.pct===''?null:+ac.pct,note:ac.note,at:r.at}; sHist[x.id]=(sHist[x.id]||0)+1; n++; }
     catch(e){ toast(`${x.id} 반영 실패: ${kErr(e)}`); break; } }
-  sRenderAll(); cpRender(); if(n) toast(`공정표 실적 ${n}건을 CP 시트 기준으로 맞췄습니다 — 예상 화입 ${sMD(sCalc.fin)}`); }
+  sRenderAll(); if(n){ cpSnapTake(null,'공정표 반영'); await sSavePlan(); }
+  cpRender(); if(n) toast(`공정표 실적 ${n}건을 CP 시트 기준으로 맞췄습니다 — 예상 화입 ${sMD(sCalc.fin)}`); }
 function cpXlsx(){
   const C=cpSafe(); if(!C) return; const B=xBook(), S=B.S, H=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1,w:1}), T=S({b:1,sz:14}), N=S({sz:9,c:'868E96'}), Cc=S({bd:1}), Cw=S({bd:1,w:1,v:'top'}), Cm=S({bd:1,b:1,f:'F1F3F5'}), Cf=S({bd:1,c:'1C7ED6'}), t=rToday();
   const rows=[[{v:'G2R2 고로본체 S/D Critical Path 일정 관리',s:T}],[{v:`기준 화입 ${C.base} → CP 기준 예상 ${C.fire} (${cpDd(C.D)})${C.fireX?` · 시트 예정 ${C.fireX}`:''} · 출력 ${t} · 실적 칸에서 ${t} 이후 날짜는 예정`,s:N}],
@@ -6863,7 +7015,7 @@ $('simAct').onchange=sSim; $('simDays').onchange=sSim;
 $('sShare').onclick=async()=>{ const text=$('sBrief').textContent;
   if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text); toast('복사했습니다 — 카톡에 붙여넣으세요'); }catch(e){ toast('복사 실패 — 길게 눌러 복사하세요'); } };
-document.querySelectorAll('#gSeg [data-gv]').forEach(b=>b.onclick=()=>{ sGv=b.dataset.gv; sGanttView(); setHash(); });
+document.querySelectorAll('#gSeg [data-gv]').forEach(b=>b.onclick=()=>{ if(cpDirty&&sGv==='cp'&&b.dataset.gv!=='cp'&&!confirm('CP 일정에서 저장 안 한 원인·라이브러리 변경이 있습니다. 저장하지 않고 나갈까요?')) return; sGv=b.dataset.gv; sGanttView(); setHash(); });
 document.querySelectorAll('#gZoom [data-z]').forEach(b=>b.onclick=()=>{ sZoom=+b.dataset.z; document.querySelectorAll('#gZoom [data-z]').forEach(x=>x.classList.toggle('on',x===b)); sGantt(); });
 $('gCritOnly').onchange=()=>{ sCritOnly=$('gCritOnly').checked; sGantt(); };
 $('gActual').onclick=()=>{ sActMode=!sActMode; sAXtry=0; sGantt(); sGScrollNow(); };
