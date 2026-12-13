@@ -17,7 +17,9 @@ description: 이 프로젝트에서 새 에이전트(.claude/agents/*.md)나 새
 4. **공식 문서 교차검증**: WebFetch로 해당 문서를 다시 확인하고, 아래 표의 항목이 최신 사양과 맞는지 점검한다.
    - 에이전트: https://code.claude.com/docs/en/sub-agents
    - 스킬: https://code.claude.com/docs/en/skills
-   - CLAUDE.md/메모리: https://code.claude.com/docs/en/memory
+   - CLAUDE.md/메모리/rules: https://code.claude.com/docs/en/memory
+   - 훅: https://code.claude.com/docs/en/hooks · 설정·권한: https://code.claude.com/docs/en/settings, https://code.claude.com/docs/en/permissions
+   - 변경 이력: https://code.claude.com/docs/en/changelog (아래 표의 "버전" 표시 기능은 설치 버전이 그 이상이어야 동작 — `claude --version`)
 5. 결과를 사용자에게 보고할 때 이 체크리스트 표를 함께 제시한다 (✅/⚠️/❌).
 
 ## 에이전트 체크리스트 (`.claude/agents/{name}.md`)
@@ -25,12 +27,18 @@ description: 이 프로젝트에서 새 에이전트(.claude/agents/*.md)나 새
 | 항목 | 기준 |
 |---|---|
 | 위치 | `.claude/agents/{name}.md` (프로젝트) 또는 `~/.claude/agents/{name}.md` (전역) |
-| `name` | 소문자+하이픈만, `:` 금지, 이 폴더 안에서 고유. **파일명이 name과 같아야 할 필요는 없음**(공식 문서 확정 — 하네스북 설명보다 최신) |
-| `description` | 오케스트레이터/메인세션이 언제 위임할지 판단하는 근거 — 무엇을/어떤 기준으로/언제 3요소 포함 |
-| `tools` | 필요한 도구만 나열(쉼표+공백 구분). 생략하면 전체 상속 — 도구 15개 이내 권장(하네스북: 많을수록 정확도 하락) |
-| `model` | 명시 권장(재현성). 생략시 `inherit` |
+| `name` | 필수. 공식 스펙: `:` 금지, `-`로 시작 금지, 256자 이내. 이 프로젝트 관례: 소문자+하이픈만, 폴더 안에서 고유. **파일명이 name과 같아야 할 필요는 없음** |
+| `description` | 필수. 메인세션이 언제 위임할지 판단하는 근거 — 무엇을/어떤 기준으로/언제 3요소 포함 |
+| `tools` / `disallowedTools` | 필요한 도구만 나열(쉼표 문자열 또는 YAML 리스트). 생략하면 전체 상속 — 도구 15개 이내 권장(하네스북: 많을수록 정확도 하락). 상속은 두되 일부만 빼려면 `disallowedTools` |
+| `model` | 명시 권장(재현성). 값: `sonnet`/`opus`/`haiku`/`fable`/전체 모델 ID/`inherit`(생략시 기본) |
+| `effort` | 선택. `low`/`medium`/`high`/`xhigh`/`max` — 감사·검증처럼 꼼꼼해야 하면 높게 |
+| `permissionMode` | 선택. `default`/`acceptEdits`/`auto`/`dontAsk`/`bypassPermissions`/`plan`. **`bypassPermissions`는 쓰지 않는다**(안전 원칙) |
+| `memory` | 선택. `user`/`project`/`local` — 에이전트가 세션을 넘어 배운 것을 쌓아야 할 때만(예: 반복 감사에서 자주 나는 드리프트) |
+| `skills` | 선택. 에이전트 시작 시 미리 불러올 스킬 이름 목록 |
+| `isolation` | 선택. `worktree` — 코드를 고치는 에이전트를 별도 작업 트리에서 돌릴 때 |
+| 기타 | `maxTurns`, `background`, `color`(`red`/`blue`/`green`/`yellow`/`purple`/`orange`/`pink`/`cyan`), `hooks`, `mcpServers`, `initialPrompt`, `omitClaudeMd`(v2.1.271+), `autoCompactWindow`(v2.1.296+). 필드명은 camelCase, **모르는 필드는 경고 없이 무시**되므로 오타 주의 |
 | 본문 | 시스템 프롬프트. 최소 "핵심 역할"+"작업 원칙"+"품질 자체 검증"은 포함. 팀모드 아니면 "팀 통신 프로토콜" 생략 가능 |
-| 금지 | `type:` 필드는 공식 스펙에 없음(문서화용으로만, 굳이 안 넣어도 됨) |
+| 금지 | `type:` 필드는 공식 스펙에 없음(무시됨) |
 
 ## 스킬 체크리스트 (`.claude/skills/{name}/SKILL.md`)
 
@@ -38,11 +46,33 @@ description: 이 프로젝트에서 새 에이전트(.claude/agents/*.md)나 새
 |---|---|
 | 위치 | 반드시 **폴더 안에 대문자 `SKILL.md`**. 단일 파일(`skills/이름.md`)로 만들면 인식 자체가 안 됨 |
 | `name` | 선택 필드. 있으면 목록에 표시되는 이름일 뿐이고, **호출 명령어(`/이름`)는 항상 폴더명에서 온다**(에이전트의 `name`과 역할이 다름 — 에이전트는 필수+식별자, 스킬은 선택+표시용) |
-| `description` | 동사(뭘 하는지) → 트리거 상황(사용자가 실제 쓸 표현) → 경계조건(이 스킬이 아닌 경우) 3단계로. 250자 내외, 250자든 1536자든 첫 문장에 핵심 넣기 |
+| `description` | 동사(뭘 하는지) → 트리거 상황(사용자가 실제 쓸 표현) → 경계조건(이 스킬이 아닌 경우) 3단계로. 첫 문장에 핵심. `description`+`when_to_use` 합쳐 1,536자에서 잘림 |
+| `when_to_use` | 선택(밑줄 표기). 트리거 표현이 길면 description에서 떼어 여기로 |
 | 본문 | 500줄 넘으면 `references/`, `workflows/`로 분리(Progressive Disclosure). Why-First — 이유 없는 명령 나열 지양 |
-| `allowed-tools` | 필요시만. 공식 스펙상 공백/쉼표 구분 문자열 또는 YAML 리스트 다 허용(하네스북은 공백만이라 했는데 최신 공식문서 기준으론 더 유연함) |
+| `allowed-tools` / `disallowed-tools` | 필요시만. 공백/쉼표 문자열 또는 YAML 리스트 |
 | `disable-model-invocation` | 부작용 있는 작업(발송·삭제 등)이면 `true`로 — 사용자가 직접 `/이름`으로만 호출 |
+| `user-invocable` | `false`면 `/` 메뉴에서 숨김(모델만 자동 호출하는 배경지식형 스킬) |
+| `argument-hint` / `arguments` | 인자를 받으면 표시. 본문에서 `$ARGUMENTS`, `$0`·`$1`, `$이름`으로 받음 |
+| `context: fork` + `agent` | 스킬을 별도 서브에이전트 컨텍스트에서 실행(예: `audit` → `auditor`). 결과만 돌아와 메인 컨텍스트가 깨끗함 |
+| `paths` | 특정 파일 경로를 다룰 때만 자동 활성화(글롭) |
+| `model` / `effort` / `shell` | 선택. `shell: powershell`이면 `!` 명령을 PowerShell로 실행 |
+| 동적 컨텍스트 | 본문에 `` !`명령` `` 을 쓰면 스킬 로드 시 실행 결과가 들어감. 실패하면 스킬이 중단되므로 `|| true` 붙이기 |
+| 변수 | `${CLAUDE_SKILL_DIR}`(스킬 폴더), `${CLAUDE_PROJECT_DIR}`, `${CLAUDE_SESSION_ID}` — 경로를 하드코딩하지 않기 |
 | 금지 | CLAUDE.md에 있는 내용(에이전트/스킬 목록, 디렉토리 구조)을 스킬 본문에 다시 베끼지 않기 — 링크로 가리키기 |
+
+## 스킬·에이전트가 아닌 게 맞을 때 — rules / 훅 / 권한
+
+만들려는 것이 "절차"나 "역할"이 아니라 **항상 지켜야 할 규칙**이면 스킬이 아니다(스킬은 호출될 때만 로드된다).
+
+| 필요한 것 | 쓸 곳 | 기준 |
+|---|---|---|
+| 모든 프로젝트에 항상 적용될 규칙 | `~/.claude/rules/*.md` | frontmatter 없이 두면 세션 시작 시 항상 로드 |
+| 이 프로젝트·특정 경로에서만 적용될 규칙 | `.claude/rules/*.md` | 경로 한정이면 frontmatter `paths:`(YAML 리스트 또는 쉼표 문자열, 글롭) — 그 파일을 다룰 때만 로드 |
+| 모델이 "잊어도" 반드시 막아야 하는 것 | `settings.json`의 `permissions.deny`/`ask` | 결정론적. 평가 순서 deny → ask → allow, deny가 항상 이김. 규칙 예: `Read(**/.env)`, `Bash(git push *)` |
+| 특정 시점에 자동으로 돌아야 하는 동작 | `settings.json`의 `hooks` | 이벤트(`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop` 등) → `matcher` → `{"type":"command", ...}`. PreToolUse에서 exit 2면 차단 |
+
+하네스북 1-3절(바깥은 결정론적으로)과 같은 취지: "꼭 지켜야 하는데 지시문으로만 적어둔 것"은 권한·훅으로 옮길 후보다.
+설정 파일 우선순위: managed > CLI > `.claude/settings.local.json` > `.claude/settings.json` > `~/.claude/settings.json` (권한 목록은 합쳐짐).
 
 ## 스킬 내부 세분화 — `workflows/`·`references/` (Progressive Disclosure)
 
