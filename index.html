@@ -759,6 +759,19 @@ body.fp-noscroll{overflow:hidden}.fp-gg{transition:none}
 .cp-savebar{position:sticky;top:6px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff3bf;border:1px solid #ffe066;border-radius:10px;padding:6px 10px;margin-top:8px;font-size:.74rem;font-weight:800}
 .cp-svg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 4px;margin-top:6px}
 .cp-svg svg{width:100%;height:auto;display:block}
+.ll-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ll-cp{border:1px solid #a5d8ff;background:#f3f9ff;border-radius:10px;padding:8px 10px;font-size:.78rem;line-height:1.6;margin:6px 0}
+.ll-wx{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0;font-size:.7rem;text-align:center}
+.ll-wx div{background:#f8f9fa;border-radius:8px;padding:4px 0;line-height:1.35}.ll-wx b{display:block;font-size:.95rem}
+.ll-is{border:1px solid #dee2e6;border-radius:10px;padding:8px;margin:6px 0;background:#fff}
+.ll-is .g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.ll-is textarea,.ll-feel{width:100%;min-height:52px;font-size:.78rem;border:1px solid #dee2e6;border-radius:8px;padding:6px;box-sizing:border-box;font-family:inherit}
+.ll-is label{font-size:.68rem;color:var(--steel);font-weight:700}
+.ll-mood{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ll-mood button{border:1px solid #dee2e6;background:#fff;border-radius:10px;padding:4px 10px;font-size:.78rem}
+.ll-mood button.on{border-color:#1c7ed6;background:#e7f5ff;font-weight:800}
+.ll-sec{font-size:.8rem;font-weight:800;margin:12px 0 4px}
+.ll-tb{width:100%;border-collapse:collapse;font-size:.72rem}.ll-tb td,.ll-tb th{border-bottom:1px solid #f1f3f5;padding:3px 4px;text-align:left;vertical-align:top}.ll-tb th{color:var(--steel);font-weight:700}
+.ll-night{background:#2f3a4a;color:#fff;border-radius:6px;padding:0 6px;font-size:.66rem;font-weight:800}
 .cp-now{border:1px solid #a5d8ff;background:#f3f9ff;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:.76rem;line-height:1.6}
 .cp-ed{background:#fffbea;border:1px solid #ffe066;border-radius:8px;padding:6px 8px;margin-top:6px}
 .cp-ed input[type=date]{width:140px;display:inline-block}
@@ -1741,6 +1754,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <!-- v6.22.0: 부관리자 활동 모니터링 (관리자만) -->
 <div class="pg" id="pgSubMon"><div id="smBox"></div></div>
 <div class="pg" id="pgManA"><div id="maBox"></div></div>
+<div class="pg" id="pgLL"><div id="llBox"></div></div>
 </main>
 <div class="sa-bg" id="saBox"><div class="sa-card" id="saCard"></div></div>
 
@@ -1907,7 +1921,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.47.0',
+  version : '6.48.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4811,6 +4825,9 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.48.0',d:'12/14',items:[
+    ['📓','Lessons Learned','현장 › 📓 Lessons Learned(총괄 관리자 전용): 날짜별로 이슈를 분류·계획 vs 실제·CP 영향·원인·대응·다음엔으로 적고, 마음 날씨·느낀 점을 남깁니다. 감정 기록이라 관리자 외에는 서버에서도 읽을 수 없습니다'],
+    ['📥','교훈 엑셀','📥 출력: 목차·교훈 총괄 + 날짜별 시트(D+n (날짜 요일)) — 맨 위 크리티컬 패스 위치, 광양 금호동 시간별 날씨, 업체별 출력인원, 공정 Class별 작업, 야간·철야 작업 분리, 사진 칸, 그날 회의록']]},
   {v:'6.47.0',d:'12/14',items:[
     ['🎯','간트도 CP 기준','간트·⚡ Actual 공정·주간 공정·실적비교가 모두 CP 일정관리 시트 실적으로 계산됩니다. 시트에 연결된 공정은 일일작업 작업명으로 착수·완료를 자동 판정하지 않습니다(잔선 발파가 12/8에 끝난 것으로 잘못 잡혀 15일 단축으로 나오던 문제 수정)'],
     ['✎','CP 실적 바로 입력','CP 일정 › 액티비티를 펼치면 세부 작업별 착수·완료 날짜와 🎯 목표 완료일을 바로 넣을 수 있습니다. 목표를 넣으면 \'목표 반영 시\' 화입을 따로 보여 줍니다'],
@@ -9601,9 +9618,200 @@ function maExcel(){
   const fn=`G2R2_출력인원분석_${dPlus(maFrom)}~${dPlus(maTo)}.xlsx`; B.save(fn); toast('엑셀을 만들었습니다');
 }
 
-const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgE:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgManA:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
+/* v6.48 📓 Lessons Learned(교훈 등록부, AAR) — 총괄 관리자 전용(서버 lessons: 읽기·쓰기 모두 owner)
+ * 날짜당 {mood,feel,issues:[{cat,t,pa,cp,ca,ac,nx,ph}]}. 자동: D+n·CP 위치·날씨(시간별)·Class별 작업·업체 출력인원·야간/철야·회의록 */
+const LL_CAT=['공정·공법','안전','품질','협력사·인력','장비·자재','설계·기술','발주처·소통','의사결정','기타'];
+const LL_MOOD=[[5,'☀','아주 좋음'],[4,'🌤','좋음'],[3,'⛅','보통'],[2,'🌧','힘듦'],[1,'⛈','아주 힘듦']];
+const LL_GEO={lat:34.92,lon:127.74,nm:'광양 금호동'}; // 광양제철소(금호동) 부근 좌표
+let llData=null, llAt={}, llErr='', llDay='', llCur=null, llDirty=false, llWx={}, llBusy=false;
+const llDays=()=>{ const t=rToday(), L=[]; for(let d=SD_DAY1; d<=t; d=sISO(sT(d)+sDAY)) L.push(d); return L; };
+const llLab=d=>`${dPlus(d)} (${d.slice(5).replace('-','/')} ${dWd(d)})`;
+const llEmpty=()=>({mood:0,feel:'',issues:[]});
+async function llLoad(){ try{ const r=await kApi('lessons'); llData={}; llAt={}; (r.items||[]).forEach(x=>{ llData[x.day]=x.data; llAt[x.day]=x.at; }); llErr=''; }
+  catch(e){ llErr=kErr(e); llData=null; } }
+// 그날 CP 위치: 그날 저장된 예측 기록(cpSnap)이 있으면 그것, 없으면 지금 CP 시트 실적으로 그날을 다시 계산
+function llCP(d){ const X=sPlan&&sPlan.cpx; if(!X||!X.G) return null; let C=null; try{ C=cpCalc(X,d); }catch(e){ return null; }
+  const sn=(sPlan.cpSnap||[]).find(x=>x.d===d), base=sPlan.base.fire||S_FIRE;
+  if(sn){ const g=C.G.find(x=>x.no===sn.cur)||C.cur; return {src:'그날 저장된 예측 기록',g,D:sn.D,fire:sn.fire,base,C}; }
+  return {src:'현재 CP 시트 실적으로 재구성',g:C.cur,D:C.D,fire:C.fire,base,C}; }
+function llCPtxt(P){ if(!P) return 'CP 일정관리 시트가 없습니다';
+  const g=P.g, nx=P.C.G.find(x=>(x.st==='plan'||x.st==='late')&&x!==g);
+  return `${g?`No.${g.no} ${g.name} — ${g.st==='done'?`${sMD(g.af)} 완료(계획 ${sMD(g.pf)})`:`${sMD(g.as)} 착수(계획 ${sMD(g.ps)}~${sMD(g.pf)})`}`:'CP 착수 전'}${nx?` · 다음 No.${nx.no} ${nx.name}`:''} · ${cpDd(P.D)} · 예상 화입 ${sMD(P.fire)}(기준 ${sMD(P.base)})`; }
+// 날씨: Open-Meteo 과거 예보 자료(시간별) — 기상청 관측값이 아님을 표시
+const LL_WMO=c=>c===0?['☀','맑음']:c===1?['🌤','대체로 맑음']:c===2?['⛅','구름 조금']:c===3?['☁','흐림']:c<=48?['🌫','안개']:c<=57?['🌦','이슬비']:c<=67?['🌧','비']:c<=77?['❄','눈']:c<=82?['🌦','소나기']:c<=86?['🌨','소낙눈']:['⛈','뇌우'];
+async function llWxGet(from,to){ const need=llDays().filter(d=>d>=from&&d<=to&&!llWx[d]); if(!need.length) return;
+  const u=`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=${LL_GEO.lat}&longitude=${LL_GEO.lon}&start_date=${need[0]}&end_date=${need[need.length-1]}&hourly=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul`;
+  const r=await fetch(u); if(!r.ok) throw new Error('weather_'+r.status); const j=await r.json(), H=j.hourly||{};
+  (H.time||[]).forEach((t,i)=>{ const d=t.slice(0,10), h=+t.slice(11,13); const o=llWx[d]=llWx[d]||{h:[]};
+    o.h[h]={t:H.temperature_2m[i],p:H.precipitation[i],c:H.weather_code[i],w:H.wind_speed_10m[i],rh:H.relative_humidity_2m[i]}; }); }
+function llWxSum(d){ const o=llWx[d]; if(!o) return null; const h=o.h.filter(Boolean); if(!h.length) return null;
+  const T=h.map(x=>x.t), P=h.reduce((a,x)=>a+(x.p||0),0), W=Math.max(...h.map(x=>x.w||0)), c=h.map(x=>x.c).sort((a,b)=>b-a)[0];
+  return {lo:Math.min(...T),hi:Math.max(...T),p:Math.round(P*10)/10,w:Math.round(W*10)/10,c}; }
+// 그날 작업: Class별(주간) · 야간/철야 분리 · 업체 출력인원
+function llWork(d){ const an=vsRecs&&vsRecs[d]; if(!an) return null;
+  const P=(an.people||[]).filter(p=>p&&p.company&&!/합\s*계/.test(p.company)).map(p=>({co:String(p.company).trim(),k:maKey(p.company),day:maNum(p.day),night:maNum(p.night),over:maNum(p.overnight)}));
+  const pOf=c=>{ const k=maKey(c); return k?P.find(p=>p.k===k||(k.length>=2&&p.k.length>=2&&(p.k.includes(k)||k.includes(p.k)))):null; };
+  const seen=new Set(), T=[]; (an.today||[]).forEach(x=>{ if(!x||!x.task) return; const k=maKey(x.company)+'|'+String(x.task).trim(); if(seen.has(k)) return; seen.add(k); T.push(x); });
+  const isN=x=>/야간|철야/.test(String(x.shift||'')+' '+String(x.task||'')), shN=x=>(String(x.shift||'')+' '+x.task).match(/철야/)?'철야':'야간';
+  const cl=x=>{ const c=String(taskCls(x)||'').trim(); return c&&CLASS_NAMES[c]?c:'9999'; }, cn=c=>c==='9999'?'기타(Class 없음)':`${c} ${CLASS_NAMES[c]}`;
+  const G={}; T.filter(x=>!isN(x)).forEach(x=>{ (G[cl(x)]=G[cl(x)]||[]).push(x); });
+  const cls=Object.keys(G).sort().map(c=>({c,nm:cn(c),L:G[c],co:[...new Set(G[c].map(x=>String(x.company||'').trim()||'업체 미기재'))]}));
+  const N=T.filter(isN).map(x=>({...x,sh:shN(x),cn:cn(cl(x))}));
+  const nCo=P.filter(p=>(p.night||p.over)&&!N.some(x=>pOf(x.company)===p));
+  const tot=P.reduce((a,p)=>({day:a.day+p.day,night:a.night+p.night,over:a.over+p.over}),{day:0,night:0,over:0});
+  return {P,pOf,cls,N,nCo,tot,notes:String(an.notes||'').trim(),n:T.length}; }
+const llCoTxt=(W,c,sh)=>{ const p=W.pOf(c); if(!p) return ''; const n=sh==='철야'?p.over:sh==='야간'?p.night:p.day; return n?`${n}명`:''; };
+function llMtgs(d){ return (mtgList||[]).filter(x=>x.day===d).sort((a,b)=>({cp:0,safety:1}[a.kind]??2)-({cp:0,safety:1}[b.kind]??2)); }
+
+async function llRender(){
+  const box=$('llBox'); if(!box) return;
+  if(!isOwner()){ box.innerHTML='<div class="k-empty">Lessons Learned는 총괄 관리자만 보고 쓸 수 있습니다.</div>'; return; }
+  if(!llData&&!llErr){ box.innerHTML='<div class="k-empty">교훈 기록·일일작업·회의록을 불러오는 중…</div>';
+    await Promise.all([llLoad(), sLoad().catch(()=>{}), vsRecs?null:vsLoad().catch(()=>{}), mtgLoadList().catch(()=>{})]); }
+  if(!llData){ box.innerHTML=`<div class="k-empty">불러오지 못했습니다: ${esc(llErr||'')} <button class="mini-btn" id="llRe">다시</button></div>`; $('llRe').onclick=()=>{ llErr=''; llRender(); }; return; }
+  const days=llDays(); if(!llDay||!days.includes(llDay)) llDay=days[days.length-1];
+  if(!llCur||llCur._d!==llDay){ llCur={...llEmpty(),...JSON.parse(JSON.stringify(llData[llDay]||{})),_d:llDay}; llDirty=false; }
+  const d=llDay, X=llCur, P=llCP(d), W=llWork(d), M=llMtgs(d), i0=days.indexOf(d);
+  const opt=days.map(x=>`<option value="${x}" ${x===d?'selected':''}>${llLab(x)}${llData[x]?` ✓ ${(llData[x].issues||[]).length}건`:''}</option>`).join('');
+  const nDone=days.filter(x=>llData[x]).length;
+  let h=`<div class="card"><div class="sec-t">📓 Lessons Learned <small style="font-weight:600;color:var(--steel);font-size:.7rem">교훈 등록부(AAR) · 총괄 관리자만 보고 씀 · 기록 ${nDone}/${days.length}일</small></div>
+    <div class="ll-top"><button class="mini-btn" id="llPrev" ${i0>0?'':'disabled'}>◀</button><select class="f-input" id="llSel" style="flex:1;min-width:180px">${opt}</select><button class="mini-btn" id="llNext" ${i0<days.length-1?'':'disabled'}>▶</button><button class="mini-btn" id="llToday">오늘</button></div>
+    <div class="ll-top"><span style="font-size:.72rem;color:var(--steel)">엑셀 출력</span><input type="date" class="f-input" id="llFrom" value="${SD_DAY1}" style="width:140px"> ~ <input type="date" class="f-input" id="llTo" value="${days[days.length-1]}" style="width:140px"><button class="mini-btn" id="llX" style="font-weight:800">📥 출력</button></div></div>`;
+  h+=`<div class="card"><div style="font-size:1.05rem;font-weight:900">${llLab(d)}</div>
+    <div class="ll-cp"><b>📍 크리티컬 패스 위치</b> ${esc(llCPtxt(P))}${P?`<br><small style="color:var(--steel)">${P.src}</small>`:''}</div>`;
+  const S=llWxSum(d);
+  h+=`<div class="ll-sec">🌤 날씨 · ${LL_GEO.nm} ${S?`<small style="font-weight:600;color:var(--steel)">${LL_WMO(S.c)[1]} · ${S.lo}~${S.hi}℃ · 강수 ${S.p}mm · 최대풍속 ${S.w}m/s</small>`:''}</div>`
+    +(llWx[d]?`<div class="ll-wx">${[0,3,6,9,12,15,18,21].map(k=>{ const o=llWx[d].h[k]; return o?`<div>${String(k).padStart(2,'0')}시<b>${LL_WMO(o.c)[0]}</b>${Math.round(o.t)}℃${o.p?`<br>${o.p}mm`:''}</div>`:'<div>—</div>'; }).join('')}</div>`:'<div class="paste-hint" id="llWxMsg">날씨를 불러오는 중…</div>');
+  h+=`<div class="ll-sec">📝 오늘의 이슈·교훈 <small style="font-weight:600;color:var(--steel)">무슨 일 → 계획 vs 실제 → CP 영향 → 원인 → 대응 → 다음엔</small></div>`
+    +(X.issues||[]).map((it,k)=>`<div class="ll-is" data-k="${k}"><div class="ll-top" style="margin:0"><b>#${k+1}</b><select class="f-input" data-f="cat" style="width:130px">${LL_CAT.map(c=>`<option ${it.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+        <input class="f-input" data-f="t" placeholder="무슨 일 (한 줄)" value="${esc(it.t||'')}" style="flex:1;min-width:160px"><span style="font-size:.7rem">CP 영향</span><input class="f-input" type="number" data-f="cp" placeholder="일" value="${it.cp??''}" style="width:64px" title="− 단축 · + 지연 (일)"><button class="mini-btn" data-del="${k}">삭제</button></div>
+      <div class="g2"><div><label>계획 vs 실제</label><textarea data-f="pa">${esc(it.pa||'')}</textarea></div><div><label>원인</label><textarea data-f="ca">${esc(it.ca||'')}</textarea></div>
+        <div><label>대응(한 일)</label><textarea data-f="ac">${esc(it.ac||'')}</textarea></div><div><label>다음 프로젝트에선</label><textarea data-f="nx">${esc(it.nx||'')}</textarea></div></div>
+      <div style="margin-top:4px"><label>사진</label> <input class="f-input" data-f="ph" placeholder="사진 번호·설명 (엑셀에 나중에 붙임)" value="${esc(it.ph||'')}" style="width:60%"></div></div>`).join('')
+    +`<button class="mini-btn" id="llAdd">＋ 이슈 추가</button>`;
+  h+=`<div class="ll-sec">💭 마음 날씨 · 느낀 점</div><div class="ll-mood">${LL_MOOD.map(([v,i,t])=>`<button data-mood="${v}" class="${X.mood===v?'on':''}">${i} ${t}</button>`).join('')}</div>
+    <textarea class="ll-feel" id="llFeel" placeholder="오늘 느낀 점, 감정, 스스로에게 남길 말">${esc(X.feel||'')}</textarea>
+    <div class="ll-top" style="margin-top:8px"><button class="btn" id="llSave" style="font-weight:800">서버에 저장</button><span id="llSt" style="font-size:.72rem;color:var(--steel)">${llDirty?'저장 안 한 변경이 있습니다':llAt[d]?`저장됨 ${esc(llAt[d])}`:'아직 기록 없음'}</span></div></div>`;
+  // 자동 수집(읽기 전용)
+  h+=`<div class="card"><div class="sec-t" style="font-size:.85rem">🤖 자동 수집 <small style="font-weight:600;color:var(--steel);font-size:.68rem">일일작업 표·출력인원·회의록 — 엑셀에 함께 들어갑니다</small></div>`;
+  if(!W) h+='<div class="paste-hint">이 날 일일작업 자료가 없습니다</div>';
+  else { h+=`<div class="ll-sec">👷 업체별 출력인원 <small style="font-weight:600;color:var(--steel)">주간 ${W.tot.day} · 야간 ${W.tot.night} · 철야 ${W.tot.over}명</small></div><table class="ll-tb"><tr><th>업체</th><th>주간</th><th>야간</th><th>철야</th></tr>${W.P.map(p=>`<tr><td>${esc(p.co)}</td><td>${p.day||''}</td><td>${p.night||''}</td><td>${p.over||''}</td></tr>`).join('')}</table>`;
+    h+=`<div class="ll-sec">🏗 공정 Class별 작업(주간) · ${W.cls.reduce((a,c)=>a+c.L.length,0)}건</div>`+W.cls.map(c=>`<div style="font-size:.74rem;font-weight:800;margin-top:6px">${esc(c.nm)} <small style="color:var(--steel)">${c.L.length}건 · ${c.co.map(x=>`${esc(x)}${llCoTxt(W,x)?` ${llCoTxt(W,x)}`:''}`).join(', ')}</small></div><table class="ll-tb">${c.L.map(x=>`<tr><td style="width:24%">${esc(x.company||'')}</td><td>${esc(x.task)}</td><td style="width:14%">${esc(x.progress||'')}</td></tr>`).join('')}</table>`).join('');
+    h+=`<div class="ll-sec">🌙 야간·철야 작업 (분리)</div>`+(W.N.length||W.nCo.length?`<table class="ll-tb">${W.N.map(x=>`<tr><td style="width:12%"><span class="ll-night">${x.sh}</span></td><td style="width:24%">${esc(x.company||'')} ${llCoTxt(W,x.company,x.sh)}</td><td>${esc(x.task)}</td></tr>`).join('')}${W.nCo.map(p=>`<tr><td><span class="ll-night">인원</span></td><td>${esc(p.co)}</td><td>야간 ${p.night}명 · 철야 ${p.over}명 — 작업 지정 없음(인원표만)</td></tr>`).join('')}</table>`:'<div class="paste-hint">야간·철야 작업 없음</div>')
+      +(W.notes?`<div class="paste-hint" style="white-space:pre-wrap">${esc(W.notes)}</div>`:''); }
+  h+=`<div class="ll-sec">🗂 회의록</div>`+(M.length?M.map(m=>`<div style="font-size:.74rem">· ${esc(mtgName(m))} <small style="color:var(--steel)">${esc(m.updated_at||'')}</small></div>`).join(''):'<div class="paste-hint">이 날 회의록 없음</div>')+'</div>';
+  box.innerHTML=h;
+  const go=n=>{ if(llDirty&&!confirm('저장 안 한 변경이 있습니다. 버리고 이동할까요?')) { $('llSel').value=llDay; return; } llDay=n; llCur=null; llRender(); };
+  $('llSel').onchange=e=>go(e.target.value); $('llPrev').onclick=()=>go(days[i0-1]); $('llNext').onclick=()=>go(days[i0+1]); $('llToday').onclick=()=>go(days[days.length-1]);
+  const dirty=()=>{ llDirty=true; $('llSt').textContent='저장 안 한 변경이 있습니다'; };
+  box.querySelectorAll('.ll-is').forEach(el=>{ const it=X.issues[+el.dataset.k];
+    el.querySelectorAll('[data-f]').forEach(f=>f.oninput=f.onchange=()=>{ const k=f.dataset.f; it[k]=k==='cp'?(f.value===''?'':+f.value):f.value; dirty(); }); });
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ X.issues.splice(+b.dataset.del,1); llDirty=true; llRender(); });
+  $('llAdd').onclick=()=>{ X.issues.push({cat:LL_CAT[0],t:'',pa:'',cp:'',ca:'',ac:'',nx:'',ph:''}); llDirty=true; llRender(); };
+  box.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{ X.mood=X.mood===+b.dataset.mood?0:+b.dataset.mood; box.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('on',+x.dataset.mood===X.mood)); dirty(); });
+  $('llFeel').oninput=e=>{ X.feel=e.target.value; dirty(); };
+  $('llSave').onclick=async()=>{ const data={mood:X.mood||0,feel:X.feel||'',issues:(X.issues||[]).filter(i=>Object.entries(i).some(([k,v])=>k!=='cat'&&String(v??'').trim()))};
+    const empty=!data.mood&&!data.feel.trim()&&!data.issues.length;
+    try{ const r=await kApi('lessons',empty?{day:d,del:1}:{day:d,data}); if(empty){ delete llData[d]; delete llAt[d]; } else { llData[d]=data; llAt[d]=r.at; } llCur=null; llDirty=false; toast(empty?'빈 기록이라 지웠습니다':'저장했습니다'); llRender(); }
+    catch(e){ toast(kErr(e)); } };
+  $('llX').onclick=()=>llXlsx($('llFrom').value,$('llTo').value);
+  if(!llWx[d]) llWxGet(d,d).then(()=>{ if(llDay===d&&$('llWxMsg')) llRender(); }).catch(e=>{ const m=$('llWxMsg'); if(m) m.textContent='날씨를 불러오지 못했습니다('+e.message+')'; });
+}
+
+// 엑셀: 목차 · 교훈 총괄 · 날짜별 시트(D+n (MM-DD 요일)) — 날짜 시트는 A(라벨) + B~Y(24칸: 날씨 시간별) 격자에 병합으로 표를 얹음
+async function llXlsx(from,to){
+  if(llBusy) return; if(!from||!to||from>to){ toast('기간을 확인해 주세요'); return; }
+  if(llDirty){ toast('저장 안 한 변경은 엑셀에 들어가지 않습니다 — 먼저 저장해 주세요'); }
+  llBusy=true; toast('날씨·회의록을 모으는 중…');
+  try{
+    const days=llDays().filter(d=>d>=from&&d<=to);
+    let wxErr=''; try{ await llWxGet(from,to); }catch(e){ wxErr=e.message; }
+    const MT={}; for(const d of days) for(const m of llMtgs(d)){ try{ const it=await mtgGet(d,m.kind); if(it&&it.raw) (MT[d]=MT[d]||[]).push({nm:mtgName(m),raw:String(it.raw),at:it.updated_at||m.updated_at||''}); }catch(e){} }
+    const B=xBook(), S=B.S, col=B.col, t=rToday();
+    const Tt=S({b:1,sz:14}), Hd=S({b:1,f:'343A40',c:'FFFFFF',h:'center',bd:1,w:1}), Sec=S({b:1,sz:11,f:'E7F5FF',bd:1}), Cp=S({b:1,f:'F3F9FF',bd:1,w:1}),
+      C=S({bd:1,w:1,v:'top'}), Cc=S({bd:1,h:'center'}), Cn=S({bd:1,h:'center',c:'1C7ED6',b:1}), Cl=S({bd:1,h:'center',c:'E03131',b:1}), N=S({sz:9,c:'868E96',w:1}),
+      Ng=S({bd:1,f:'2F3A4A',c:'FFFFFF',b:1,h:'center'}), Ph=S({bd:1,h:'center',c:'ADB5BD'}), Cls=S({b:1,f:'F1F3F5',bd:1,w:1}), Mt=S({w:1,v:'top'});
+    const cpS=v=>v===''||v==null?Cc:+v<0?Cn:+v>0?Cl:Cc, moodT=v=>{ const m=LL_MOOD.find(x=>x[0]===v); return m?`${m[1]} ${m[2]}`:''; };
+    const est=(txt,w)=>Math.max(1,String(txt||'').split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/Math.max(4,w))),0)); // 줄 수 대략
+    // 1) 목차
+    const toc=[[{v:'G2R2 Lessons Learned — 목차',s:Tt}],[{v:`기간 ${from} ~ ${to} · 출력 ${t} · CP 위치: 그날 저장된 예측 기록이 있으면 그것, 없으면 현재 CP 시트 실적으로 그날을 다시 계산`,s:N}],
+      ['D-Day','날짜','요일','시트','CP 위치','CP 기준','예상 화입','이슈','CP 영향 합(일)','마음','날씨','출력(주간/야간/철야)','회의록'].map(v=>({v,s:Hd}))];
+    const all=[];
+    days.forEach(d=>{ const L=llData&&llData[d]||llEmpty(), P=llCP(d), W=llWork(d), Sx=llWxSum(d), cps=(L.issues||[]).map(i=>+i.cp).filter(n=>!isNaN(n)&&n!==0);
+      (L.issues||[]).forEach(i=>all.push({d,i,mood:L.mood}));
+      toc.push([{v:dPlus(d),s:Cc},{v:d,s:Cc},{v:dWd(d),s:Cc},{v:`${dPlus(d)} (${d.slice(5)} ${dWd(d)})`,s:C},{v:P&&P.g?`No.${P.g.no} ${P.g.name}`:'',s:C},{v:P?cpDd(P.D):'',s:P?cpS(P.D):Cc},{v:P?P.fire:'',s:Cc},
+        {v:(L.issues||[]).length||'',s:Cc},{v:cps.length?cps.reduce((a,b)=>a+b,0):'',s:cpS(cps.reduce((a,b)=>a+b,0))},{v:moodT(L.mood),s:Cc},{v:Sx?`${LL_WMO(Sx.c)[1]} ${Sx.lo}~${Sx.hi}℃${Sx.p?` ${Sx.p}mm`:''}`:'',s:C},
+        {v:W?`${W.tot.day}/${W.tot.night}/${W.tot.over}`:'',s:Cc},{v:(MT[d]||[]).map(m=>m.nm).join(', '),s:C}]); });
+    B.add('목차',toc,{cols:[7,11,5,20,30,10,11,6,9,11,22,16,24],fy:3});
+    // 2) 교훈 총괄
+    const sum=[[{v:'교훈 총괄 — 모든 날의 이슈',s:Tt}],[{v:'CP 영향: − 단축 · + 지연(일) · 분류·CP 영향으로 걸러 다음 프로젝트에 재사용',s:N}],
+      ['D-Day','날짜','분류','무슨 일','계획 vs 실제','CP 영향(일)','원인','대응','다음 프로젝트에선','사진','마음'].map(v=>({v,s:Hd}))];
+    all.forEach(({d,i,mood})=>sum.push([{v:dPlus(d),s:Cc},{v:`${d} ${dWd(d)}`,s:Cc},{v:i.cat||'',s:Cc},{v:i.t||'',s:C},{v:i.pa||'',s:C},{v:i.cp===''||i.cp==null?'':+i.cp,s:cpS(i.cp)},{v:i.ca||'',s:C},{v:i.ac||'',s:C},{v:i.nx||'',s:C},{v:i.ph||'',s:C},{v:moodT(mood),s:Cc}]));
+    if(!all.length) sum.push([{v:'아직 기록한 이슈가 없습니다',s:N}]);
+    B.add('교훈 총괄',sum,{cols:[7,14,12,30,30,9,28,28,32,14,10],fy:3});
+    // 3) 날짜별 시트
+    days.forEach(d=>{ const L=llData&&llData[d]||llEmpty(), P=llCP(d), W=llWork(d), wx=llWx[d], Sx=llWxSum(d);
+      const R=[], mg=[], ht={}; const row=(cells,h)=>{ if(h) ht[R.length]=h; R.push(cells); return R.length; };
+      const span=(r,a,b)=>mg.push(`${col(a)}${r}:${col(b)}${r}`);
+      // 한 줄 표: segs=[[시작칸,끝칸,값,스타일]…] (A=0, B~Y=1~24)
+      const line=(segs,h)=>{ const cells=Array(25).fill(null); segs.forEach(([a,b,v,s])=>{ for(let j=a;j<=b;j++) cells[j]={v:j===a?v:'',s}; }); const r=row(cells,h); segs.forEach(([a,b])=>{ if(b>a) span(r,a,b); }); return r; };
+      const full=(v,s,h)=>line([[0,24,v,s]],h);
+      full(`${dPlus(d)} (${d} ${dWd(d)}) · Lessons Learned`,Tt,24);
+      full(`📍 크리티컬 패스 위치: ${llCPtxt(P)}${P?`  [${P.src}]`:''}`,Cp,32);
+      row([]);
+      full(`🌤 날씨 · ${LL_GEO.nm}(${LL_GEO.lat}N ${LL_GEO.lon}E) 시간별${Sx?` — ${LL_WMO(Sx.c)[1]} · 기온 ${Sx.lo}~${Sx.hi}℃ · 강수 ${Sx.p}mm · 최대풍속 ${Sx.w}m/s`:''}`,Sec,20);
+      if(wx){ const hs=[...Array(24).keys()], g=(k,f)=>{ const o=wx.h[k]; return o?f(o):''; };
+        row([{v:'시각',s:Hd},...hs.map(k=>({v:`${String(k).padStart(2,'0')}시`,s:Hd}))]);
+        row([{v:'날씨',s:Cls},...hs.map(k=>({v:g(k,o=>LL_WMO(o.c)[1]),s:S({bd:1,h:'center',w:1,sz:8})}))],30);
+        row([{v:'기온(℃)',s:Cls},...hs.map(k=>({v:g(k,o=>o.t),s:Cc}))]);
+        row([{v:'강수(mm)',s:Cls},...hs.map(k=>({v:g(k,o=>o.p||''),s:Cc}))]);
+        row([{v:'풍속(m/s)',s:Cls},...hs.map(k=>({v:g(k,o=>o.w),s:Cc}))]);
+        row([{v:'습도(%)',s:Cls},...hs.map(k=>({v:g(k,o=>o.rh),s:Cc}))]);
+        full('출처: Open-Meteo 과거 예보 자료(격자 재분석) — 기상청 관측값이 아니므로 현장 체감과 다를 수 있음',N); }
+      else full(`날씨 자료를 받지 못했습니다${wxErr?`(${wxErr})`:''}`,N);
+      row([]);
+      full('📝 오늘의 이슈·교훈 (AAR)',Sec,20);
+      line([[0,0,'분류',Hd],[1,5,'무슨 일',Hd],[6,9,'계획 vs 실제',Hd],[10,10,'CP 영향(일)',Hd],[11,14,'원인',Hd],[15,18,'대응',Hd],[19,23,'다음 프로젝트에선',Hd],[24,24,'사진',Hd]],30);
+      (L.issues||[]).forEach((i,k)=>{ const h=Math.min(400,16*Math.max(est(i.t,5*5),est(i.pa,4*5),est(i.ca,4*5),est(i.ac,4*5),est(i.nx,5*5),2));
+        line([[0,0,`${k+1}. ${i.cat||''}`,C],[1,5,i.t||'',C],[6,9,i.pa||'',C],[10,10,i.cp===''||i.cp==null?'':+i.cp,cpS(i.cp)],[11,14,i.ca||'',C],[15,18,i.ac||'',C],[19,23,i.nx||'',C],[24,24,i.ph||'',C]],h); });
+      if(!(L.issues||[]).length) full('기록한 이슈 없음',N);
+      row([]);
+      full(`💭 마음 날씨: ${moodT(L.mood)||'—'}`,Sec,20);
+      full(L.feel||'',C,Math.min(400,16*Math.max(2,est(L.feel,130))));
+      row([]);
+      full('📷 사진 (이 칸에 붙여 넣으세요 — 이슈의 사진 번호와 맞춤)',Sec,20);
+      const pr=R.length+1; for(let k=0;k<12;k++) row([...Array(25)].map((_,j)=>({v:k===0&&j===0?'사진 1':k===0&&j===12?'사진 2':'',s:Ph})),20);
+      mg.push(`B${pr}:${col(11)}${pr+11}`,`${col(13)}${pr}:${col(24)}${pr+11}`);
+      row([]);
+      if(W){ full(`👷 업체별 출력인원 — 주간 ${W.tot.day} · 야간 ${W.tot.night} · 철야 ${W.tot.over}명 (일일작업 인원표)`,Sec,20);
+        line([[0,5,'업체',Hd],[6,8,'주간',Hd],[9,11,'야간',Hd],[12,14,'철야',Hd],[15,17,'계',Hd],[18,24,'그날 작업 Class',Hd]]);
+        W.P.forEach(p=>{ const cs=[...new Set(W.cls.filter(c=>c.co.some(x=>W.pOf(x)===p)).map(c=>c.nm))];
+          line([[0,5,p.co,C],[6,8,p.day||'',Cc],[9,11,p.night||'',Cc],[12,14,p.over||'',Cc],[15,17,p.day+p.night+p.over,Cc],[18,24,cs.join(', '),C]]); });
+        line([[0,5,'합계',Cls],[6,8,W.tot.day,Cls],[9,11,W.tot.night,Cls],[12,14,W.tot.over,Cls],[15,17,W.tot.day+W.tot.night+W.tot.over,Cls],[18,24,'',Cls]]);
+        row([]);
+        full(`🏗 공정 Class별 작업 (주간) — ${W.cls.reduce((a,c)=>a+c.L.length,0)}건 · 인원은 그 업체의 그날 주간 출력(업체 전체)`,Sec,20);
+        line([[0,0,'Class',Hd],[1,4,'업체 (주간 출력)',Hd],[5,15,'작업',Hd],[16,18,'장비',Hd],[19,21,'기간',Hd],[22,24,'진도',Hd]]);
+        W.cls.forEach(c=>c.L.forEach((x,k)=>{ const co=String(x.company||'').trim(), n=llCoTxt(W,co);
+          line([[0,0,k===0?c.nm:'',Cls],[1,4,`${co}${n?` (${n})`:''}`,C],[5,15,x.task,C],[16,18,x.equip&&x.equip!=='-'?x.equip:'',C],[19,21,x.period||'',C],[22,24,x.progress||'',Cc]],16*Math.max(1,est(x.task,60))); }));
+        row([]);
+        full('🌙 야간·철야 작업 (주간과 분리)',S({b:1,sz:11,f:'2F3A4A',c:'FFFFFF',bd:1}),20);
+        if(W.N.length||W.nCo.length){ line([[0,0,'구분',Hd],[1,4,'업체 (해당 근무 출력)',Hd],[5,17,'작업',Hd],[18,21,'Class',Hd],[22,24,'장비',Hd]]);
+          W.N.forEach(x=>{ const co=String(x.company||'').trim(), n=llCoTxt(W,co,x.sh); line([[0,0,x.sh,Ng],[1,4,`${co}${n?` (${n})`:''}`,C],[5,17,x.task,C],[18,21,x.cn,C],[22,24,x.equip&&x.equip!=='-'?x.equip:'',C]],16*Math.max(1,est(x.task,70))); });
+          W.nCo.forEach(p=>line([[0,0,'인원',Ng],[1,4,p.co,C],[5,17,`야간 ${p.night}명 · 철야 ${p.over}명 — 인원표에만 있고 작업 지정 없음`,C],[18,21,'',C],[22,24,'',C]])); }
+        else full('야간·철야 작업 없음',N);
+        if(W.notes) full(W.notes,Mt,16*Math.max(1,est(W.notes,130))); }
+      else full('이 날 일일작업 자료가 없습니다(출력인원·작업 없음)',N);
+      row([]);
+      full('🗂 회의록',Sec,20);
+      if(MT[d]) MT[d].forEach(m=>{ full(`▶ ${m.nm}${m.at?` (${m.at})`:''}`,Cls,18); m.raw.split('\n').forEach(l=>full(l,Mt,l.trim()?16*Math.max(1,est(l,130)):10)); });
+      else full('이 날 회의록 없음',N);
+      B.add(`${dPlus(d)} (${d.slice(5)} ${dWd(d)})`,R,{cols:[12,...Array(24).fill(5.6)],ht,merge:mg}); });
+    B.save(`G2R2_LessonsLearned_${dPlus(from)}~${dPlus(to)}.xlsx`); toast(`엑셀을 만들었습니다 — ${days.length}일${wxErr?' (날씨 못 받음)':''}`);
+  }catch(e){ console.warn('[LL 엑셀]',e); toast('엑셀을 만들지 못했습니다: '+e.message); }
+  finally{ llBusy=false; } }
+const PG_GROUP={pgMtgS:'meet',pgMtgC:'meet',pgMtgE:'meet',pgMtgO:'meet',pgSched:'sched',pgGantt:'gantt',pgDaily:'daily',pgMan:'daily',pgLaw:'safe',pgInput:'daily',pgKakao:'site',pgMemo:'safe',pgSubMon:'site',pgManA:'site',pgLL:'site',pgToday:'safe',pgRecords:'safe',pgInfo:'safe'};
 // v6.25: 회의결과 C.P회의 → 일일안전회의 → 미결(보통 C.P만 올림) · 점검메모(옛 순시메모)는 안전 탭 오늘 TBM 옆(누구나)
-const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgE','🗂 기타회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgManA','👷 출력인원 분석'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
+const GROUP_SUBS={meet:[['pgMtgC','🧭 C.P회의'],['pgMtgS','🦺 일일안전회의'],['pgMtgE','🗂 기타회의'],['pgMtgO','⏳ 미결사항']],daily:[['pgDaily','📋 일일작업'],['pgMan','👷 출력인원'],['pgInput','✎ TBM 작업입력']],site:[['pgKakao','💬 현장톡'],['pgManA','👷 출력인원 분석'],['pgLL','📓 Lessons Learned'],['pgSubMon','👁 부관리자']],safe:[['pgToday','☀ 오늘 TBM'],['pgMemo','📝 점검메모'],['pgRecords','▤ 기록'],['pgInfo','§ 기준'],['pgLaw','⚖️ 법률']]};
 const SUB_NEED={}; // v6.25.1: 점검메모는 누구나(로그인 없이) 쓰고 모두가 봄 — 삭제만 관리자·부관리자
 const lastPg={};
 function grpBarRender(g,pg){
@@ -9634,13 +9842,14 @@ function showPage(pg){
   if(pg==='pgMtgO') mtgRenderOpen();
   if(pg==='pgSubMon') smRender(true);
   if(pg==='pgManA') maRender();
+  if(pg==='pgLL') llRender();
   if(pg==='pgMemo'){ if(pMode==='patrol') pLoad(); else renderMemo(); }
   if(pg==='pgToday'&&wx) renderToday();
   window.scrollTo(0,0);
   setHash();
 }
 /* 주소 해시로 탭 전환·북마크: #today #gantt #list #look #config #daily #manpower #kakao #memo #tbm #law … */
-const PG_HASH={pgSubMon:'sub-monitor',pgManA:'manpower-analysis',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgE:'etc-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
+const PG_HASH={pgSubMon:'sub-monitor',pgManA:'manpower-analysis',pgLL:'lessons',pgMtgS:'safety-meeting',pgMtgC:'cp-meeting',pgMtgE:'etc-meeting',pgMtgO:'pending',pgSched:'today',pgGantt:'gantt',pgDaily:'daily',pgMan:'manpower',pgInput:'input',pgKakao:'kakao',pgMemo:'memo',pgToday:'tbm',pgRecords:'records',pgInfo:'info',pgLaw:'law'};
 function setHash(){
   const h=navHash(navCurPg());
   if(location.hash!==h) navPush(); else navUpd();

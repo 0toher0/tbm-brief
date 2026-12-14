@@ -81,7 +81,7 @@ async function handleRequest(request, env) {
       return json({
         ok: true,
         worker: 'tbm-proxy',
-        version: '3.16.0',
+        version: '3.17.0',
         env: {
           DATA_GO_KR_KEY: env.DATA_GO_KR_KEY ? 'set' : 'MISSING',
           SHARED_TOKEN: env.SHARED_TOKEN ? 'set' : 'MISSING',
@@ -461,6 +461,9 @@ async function kakaoSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS sub_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, day TEXT, who TEXT, route TEXT, keyj TEXT, summary TEXT, before TEXT, after_at TEXT, restored_at TEXT)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS idx_sub_log_day ON sub_log(day)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS app_kv (key TEXT PRIMARY KEY, json TEXT NOT NULL, updated_at TEXT)`),
+    // v3.17.0: Lessons Learned(교훈 등록부) — 날짜당 1건, 바꾸기 전 본은 lessons_hist(날짜당 최근 10개)
+    db.prepare(`CREATE TABLE IF NOT EXISTS lessons (day TEXT PRIMARY KEY, json TEXT NOT NULL, updated_at TEXT)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS lessons_hist (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, json TEXT, updated_at TEXT, saved_at TEXT)`),
     // v3.10.0: 일일작업 주요 작업 형광펜 — 날짜·작업키당 1건(c=y|g|p)
     db.prepare(`CREATE TABLE IF NOT EXISTS daily_mark (day TEXT NOT NULL, k TEXT NOT NULL, c TEXT NOT NULL, t TEXT, updated_at TEXT, PRIMARY KEY(day, k))`),
   ]);
@@ -840,6 +843,30 @@ async function handleKakao(request, env, url, cors) {
     const o = { today: now.day };
     r.results.forEach(x => { o[x.key] = JSON.parse(x.json); o[x.key + '_at'] = x.updated_at; });
     return json(o, 200, cors);
+  }
+  // v3.17.0: Lessons Learned — 감정·느낀점이 들어가므로 읽기·쓰기 모두 총괄 관리자(owner)만
+  if (sub === 'lessons') {
+    const role = editorRole(request, env, body);
+    if (role !== 'owner') {
+      if (!role && request.headers.get('X-Editor-Pass')) await new Promise(r => setTimeout(r, 1200));
+      return json({ error: role ? 'owner_required' : 'editor_required' }, 403, cors);
+    }
+    if (request.method === 'POST') {
+      const day = String(body.day || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'bad_payload' }, 400, cors);
+      const cur = await db.prepare(`SELECT json, updated_at FROM lessons WHERE day=?`).bind(day).first();
+      if (cur) {
+        await db.prepare(`INSERT INTO lessons_hist(day,json,updated_at,saved_at) VALUES(?,?,?,?)`).bind(day, cur.json, cur.updated_at, now.ts).run();
+        await db.prepare(`DELETE FROM lessons_hist WHERE day=? AND id NOT IN (SELECT id FROM lessons_hist WHERE day=? ORDER BY id DESC LIMIT 10)`).bind(day, day).run();
+      }
+      if (body.del) { await db.prepare(`DELETE FROM lessons WHERE day=?`).bind(day).run(); return json({ ok: true, at: now.ts }, 200, cors); }
+      const j = JSON.stringify(body.data || null);
+      if (!body.data || typeof body.data !== 'object' || j.length > 200000) return json({ error: 'bad_payload' }, 400, cors);
+      await db.prepare(`INSERT INTO lessons(day,json,updated_at) VALUES(?,?,?) ON CONFLICT(day) DO UPDATE SET json=excluded.json, updated_at=excluded.updated_at`).bind(day, j, now.ts).run();
+      return json({ ok: true, at: now.ts }, 200, cors);
+    }
+    const r = await db.prepare(`SELECT day, json, updated_at FROM lessons ORDER BY day`).all();
+    return json({ items: r.results.map(x => ({ day: x.day, data: JSON.parse(x.json), at: x.updated_at })) }, 200, cors);
   }
   if (sub === 'daily-export') {
     const role = editorRole(request, env, body);
