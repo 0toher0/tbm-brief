@@ -1921,7 +1921,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.48.1',
+  version : '6.49.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4825,6 +4825,10 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.49.0',d:'12/16',items:[
+    ['👨','브리핑 남자 목소리','오늘의 공정 브리핑에 목소리 고르기: 👩 여성 · 👨 남성(또렷) · 👩‍👨 남녀 번갈아(구역마다). 기기에 남자 한국어 목소리가 없으면 낮은 톤으로 읽습니다(Edge 브라우저는 남자 목소리 InJoon 제공)'],
+    ['🎯','간트도 CP 계획 공기','CP 시트에 연결된 공정은 CP 시트의 계획 기간을 씁니다(예: 잔선 소출용 Deck 3.5일). 간트·Actual·실적비교·브리핑 화입이 CP 기준과 항상 같게 나옵니다'],
+    ['📖','CP 쉬운 설명','공정표 › 📋 CP 일정 › 📖 쉬운 설명: 크리티컬 패스에서 어디서·며칠·어떻게 당겨지고 늦어졌는지 초등학생도 알게 풀어 쓰고 🔊 읽어 줍니다. 브리핑(🧭 크리티컬 패스 단축 설명)과 ⚡ Actual 공정의 \'왜 며칠 당겨졌나요\'에도 같은 설명이 먼저 나옵니다']]},
   {v:'6.48.1',d:'12/14',items:[
     ['✏️','교훈 엑셀 편집 쉽게','날짜 시트를 병합 없는 8열 표로 바꿨습니다(한 칸 = 한 값). 이슈 빈 줄을 미리 만들어 엑셀에서 바로 적을 수 있고, 줄 높이는 고치면 자동으로 맞춰집니다. 날씨는 0~11시·12~23시 두 블록, 인쇄는 가로·폭 맞춤']]},
   {v:'6.48.0',d:'12/14',items:[
@@ -5116,7 +5120,17 @@ function sSetBaseline(plan, ids, at){
   if(at){ plan.base.at=at; plan.base.fire=r.fin; }
 }
 /* CPM — opt.delay {id:n}: 시뮬레이터, opt.noActual: 실적 무시(기준선 계산), opt.noTgt: 목표 착수일(plan.dtgt) 무시, opt.tgt {id:날짜}: 목표 착수일 대신 쓸 목록 */
+// v6.49 CP 시트 계획 공기 맞춤: CP 시트에 연결된 공정은 CP 시트의 계획 기간(달력 일수)을 쓰도록, 앱 기준선 기간과의 차이를 일수로 보정
+// 예) No.16 잔선 소출용 Deck: CP 12/23~12/26(발파 끝나는 날 착수, 3.5일) vs 앱 기준선 12/24~12/26 → +1일. 간트·Actual·실적비교·브리핑이 CP 화입과 같아짐
+let cpDurC=null;
+function cpDurAdj(){ const X=sPlan&&sPlan.cpx; if(!X||!X.G) return null; if(cpDurC&&cpDurC.X===X&&cpDurC.n===X.G.length&&cpDurC.b===sPlan.base) return cpDurC.D;
+  const D={}; try{ const M=cpMapIds(X), seen={}; X.G.forEach(g=>{ const id=M[g.no], b=id&&sPlan.base.dates&&sPlan.base.dates[id]; if(!b) return; seen[id]=(seen[id]||0)+1;
+      const ps=g.items[0]&&g.items[0].ps, pf=g.items.map(i=>i.pf).filter(Boolean).sort().pop(); if(!ps||!pf) return;
+      const adj=sDiff(ps,pf)-sDiff(b[0],b[1]); if(adj) D[id]=adj; });
+    Object.keys(seen).forEach(id=>{ if(seen[id]>1) delete D[id]; }); }catch(e){ console.warn('[CP 공기 보정]',e); }
+  cpDurC={X,n:X.G.length,b:sPlan.base,D}; return D; }
 function sRun(plan, actual, opt={}){
+  const CPD=plan===sPlan&&!opt.noCP&&!opt.noActual?cpDurAdj():null; // 계획만 돌리는 계산(기준선)에는 쓰지 않음
   const {cal,wi,wiF,hol}=sCal(plan), acts=plan.acts, by={}; acts.forEach(a=>by[a.id]=a);
   const succ={}; acts.forEach(a=>(a.preds||[]).forEach(p=>{ if(by[p.id]) (succ[p.id]=succ[p.id]||[]).push({id:a.id,type:p.type,lag:+p.lag||0}); }));
   const indeg={}; acts.forEach(a=>indeg[a.id]=(a.preds||[]).filter(p=>by[p.id]).length);
@@ -5128,7 +5142,7 @@ function sRun(plan, actual, opt={}){
   for(const id of order){
     const a=by[id], fx=a.fix&&a.fix.s&&a.fix.f?a.fix:null; // v6.21.0: 날짜로 넣은 공정 — 선행과 상관없이 그 날짜(작업일 칸), 반나절은 그리기·표시만
     const fdur=fx?Math.max(1,wiF(fx.f)-wi(fx.s)+1):0;
-    const dur=Math.max(1,(fx?fdur:(+a.dur||1))+((opt.delay&&opt.delay[id])||0)), ac=opt.noActual?null:actual[id];
+    const dur=Math.max(1,(fx?fdur:(+a.dur||1))+((opt.delay&&opt.delay[id])||0)+(!fx&&CPD&&CPD[id]||0)), ac=opt.noActual?null:actual[id];
     let es=p0, pb=null;
     if(fx) es=wi(fx.s);
     else (a.preds||[]).forEach(p=>{ const r=R[p.id]; if(!r) return; const lag=+p.lag||0;
@@ -5208,9 +5222,20 @@ function sRenderAll(){
 // ---------- v6.38 🎙 오늘의 공정 브리핑 — 공정 상황(크리티컬 패스·CP가 될 수 있는 공정 중심) + 오늘 작업, 음성 읽기(속도 조절) ----------
 // 공정표(주공정 sCalc) · 일일작업 실적 분석(vsJudgeAll/vsActual → 앱 분석 화입) · 전체 공정(SD 공정표·진도선 fpDoc) · 오늘(없으면 어제 올린 명일) 작업으로 문장을 만들고,
 // 브라우저 음성 합성(speechSynthesis, 한국어 목소리)으로 문장 단위로 읽음. 속도·목소리는 이 기기에 저장.
-let brTried=false, brLoading=false, brQ=null, brIdx=-1, brSpeaking=false, brPaused=false, brLines=[];
+let brTried=false, brLoading=false, brQ=null, brIdx=-1, brSpeaking=false, brPaused=false, brLines=[], brSec=[];
 const LS_BR='tbm.brief.tts';
-const brOpt=()=>Object.assign({rate:1,voice:'',len:'short',td:true,tm:true},loadJSON(LS_BR,{}));
+const brOpt=()=>Object.assign({rate:1,voice:'',len:'short',td:true,tm:true,vm:'f'},loadJSON(LS_BR,{}));
+// v6.49 목소리 모드: f 여성 · m 남성(또렷) · mix 남녀 번갈아(구역마다). 기기에 남자 한국어 목소리가 있으면 그것, 없으면 같은 목소리를 낮은 톤으로
+const BR_MALE=/InJoon|Hyunsu|Minsu|GookMin|BongJin|Jun\b|Male|남성|남자|ko-kr-x-k(o|d)d|kod-|kod_/i, BR_FEMALE=/SunHi|Heami|Yuna|Sora|JiMin|SeoHyeon|YuJin|Female|여성|여자|Google 한국/i;
+function brMaleVoice(){ return brVoices().find(v=>BR_MALE.test(v.name+' '+v.voiceURI))||null; }
+function brFemaleVoice(){ const V=brVoices(), o=brOpt(); return V.find(v=>v.name===(($('brVoice')&&$('brVoice').value)||o.voice)&&!BR_MALE.test(v.name))||V.find(v=>BR_FEMALE.test(v.name))||V.find(v=>!BR_MALE.test(v.name))||V[0]||null; }
+// k: 몇 번째 구역(남녀 번갈아에서 사용) → 이 문장을 읽을 목소리·높이·속도
+function brVoiceFor(k){ const o=brOpt(), male=o.vm==='m'||(o.vm==='mix'&&k%2===1), r=+o.rate||1;
+  if(!male) return {voice:brFemaleVoice(),pitch:1,rate:r,who:'여'};
+  const mv=brMaleVoice(); return mv?{voice:mv,pitch:0.95,rate:r*0.97,who:'남'}:{voice:brFemaleVoice(),pitch:0.55,rate:r*0.93,who:'남(낮은 톤)'}; }
+function brUtter(text,k){ const u=new SpeechSynthesisUtterance(brSay(text)), v=brVoiceFor(k||0); u.lang='ko-KR'; u.rate=v.rate; u.pitch=v.pitch; if(v.voice) u.voice=v.voice; return u; }
+// 줄 목록 그대로 읽기(설명 카드용) — sec[i]: i번째 줄의 구역 번호
+function brSayList(lines,sec){ try{ speechSynthesis.cancel(); }catch(e){} (lines||[]).forEach((t,i)=>speechSynthesis.speak(brUtter(t,sec?sec[i]:0))); }
 const brJoin=(a,n)=>a.slice(0,n).join(', ')+(a.length>n?` 외 ${a.length-n}건`:'');
 const brDays=n=>n>0?`${n}일 늦음`:n<0?`${-n}일 빠름`:'기준대로';
 const brHit=(name,task)=>{ const A=vsBg(vsNz(name)), B=vsBg(vsNz(task)); if(A.size<2) return false; let h=0; A.forEach(x=>{ if(B.has(x)) h++; }); return h/A.size>=0.5; };
@@ -5226,6 +5251,9 @@ function brBuild(){
   const tg=(sPlan.dtgt||[]).filter(x=>x&&sA(x.id)&&!(sAct[x.id]&&sAct[x.id].s));
   if(tg.length) L1.push(`목표 일정 ${tg.length}건을 반영 중입니다: ${brJoin(tg.map(x=>`${nm(sA(x.id))} ${sMD(x.s)} 착수`),3)}.`);
   S.push({t:'총괄',ic:'📌',L:L1});
+  // v6.49 크리티컬 패스 단축 설명(CP 시트 기준) — 요약은 핵심 세 문장, 상세는 쉬운 설명 전부
+  let CS=null; try{ CS=cpStory(); }catch(e){ CS=null; }
+  if(CS) S.push({t:'크리티컬 패스 단축 설명',ic:'🧭',L:brOpt().len==='long'?CS.S.flatMap(x=>[{t:x.h,c:'h1'},...x.L]):CS.short});
   // 2) 크리티컬 패스
   const by={}; (J||[]).forEach(o=>by[o.a.id]=o);
   const ev=a=>{ const o=by[a.id]; if(!o) return ''; if(o.s0) return ` 일일작업상 ${sMD(o.s0)} 착수 확인.`; if(o.k==='nostart'&&C.R[a.id].es<=t0) return ' 일일작업에는 아직 안 보입니다.'; return ''; };
@@ -5304,27 +5332,30 @@ function brRender(){
   const box=$('sBr'); if(!box) return; if(brSpeaking) return; // 읽는 중에는 문장이 바뀌지 않게
   if(!vsRecs&&!brLoading&&!brTried){ brTried=true; brLoading=true; Promise.all([vsLoad().catch(()=>{}), fpDoc?null:fpLoad().catch(()=>{})]).finally(()=>{ brLoading=false; brRender(); }); }
   const B=brBuild(); if(!B){ box.innerHTML='<div class="paste-hint">공정표를 불러오면 브리핑이 나옵니다</div>'; return; }
-  brLines=[]; let h=`<div class="br-head">${esc(B.head)}</div>`;
-  B.S.forEach(s=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ const tx=typeof l==='string'?l:l.t; h+=`<div class="br-l${l.c?' br-'+l.c:''}" data-bi="${brLines.length}">${esc(tx)}</div>`; brLines.push(tx); }); h+='</div>'; });
+  brLines=[]; brSec=[]; let h=`<div class="br-head">${esc(B.head)}</div>`;
+  B.S.forEach((s,si)=>{ h+=`<div class="br-s"><div class="br-t">${s.ic} ${esc(s.t)}</div>`; s.L.forEach(l=>{ const tx=typeof l==='string'?l:l.t; h+=`<div class="br-l${l.c?' br-'+l.c:''}" data-bi="${brLines.length}">${esc(tx)}</div>`; brLines.push(tx); brSec.push(si); }); h+='</div>'; });
   const o=brOpt(), ok='speechSynthesis' in window;
   box.innerHTML=`<div class="br-ctl">${ok?`<button class="btn primary" id="brPlay">▶ 음성으로 듣기</button><button class="btn ghost" id="brPause" disabled>⏸ 일시정지</button><button class="btn ghost" id="brStop" disabled>⏹ 정지</button>`:'<small>이 브라우저는 음성 읽기를 지원하지 않습니다</small>'}</div>
     <div class="br-ctl2"><span>브리핑</span><button class="mini-btn${o.len!=='long'?' on':''}" data-brlen="short">요약</button><button class="mini-btn${o.len==='long'?' on':''}" data-brlen="long">상세(작업 내용)</button>${o.len==='long'?`<label><input type="checkbox" data-brw="td"${o.td!==false?' checked':''}> 금일</label><label><input type="checkbox" data-brw="tm"${o.tm!==false?' checked':''}> 명일</label>`:''}</div>
-    ${ok?`<div class="br-ctl2"><label>속도 <input type="range" id="brRate" min="0.6" max="2" step="0.1" value="${o.rate}"> <b id="brRv">${(+o.rate).toFixed(1)}배</b></label><select class="f-input" id="brVoice"></select></div>`:''}
+    ${ok?`<div class="br-ctl2"><label>속도 <input type="range" id="brRate" min="0.6" max="2" step="0.1" value="${o.rate}"> <b id="brRv">${(+o.rate).toFixed(1)}배</b></label><select class="f-input" id="brVoice" title="여성 목소리"></select></div>
+    <div class="br-ctl2"><span>목소리</span>${[['f','👩 여성'],['m','👨 남성(또렷)'],['mix','👩‍👨 남녀 번갈아']].map(([k,t])=>`<button class="mini-btn${o.vm===k?' on':''}" data-brvm="${k}">${t}</button>`).join('')}<small id="brVmNote" style="color:var(--steel)"></small></div>`:''}
     <div class="br-body">${h}</div><div class="br-foot">공정표 · 일일작업 실적 · 전체 공정(시공사 SD 공정표·진도선) 기준 자동 작성 · ${sMD(rToday())} ${new Date(Date.now()+9*3600e3).toISOString().slice(11,16)}</div>`;
   box.querySelectorAll('[data-brlen]').forEach(b=>b.onclick=()=>{ const o=brOpt(); o.len=b.dataset.brlen; saveJSON(LS_BR,o); if(brSpeaking) brEnd(); brRender(); });
+  box.querySelectorAll('[data-brvm]').forEach(b=>b.onclick=()=>{ const o=brOpt(); o.vm=b.dataset.brvm; saveJSON(LS_BR,o); const k=brSpeaking&&!brPaused?Math.max(0,brIdx):-1; box.querySelectorAll('[data-brvm]').forEach(x=>x.classList.toggle('on',x===b)); brVmNote(); if(k>=0) brSpeakFrom(k); });
   box.querySelectorAll('[data-brw]').forEach(c=>c.onchange=()=>{ const o=brOpt(); o[c.dataset.brw]=c.checked; saveJSON(LS_BR,o); if(brSpeaking) brEnd(); brRender(); });
   if(ok) brBind();
 }
 function brVoices(){ return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)); }
-function brFillVoices(){ const sel=$('brVoice'); if(!sel) return; const V=brVoices(), o=brOpt();
+function brVmNote(){ const n=$('brVmNote'); if(!n) return; const o=brOpt(); if(o.vm==='f'){ n.textContent=''; return; } const mv=brMaleVoice(); n.textContent=mv?`남자 목소리: ${mv.name.replace(/Microsoft|Google|Online \(Natural\)|- Korean \(Korea\)|\(Korea\)/g,'').trim()}`:'이 기기엔 남자 한국어 목소리가 없어 낮은 톤으로 읽습니다(Edge 브라우저는 InJoon 남자 목소리 제공)'; }
+function brFillVoices(){ brVmNote(); const sel=$('brVoice'); if(!sel) return; const V=brVoices().filter(v=>!BR_MALE.test(v.name)), o=brOpt();
   sel.innerHTML=V.length?V.map(v=>`<option value="${esc(v.name)}"${v.name===o.voice?' selected':''}>${esc(v.name.replace(/Microsoft|Google|Online \(Natural\)|- Korean \(Korea\)|\(Korea\)/g,'').trim()||v.name)}</option>`).join(''):'<option value="">기본 목소리</option>';
   if(!o.voice&&V.length){ const pick=V.find(v=>/Natural|Neural|Google|SunHi|InJoon|Heami/i.test(v.name))||V[0]; sel.value=pick.name; } }
 function brSpeakFrom(i){
-  speechSynthesis.cancel(); brSpeaking=true; brPaused=false; const o=brOpt(), V=brVoices(), voice=V.find(v=>v.name===($('brVoice')&&$('brVoice').value||o.voice))||V[0]||null;
+  speechSynthesis.cancel(); brSpeaking=true; brPaused=false;
   const next=k=>{ if(!brSpeaking) return; if(k>=brLines.length){ brEnd(); return; } brIdx=k;
     document.querySelectorAll('#sBr .br-l').forEach(e=>e.classList.toggle('on',+e.dataset.bi===k));
     const el=document.querySelector(`#sBr .br-l[data-bi="${k}"]`); if(el){ const r=el.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight-80) el.scrollIntoView({block:'center',behavior:'smooth'}); }
-    const u=new SpeechSynthesisUtterance(brSay(brLines[k])); u.lang='ko-KR'; u.rate=+o.rate||1; if(voice) u.voice=voice;
+    const u=brUtter(brLines[k],brSec[k]||0);
     u.onend=()=>{ if(brSpeaking&&brIdx===k) next(k+1); }; u.onerror=e=>{ if(e.error!=='interrupted'&&e.error!=='canceled'){ console.warn('[브리핑 음성]',e.error); brEnd(); } };
     speechSynthesis.speak(u); };
   brUI(); next(i);
@@ -6165,9 +6196,9 @@ function cpRender(){
       <div style="margin:4px 0">${DF.map(x=>`<div>· ${x.id} ${esc(sA(x.id).name)}: 공정표 ${x.s?sMD(x.s):'—'}~${x.f?sMD(x.f):x.s?'진행':'—'} → 시트 <b>${sMD(x.g.as)}~${x.g.af?sMD(x.g.af):'진행 중'}</b> <small>(No.${x.g.no})</small></div>`).join('')}</div>
       ${ed?`<button class="mini-btn" id="cpSync" style="font-weight:800">공정표에 반영 (${DF.length}건)</button>`:'<small>관리자 로그인 후 반영할 수 있습니다</small>'}</div>`;
   const un=G.filter(g=>!g.id); if(un.length) h+=`<div class="paste-hint" style="margin-top:6px">공정표 공정과 연결 안 된 액티비티: ${un.map(g=>`No.${g.no} ${esc(g.name)}`).join(', ')} <small>(계획 완료일이 같은 공정이 없음 — 종풍처럼 공정표 시작 전 항목은 정상)</small></div>`;
-  h+=`<div class="k-seg" id="cpSeg" style="margin-top:10px">${[['act','📋 액티비티'],['why','🔎 단축·지연 원인'],['lib','📚 공기 라이브러리'],['trend','📈 예측 추이']].map(x=>`<button data-cps="${x[0]}" class="${cpSub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  h+=`<div class="k-seg" id="cpSeg" style="margin-top:10px">${[['act','📋 액티비티'],['easy','📖 쉬운 설명'],['why','🔎 단축·지연 원인'],['lib','📚 공기 라이브러리'],['trend','📈 예측 추이']].map(x=>`<button data-cps="${x[0]}" class="${cpSub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   if(isEditor()) h+=`<div class="cp-savebar" id="cpSaveBar" style="display:${cpDirty?'':'none'}"><span>저장 안 한 변경이 있습니다</span><button class="mini-btn" id="cpMetaSave" style="font-weight:800">서버에 저장</button></div>`;
-  if(cpSub==='why') h+=cpWhyHTML(C); else if(cpSub==='lib') h+=cpLibHTML(C); else if(cpSub==='trend') h+=cpTrendHTML(C); else {
+  if(cpSub==='easy') h+=cpStoryHTML(C); else if(cpSub==='why') h+=cpWhyHTML(C); else if(cpSub==='lib') h+=cpLibHTML(C); else if(cpSub==='trend') h+=cpTrendHTML(C); else {
   h+=`<div class="vs-h">📋 액티비티 ${G.length}개 <small>계획 · 실적(예정) · 실적−계획 · 누르면 세부 작업과 상세 설명·계획 공기 산출 내역</small></div>`;
   const SL={done:'✓ 완료',run:'▶ 진행',plan:'예정',late:'⚠ 착수 실적 없음','?':'날짜 없음'};
   h+=G.map(g=>{ const a=g.id&&sA(g.id);
@@ -6225,12 +6256,63 @@ function cpWfSVG(T,tot){
     ${bar(B.length,0,tot,'#1c7ed6','현재',cpSg(tot))}
     <text x="${l}" y="${H-8}" font-size="9" fill="#868e96">계획 대비 일수(− = 빠름) · 초록 = 만회·단축, 빨강 = 손실 · 막대 아래 숫자 = CP 시트 No.</text>
   </svg></div>`; }
+// v6.49 📖 크리티컬 패스 쉬운 설명 — CP 일정관리 시트 기준으로 '어디서·며칠·어떻게' 당겨지고 늦어졌는지 초등학생도 알게
+// cpContrib: 액티비티마다 이번에 생긴 차이 dl = 시작 몫 sg(앞 액티비티 차이보다 더 일찍/늦게 시작) + 기간 몫 dg(계획 공기보다 빨리/늦게 끝냄)
+function cpStory(C){ C=C||cpSafe(); if(!C) return null;
+  const T=cpContrib(C), md=sMD, B=C.base, n=x=>`No.${x.no} ${String(x.name).replace(/\s+/g,' ').trim()}`, dur=(a,b)=>sDiff(a,b)+1;
+  const ad=v=>v<0?`${-v}일 빨라졌어요`:v>0?`${v}일 늦어졌어요`:'그대로예요(빨라진 것과 늦어진 것이 서로 비겼어요)';
+  const S=[], D=C.D;
+  S.push({h:'한 줄 요약',L:[D<0?`크리티컬 패스 기준으로, 화입은 원래 ${md(B)}이었는데 지금은 ${md(C.fire)}로 ${-D}일 빨라질 것으로 봐요.`:D>0?`크리티컬 패스 기준으로, 화입은 원래 ${md(B)}이었는데 지금은 ${md(C.fire)}로 ${D}일 늦어질 것으로 봐요.`:`크리티컬 패스 기준으로, 화입은 원래 계획대로 ${md(B)}이에요.`,
+    C.T?`목표로 정한 날짜까지 해내면 화입은 ${md(C.T.fire)}, 원래보다 ${C.T.D<0?`${-C.T.D}일 빨라져요`:C.T.D>0?`${C.T.D}일 늦어져요`:'같아요'}.`:null].filter(Boolean)});
+  S.push({h:'1단계 — 크리티컬 패스가 뭐예요?',L:[
+    `고로에 불을 넣는 화입까지 꼭 순서대로 해야 하는 중요한 일이 ${C.G.length}개 있어요. 이 일들이 기차 칸처럼 한 줄로 이어진 것을 크리티컬 패스라고 불러요.`,
+    '앞 칸 일이 끝나야 다음 칸 일을 시작할 수 있어요. 그래서 이 줄에 있는 일이 하루 빨리 끝나면 화입도 하루 당겨지고, 하루 늦게 끝나면 화입도 하루 늦어져요.',
+    '그래서 각 일을 계획한 날짜와 실제로 한 날짜를 하나씩 비교하면, 화입이 왜 며칠 당겨졌는지 알 수 있어요.']});
+  const c=C.cur, nx=C.G.find(g=>(g.st==='plan'||g.st==='late')&&g!==c), nDone=C.G.filter(g=>g.st==='done').length;
+  S.push({h:'2단계 — 지금 어디까지 왔어요?',L:[
+    `${C.G.length}개 중 ${nDone}개를 끝냈어요.`,
+    c?(c.st==='done'?`가장 최근에 끝낸 일은 ${n(c)}이에요. 계획은 ${md(c.pf)}까지였는데 ${md(c.af)}에 끝냈어요.`:`지금 하고 있는 일은 ${n(c)}이에요. 계획은 ${md(c.ps)}에 시작하는 거였는데 ${md(c.as)}에 시작했어요. 지금 속도라면 ${md(c.ef)}에 끝날 것으로 봐요.`):'아직 시작한 일이 없어요.',
+    nx?`다음 차례는 ${n(nx)}이에요. ${nx.st==='late'?`원래 시작했어야 하는 날이 지나서, 오늘(${md(C.today)}) 시작하는 것으로 계산해요.`:`${md(nx.es)}에 시작할 것으로 봐요(원래 계획 ${md(nx.ps)}).`}`:null].filter(Boolean)});
+  const ch=T.filter(x=>x.dl!==0), chZ=T.filter(x=>x.dl===0&&x.sg!==0), L3=[]; // chZ: 시작·기간이 서로 비겨 결과가 그대로인 곳(한 줄로 묶음)
+  if(!ch.length) L3.push('지금까지 끝낸 일은 모두 계획과 같은 날짜로 이어졌어요. 그래서 화입 날짜도 바뀌지 않았어요.');
+  else { L3.push(`날짜가 바뀐 곳은 ${ch.length}군데예요. 하나씩 볼게요. (빨라짐은 −, 늦어짐은 +)`);
+    ch.forEach(x=>{ const g=x.g, pd=g.ps&&g.pf?dur(g.ps,g.pf):null, rd=g.as&&(g.af||g.ef)?dur(g.as,g.af||g.ef):null, M=cpMetaGet(g.no), why=[];
+      if(x.sg<0) why.push(`앞 일이 다 끝나기를 기다리지 않고 ${-x.sg}일 먼저(겹쳐서) 시작했어요`);
+      if(x.sg>0) why.push(`시작이 앞 일보다 ${x.sg}일 늦어졌어요`);
+      if(x.dg<0) why.push(`계획은 ${pd}일 걸리는 일이었는데 ${g.st==='done'?`실제로는 ${rd}일 만에 끝내서`:`지금 속도라면 ${rd}일이면 끝나서`} ${-x.dg}일 줄였어요`);
+      if(x.dg>0) why.push(`계획은 ${pd}일 걸리는 일이었는데 ${g.st==='done'?`실제로 ${rd}일 걸려서`:`지금 속도라면 ${rd}일 걸려서`} ${x.dg}일 늘었어요`);
+      L3.push(`• ${n(g)}: 화입이 ${ad(x.dl)}. ${why.join(', ')}.${(M.rc&&M.rc.length)||M.rm?` 이유: ${[...(M.rc||[]),M.rm].filter(Boolean).join(', ')}.`:''}${g.st==='run'?' (아직 하고 있는 일이라 끝나면 다시 계산돼요)':''}`); }); }
+  // 시작했어야 하는데 시트에 착수가 없는 다음 일 — 오늘 시작으로 보고 그만큼 밀림
+  const lg=C.G.find(g=>g.st==='late'), ld=lg&&lg.d!=null?lg.d-C.gain:0;
+  if(lg&&ld){ ch.push({g:lg,dl:ld,sg:ld,dg:0,late:1});
+    L3.push(`• ${n(lg)}: 화입이 ${ad(ld)}. 앞 일이 일찍 끝나서 ${md(sISO(sT(lg.es)-ld*sDAY))}에 시작할 수 있었는데, CP 시트에 아직 시작 기록이 없어서 오늘(${md(C.today)}) 시작하는 것으로 계산했어요. 시작 날짜를 넣으면 다시 계산돼요.`);
+    if(ch.length>1) L3[0]=`날짜가 바뀐 곳은 ${ch.length}군데예요. 하나씩 볼게요. (빨라짐은 −, 늦어짐은 +)`; else L3.splice(0,L3.length-1,'날짜가 바뀐 곳은 1군데예요.'); }
+  if(chZ.length) L3.push(`• 그 밖에 ${chZ.length}군데는 시작이 바뀐 만큼 일하는 기간도 반대로 바뀌어서, 화입에는 영향이 없었어요: ${chZ.map(x=>`${n(x.g)}(${x.sg<0?`${-x.sg}일 먼저 시작, ${x.dg}일 더 걸림`:`${x.sg}일 늦게 시작, ${-x.dg}일 줄임`})`).join(', ')}.`);
+  S.push({h:'3단계 — 어디서 며칠 바뀌었어요?',L:L3});
+  const up=ch.filter(x=>x.dl<0).reduce((a,x)=>a+x.dl,0), dn=ch.filter(x=>x.dl>0).reduce((a,x)=>a+x.dl,0), sS=T.reduce((a,x)=>a+x.sg,0)+(ld||0), sD=T.reduce((a,x)=>a+x.dg,0), G=up+dn;
+  const L4=[];
+  if(ch.length){ L4.push(`빨라진 것을 모두 더하면 ${-up}일, 늦어진 것을 모두 더하면 ${dn}일이에요. 둘을 합치면 ${G<0?`${-G}일 빨라진 것`:G>0?`${G}일 늦어진 것`:'계획과 같은 것'}이 돼요.`);
+    L4.push(`어떻게 바뀌었는지로 나누면, 먼저(겹쳐서) 시작해서 ${sS<0?`${-sS}일 당겼고`:sS>0?`${sS}일 늦어졌고`:'바뀐 게 없고'}, 일하는 기간이 달라져서 ${sD<0?`${-sD}일 당겼어요`:sD>0?`${sD}일 늦어졌어요`:'바뀐 게 없어요'}.`);
+    const big=[...ch].sort((a,b)=>a.dl-b.dl)[0]; if(big&&big.dl<0) L4.push(`가장 많이 당긴 곳은 ${n(big.g)}으로 ${-big.dl}일이에요.`); }
+  L4.push(`남은 일들은 계획한 기간 그대로 한다고 보고 계산해요. 그래서 ${D<0?`당긴 ${-D}일`:D>0?`늦어진 ${D}일`:'차이'}${D?'이 그대로 뒤로 전해져서':'가 없어서'} 화입은 ${md(C.fire)}가 돼요.`);
+  L4.push(`이 설명은 CP 일정관리 시트(${String(C.saved||'').slice(5,16)} 갱신)의 계획·실적 날짜로 만들었어요. 새 실적을 넣으면 자동으로 다시 바뀌어요.`);
+  S.push({h:'4단계 — 그래서 모두 합치면?',L:L4});
+  const short=[S[0].L[0], ch.filter(x=>x.dl).length?`바뀐 곳은 ${ch.filter(x=>x.dl).length}군데예요: ${[...ch.filter(x=>x.dl)].sort((a,b)=>a.dl-b.dl).slice(0,4).map(x=>`${n(x.g)} ${x.dl<0?`${-x.dl}일 당김`:`${x.dl}일 늦음`}`).join(', ')}${ch.filter(x=>x.dl).length>4?` 외 ${ch.filter(x=>x.dl).length-4}곳`:''}.`:'지금까지 계획과 같은 날짜로 이어지고 있어요.',
+    c?S[2].L[1]:null].filter(Boolean);
+  return {S,D,short}; }
+let cpStLines=[], cpStSec=[];
+function cpStoryHTML(C,open){ const E=cpStory(C); if(!E) return '';
+  cpStLines=E.S.flatMap(x=>[x.h+'.',...x.L.map(l=>l.replace(/^•\s*/,''))]); cpStSec=E.S.flatMap((x,i)=>Array(x.L.length+1).fill(i));
+  return `<div class="card cp-story"><div class="vs-h">📖 크리티컬 패스, 쉽게 설명해 줄게요 <small>CP 시트 기준 · 어디서·며칠·어떻게</small></div>
+    <div class="s-axx-tts" style="margin:6px 0">${'speechSynthesis' in window?'<button class="mini-btn" data-cpsay="1" style="font-weight:800">🔊 읽어 주기</button><button class="mini-btn" data-cpsay="0">⏹ 멈춤</button><small style="color:var(--steel)"> 목소리는 브리핑에서 고른 대로(여성·남성·번갈아)</small>':''}</div>
+    <div class="s-axx-b">${E.S.map(x=>`<div class="s-axx-h">${esc(x.h)}</div>${x.L.map(l=>`<div class="s-axx-l">${esc(l)}</div>`).join('')}`).join('')}</div></div>`; }
+function cpStoryBind(root){ (root||document).querySelectorAll('[data-cpsay]').forEach(b=>b.onclick=()=>{ if(b.dataset.cpsay==='1') brSayList(cpStLines,cpStSec); else try{ speechSynthesis.cancel(); }catch(e){} }); }
 function cpWhyHTML(C){
   const T=cpContrib(C), ed=isEditor(), S={};
   T.filter(x=>x.dl!==0).forEach(x=>{ const rc=cpMetaGet(x.g.no).rc||[], ks=rc.length?rc:['미분류']; ks.forEach(k=>S[k]=(S[k]||0)+x.dl/ks.length); });
   const ks=Object.keys(S).sort((a,b)=>S[a]-S[b]), mx=Math.max(1,...ks.map(k=>Math.abs(S[k])));
   const sumS=T.reduce((m,x)=>m+x.sg,0), sumD=T.reduce((m,x)=>m+x.dg,0);
-  let h=`<div class="vs-h">🔎 단축·지연 기여도 <small>지금까지 ${cpDd(C.gain)} = 착수 앞당김 ${cpSg(sumS)}일 + 기간 차이 ${cpSg(sumD)}일</small></div>`+cpWfSVG(T,C.gain);
+  let h=`<div class="paste-hint" style="margin-bottom:6px">숫자가 어렵다면 위 <b>📖 쉬운 설명</b>에서 말로 풀어 드립니다</div><div class="vs-h">🔎 단축·지연 기여도 <small>지금까지 ${cpDd(C.gain)} = 착수 앞당김 ${cpSg(sumS)}일 + 기간 차이 ${cpSg(sumD)}일</small></div>`+cpWfSVG(T,C.gain);
   h+=`<div class="vs-h">원인별 합계 <small>한 액티비티에 원인이 여럿이면 일수를 나눠 배분 · 다음 프로젝트 리스크·개선 근거</small></div>`
     +(ks.length?`<div class="cp-rs">${ks.map(k=>`<div class="r"><span>${esc(k)}</span><i style="width:${(Math.abs(S[k])/mx*100).toFixed(0)}%;background:${S[k]<0?'#40c057':'#fa5252'}"></i><b class="${cpDc(S[k])}">${cpSg(S[k])}일</b></div>`).join('')}</div>`:'<div class="paste-hint">차이가 생긴 액티비티가 없습니다</div>');
   h+=`<div class="vs-h">액티비티별 원인 기록 <small>${ed?'칩을 눌러 원인을 고르고 메모 → 위 \'서버에 저장\'':'관리자가 원인을 기록합니다'} · 착수 = 앞 액티비티보다 먼저(겹쳐) 시작한 일수, 기간 = 계획 공기보다 빨리/늦게 끝난 일수</small></div>`;
@@ -6312,6 +6394,7 @@ function cpTrendHTML(C){
   return h; }
 function cpSubBind(){
   document.querySelectorAll('#cpSeg [data-cps]').forEach(b=>b.onclick=()=>{ cpSub=b.dataset.cps; cpRender(); });
+  cpStoryBind($('gvCp'));
   document.querySelectorAll('#gvCp [data-cpg]').forEach(d=>d.ontoggle=()=>{ const n=+d.dataset.cpg; if(d.open) cpOpenG.add(n); else cpOpenG.delete(n); });
   document.querySelectorAll('#gvCp [data-ia]').forEach(e=>e.onchange=()=>{ const [no,k,f]=e.dataset.ia.split('|'), g=sPlan.cpx.G.find(x=>x.no===+no), it=g&&g.items[+k]; if(!it) return;
     it[f]=e.value||null; cpEditX=true; cpDirty=true; sRenderAll(); });
@@ -6616,13 +6699,14 @@ function sAXExplain(X){
   S.push({h:'정리',L:L7});
   return {S,gain}; }
 function sAXExplainHTML(X){ let E=null; try{ E=sAXExplain(X); }catch(e){ console.warn('[설명]',e); return ''; }
-  sAXLines=E.S.flatMap(x=>[x.h+'.',...x.L.map(l=>l.replace(/^[•✋]\s*|^\s*…\s*|^\s*↳\s*/,''))]);
+  let CS=null; try{ CS=cpStory(); }catch(e){ CS=null; } // v6.49 CP 시트가 있으면 CP 기준 쉬운 설명이 먼저, 앱 공정표 사슬 계산은 참고
+  if(CS){ E={gain:-CS.D,S:[...CS.S.map(x=>({...x,h:`CP 기준 · ${x.h}`})),...E.S.map(x=>({...x,h:`참고(앱 공정표 계산) · ${x.h}`}))]}; }
+  sAXLines=E.S.flatMap(x=>[x.h+'.',...x.L.map(l=>l.replace(/^[•✋]\s*|^\s*…\s*|^\s*↳\s*/,''))]); sAXSec=E.S.flatMap((x,i)=>Array(x.L.length+1).fill(i));
   return `<details class="s-axx"${sAXOpen?' open':''}><summary>📖 왜 ${E.gain>0?`${E.gain}일 당겨졌나요`:E.gain<0?`${-E.gain}일 늦어졌나요`:'기준과 같나요'}? — 차근차근 자세한 설명</summary>
     <div class="s-axx-b"><div class="s-axx-tts"><button class="mini-btn" data-axsay="1">🔊 설명 읽어 주기</button><button class="mini-btn" data-axsay="0">⏹ 멈춤</button></div>
     ${E.S.map(x=>`<div class="s-axx-h">${esc(x.h)}</div>${x.L.map(l=>`<div class="s-axx-l${/^\s+(…|↳)/.test(l)?' sub':''}">${esc(l)}</div>`).join('')}`).join('')}</div></details>`; }
-let sAXLines=[], sAXOpen=false;
-function sAXSay(on){ try{ speechSynthesis.cancel(); }catch(e){} if(!on||!sAXLines.length) return; const o=brOpt(), V=brVoices(), v=V.find(x=>x.name===o.voice)||V[0];
-  sAXLines.forEach(t=>{ const u=new SpeechSynthesisUtterance(brSay(t)); u.lang='ko-KR'; u.rate=+o.rate||1; if(v) u.voice=v; speechSynthesis.speak(u); }); }
+let sAXLines=[], sAXSec=[], sAXOpen=false;
+function sAXSay(on){ try{ speechSynthesis.cancel(); }catch(e){} if(!on||!sAXLines.length) return; brSayList(sAXLines,sAXSec); }
 function sGantt(){
   const box=$('gActInfo'), btn=$('gActual');
   if(btn){ btn.classList.toggle('on',sActMode); btn.textContent=sActMode?'⚡ Actual 공정 끄기':'⚡ Actual 공정'; }
