@@ -733,6 +733,8 @@ body.fp-noscroll{overflow:hidden}.fp-gg{transition:none}
 .cp-g .sub{font-size:.68rem;color:var(--steel);margin-top:2px;line-height:1.45}
 .cp-g .df{font-family:var(--num);font-weight:900;font-size:.88rem;text-align:right;white-space:nowrap}
 .cp-g .df small{display:block;font-size:.6rem;font-weight:800;color:var(--steel)}
+.cp-q{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 2px 10px} .cp-q .mini-btn{font-size:.68rem;padding:3px 8px}
+.cp-chk{margin-top:8px;padding:8px 10px;border:1.5px solid #ffc078;background:#fff9db;border-radius:10px;font-size:.74rem;line-height:1.55}
 .cp-g.skip{background:#f8f9fa;opacity:.85} .cp-g.skip .nm{text-decoration:line-through;text-decoration-thickness:2px;color:#868e96} .cp-x{margin-top:6px;padding:6px 8px;border:1px dashed #ced4da;border-radius:8px;background:#fff} .cp-x .cp-memo{margin-top:4px}
 .cp-g.done{background:#f8f9fa} .cp-g.run{border-color:#ff922b;box-shadow:0 0 0 2px #fff4e6} .cp-g.late{border-color:#ffa8a8}
 .cp-g .bd{padding:4px 10px 10px;border-top:1px dashed var(--line);font-size:.72rem;line-height:1.55;overflow-x:auto}
@@ -1922,7 +1924,7 @@ body:not(.editor) #pgSched [data-act],body:not(.editor) #pgGantt [data-act],body
 <script>
 /* ================= 앱 구성 ================= */
 const APP = {
-  version : '6.50.0',
+  version : '6.51.0',
   channel : 'LTE',
   dataSource : 'proxy',
   proxyBase : 'https://tbm-proxy.st4gi720.workers.dev',
@@ -4826,6 +4828,11 @@ setInterval(()=>saCheck(),60e3);
 /* v6.26.0 새 기능 공지 — 앱을 열면(누구나) 이 기기에서 아직 안 본 버전의 바뀐 점을 가운데 카드로 한 번 보여 주고, 누르면 닫힘.
    새로 배포할 때 맨 위에 {v,d,items:[[아이콘,제목,설명]]}를 추가하면 됨. 처음 쓰는 기기는 최신 1건만. */
 const WHATS_NEW=[
+  {v:'6.51.0',d:'12/19',items:[
+    ['🩺','CP 데이터 점검','CP 시트가 며칠째 갱신 안 됐는지, 착수 기록이 없어 하루마다 화입이 밀려 계산되는 공정, 저장 때 예정이던 날짜가 지나 실적으로 잡힌 곳을 CP 일정·간트 위에 알려 줍니다'],
+    ['⚡','빠른 실적 입력','점검 상자에서 바로 오늘/어제 착수·완료, 날짜 지정, ✂ 취소(없어진 공정) → \'서버에 저장\'. Deck처럼 없어진 공정은 여기서 한 번에 처리'],
+    ['🎯','모든 화면 같은 화입','착수 기록 없는 CP 공정은 간트도 CP와 똑같이 \'오늘 착수\'로 계산 — 간트·Actual·실적비교·CP가 항상 같은 날짜'],
+    ['🔊','브리핑에 주의 한 줄','CP 시트가 오래됐거나 착수 기록이 빠졌으면 브리핑 🧭 첫 줄에 알려 줍니다']]},
   {v:'6.50.0',d:'12/17',items:[
     ['✂','CP 공정 취소','현장 여건으로 없어진 CP 공정은 CP 일정 › 액티비티 › 펼침 › ✎ 실적 입력에서 \'✂ 이 공정이 없어졌어요\'를 체크하세요. 표에는 취소선으로 그 자리에 남고, 계획 공기(반나절 포함)만큼 뒤 공정이 당겨져 화입 단축일에 들어갑니다'],
     ['🎯','간트도 CP와 같은 날짜','CP 시트의 완료일 간격(반나절 겹침 포함)에 맞춰 간트·Actual·실적비교·브리핑 화입이 항상 CP 기준과 같습니다'],
@@ -5130,16 +5137,16 @@ function sSetBaseline(plan, ids, at){
 // v6.50 ✂ 취소된 CP 공정은 'x' — 길이 0으로 계산
 let cpDurC=null;
 function cpDurAdj(){ const X=sPlan&&sPlan.cpx; if(!X||!X.G) return null; const t=rToday(), xk=t+JSON.stringify(Object.keys(sPlan.cpMeta||{}).filter(k=>sPlan.cpMeta[k].x)); if(cpDurC&&cpDurC.X===X&&cpDurC.n===X.G.length&&cpDurC.b===sPlan.base&&cpDurC.xk===xk) return cpDurC.D;
-  const D={}; try{ const M=cpMapIds(X), seen={}, B=sPlan.base.dates||{}; let prev=null;
+  const D={}, L={}; try{ const M=cpMapIds(X), seen={}, B=sPlan.base.dates||{}; let prev=null;
     X.G.forEach(g=>{ const id=M[g.no], b=id&&B[id], pf=g.items.map(i=>i.pf).filter(Boolean).sort().pop(); if(!b||!pf){ prev=null; return; } seen[id]=(seen[id]||0)+1;
-      const A=x=>x&&x<=t?x:null;
+      const A=x=>x&&x<=t?x:null; L[id]={sp:sDiff(g.items[0].ps||pf,pf)};
       if(cpMetaGet(g.no).x&&!A(g.items[0].as)&&!A(g.items[g.items.length-1].af)){ D[id]='x'; return; } // 취소: prev는 그대로(다음 공정은 그 앞 공정에 이어짐)
       if(prev){ const adj=sDiff(prev.pf,pf)-sDiff(B[prev.id][1],b[1]); if(adj) D[id]=adj; }
       prev={pf,id}; });
-    Object.keys(seen).forEach(id=>{ if(seen[id]>1) delete D[id]; }); }catch(e){ console.warn('[CP 공기 보정]',e); }
-  cpDurC={X,n:X.G.length,b:sPlan.base,xk,D}; return D; }
+    Object.keys(seen).forEach(id=>{ if(seen[id]>1){ delete D[id]; delete L[id]; } }); }catch(e){ console.warn('[CP 공기 보정]',e); }
+  cpDurC={X,n:X.G.length,b:sPlan.base,xk,D,L}; return D; }
 function sRun(plan, actual, opt={}){
-  const CPD=plan===sPlan&&!opt.noCP&&!opt.noActual?cpDurAdj():null; // 계획만 돌리는 계산(기준선)에는 쓰지 않음
+  const CPD=plan===sPlan&&!opt.noCP&&!opt.noActual?cpDurAdj():null, CPL=CPD&&cpDurC?cpDurC.L:null; // 계획만 돌리는 계산(기준선)에는 쓰지 않음
   const {cal,wi,wiF,hol}=sCal(plan), acts=plan.acts, by={}; acts.forEach(a=>by[a.id]=a);
   const succ={}; acts.forEach(a=>(a.preds||[]).forEach(p=>{ if(by[p.id]) (succ[p.id]=succ[p.id]||[]).push({id:a.id,type:p.type,lag:+p.lag||0}); }));
   const indeg={}; acts.forEach(a=>indeg[a.id]=(a.preds||[]).filter(p=>by[p.id]).length);
@@ -5165,6 +5172,7 @@ function sRun(plan, actual, opt={}){
       else { ef=Math.max(es+dur-1,today); rem=ef-today+1; }
       state='run'; }
     else if(!opt.noActual&&opt.pull&&opt.pull[id]){ const pu=opt.pull[id], d2=Math.max(1,dur-(+pu.ahead||0)); ef=Math.max(es+d2-1,today); state=es<=today?'run':'pull'; rem=state==='run'?ef-today+1:d2; }
+    else if(CPL&&CPL[id]&&es<today){ es=today; ef=es+Math.max(dur-1,CPL[id].sp||0); state='plan'; } // v6.51 CP 연결 공정 착수 기록 없음 = 오늘 착수로(CP 시트와 같은 가정)
     else { ef=es+dur-1; state= opt.noActual?'plan' : ef<today?'done*': es<=today?'run*':'plan';
       if(state==='run*') rem=ef-today+1; if(state==='done*') rem=0; }
     R[id]={es,ef,rem,state,dur}; R[id].drv=fx||tgi!=null||(ac&&(ac.s||ac.f))?null:pb; if(state==='pull'||(!ac&&opt.pull&&opt.pull[id]&&!opt.noActual)){ R[id].ps=wi(opt.pull[id].s); R[id].pull=+opt.pull[id].ahead||0; R[id].full=dur; if(state==='pull') R[id].dur=Math.max(1,dur-R[id].pull); }
@@ -5263,7 +5271,8 @@ function brBuild(){
   S.push({t:'총괄',ic:'📌',L:L1});
   // v6.49 크리티컬 패스 단축 설명(CP 시트 기준) — 요약은 핵심 세 문장, 상세는 쉬운 설명 전부
   let CS=null; try{ CS=cpStory(); }catch(e){ CS=null; }
-  if(CS) S.push({t:'크리티컬 패스 단축 설명',ic:'🧭',L:brOpt().len==='long'?CS.S.flatMap(x=>[{t:x.h,c:'h1'},...x.L]):CS.short});
+  const CK=typeof cpCheck==='function'?cpCheck():null, ckL=CK&&(CK.out.length||CK.stale)?[`주의: CP 시트를 ${CK.age}일째 갱신하지 않았고, 실제와 다를 수 있는 곳이 ${CK.out.length}건 있습니다.${CK.out.filter(x=>x.k==='late').map(x=>` No.${x.g.no} ${x.g.name}은 착수 기록이 없어 하루마다 화입이 하루씩 밀리게 계산됩니다.`).join('')}`]:[];
+  if(CS) S.push({t:'크리티컬 패스 단축 설명',ic:'🧭',L:[...ckL,...(brOpt().len==='long'?CS.S.flatMap(x=>[{t:x.h,c:'h1'},...x.L]):CS.short)]});
   // 2) 크리티컬 패스
   const by={}; (J||[]).forEach(o=>by[o.a.id]=o);
   const ev=a=>{ const o=by[a.id]; if(!o) return ''; if(o.s0) return ` 일일작업상 ${sMD(o.s0)} 착수 확인.`; if(o.k==='nostart'&&C.R[a.id].es<=t0) return ' 일일작업에는 아직 안 보입니다.'; return ''; };
@@ -6158,10 +6167,24 @@ function cpCalc(X,today){
 // v6.45.1 일정 성과 = 크리티컬 패스 기준(CP 시트가 있으면 현재 CP 위치의 실적−계획, 없으면 앱 재계산 화입 차이)
 function cpPerf(CX,fireD){ if(CX&&CX.cur){ const c=CX.cur; return {d:CX.gain,why:`CP 시트 No.${c.no} ${c.name} ${c.st==='done'?`${sMD(c.af)} 완료(계획 ${sMD(c.pf)})`:`${sMD(c.as)} 착수(계획 ${sMD(c.ps)})`} 기준`}; }
   return {d:fireD||0,why:'크리티컬 패스 재계산 예상 화입 기준'}; }
-function cpNowHTML(X){ const C=cpSafe(); if(!C) return '';
+function cpNowHTML(X){ const C=cpSafe(); if(!C) return ''; const ck=cpCheckHTML(C,true);
   const c=C.cur, nx=C.G.find(g=>(g.st==='plan'||g.st==='late')&&g!==c), sg=X&&X.C?sDiff(sPlan.base.fire||S_FIRE,X.C.fin):null;
   return `<div class="cp-now"><b>📍 CP 기준 현재 위치</b> ${c?`No.${c.no} ${esc(c.name)} — ${c.st==='done'?`${sMD(c.af)} 완료(계획 ${sMD(c.pf)})`:`${sMD(c.as)} 착수 · ${sMD(c.ef)} 완료 전망`} <b class="${cpDc(c.d)}">${cpDd(c.d)}</b>`:'실적 없음'}${nx?` · 다음 No.${nx.no} ${esc(nx.name)} ${sMD(nx.es)} 착수 전망${nx.st==='late'?' <b class="cp-l">(착수했어야 함 — 시트 실적 확인)</b>':''}`:''}
-    <br>화입 CP 기준 <b>${sMD(C.fire)}</b> <b class="${cpDc(C.D)}">${cpDd(C.D)}</b>${C.T?` · 🎯 목표 반영 시 <b>${sMD(C.T.fire)}</b> <b class="${cpDc(C.T.D)}">${cpDd(C.T.D)}</b>`:''}${sg!=null?` · ⚡ Actual 공정 계산 ${sMD(X.C.fin)}${X.C.fin===C.fire?' ✓ 일치':` <b class="cp-l">(CP와 ${Math.abs(sDiff(C.fire,X.C.fin))}일 차이)</b>`}`:''} <small style="color:var(--steel)">CP 시트 갱신 ${esc(String(C.saved).slice(5,16))}</small></div>`; }
+    <br>화입 CP 기준 <b>${sMD(C.fire)}</b> <b class="${cpDc(C.D)}">${cpDd(C.D)}</b>${C.T?` · 🎯 목표 반영 시 <b>${sMD(C.T.fire)}</b> <b class="${cpDc(C.T.D)}">${cpDd(C.T.D)}</b>`:''}${sg!=null?` · ⚡ Actual 공정 계산 ${sMD(X.C.fin)}${X.C.fin===C.fire?' ✓ 일치':` <b class="cp-l">(CP와 ${Math.abs(sDiff(C.fire,X.C.fin))}일 차이)</b>`}`:''} <small style="color:var(--steel)">CP 시트 갱신 ${esc(String(C.saved).slice(5,16))}</small></div>${ck}`; }
+// v6.51 🩺 CP 데이터 점검 — 숫자가 틀어지는 3가지 원인을 먼저 알려 줌(일정관리 전문가 관점: 데이터 날짜·상태 확인이 예측보다 먼저)
+function cpCheck(C){ C=C||cpSafe(); if(!C) return null; const X=sPlan.cpx, sv=String(X.saved||'').slice(0,10), t=C.today, out=[];
+  const age=sv?sDiff(sv,t):null;
+  C.G.filter(g=>g.st==='late').forEach(g=>{ const k=sDiff(sISO(sT(g.ps)+Math.ceil(C.gain-1e-9)*sDAY),t); out.push({k:'late',g,t:`No.${g.no} ${g.name} — 착수 기록이 없어 오늘 시작으로 계산 중(이대로면 하루마다 화입 1일씩 밀림${k>0?`, 지금까지 ${k}일 밀림`:''})`,fix:'착수일을 넣거나, 현장 여건으로 없어진 공정이면 ✂ 취소'}); });
+  if(sv) C.G.forEach(g=>g.items.forEach((i,ix)=>['as','af'].forEach(f=>{ const v=i[f]; if(v&&v>sv&&v<=t) out.push({k:'fc',g,t:`No.${g.no} ${i.name} ${f==='as'?'착수':'완료'} ${sMD(v)} — 시트 저장(${sMD(sv)}) 때는 '예정'이었는데 날짜가 지나 실적으로 계산 중`,fix:'실제 날짜가 맞는지 확인·수정'}); })));
+  return {age,sv,out,stale:age!=null&&age>=3}; }
+function cpCheckHTML(C,compact){ const K=cpCheck(C); if(!K||(!K.out.length&&!K.stale)) return '';
+  const L=K.out.filter(x=>x.k==='late'), F=K.out.filter(x=>x.k==='fc');
+  return `<div class="cp-chk"><b>🩺 CP 데이터 점검</b> — ${K.stale?`CP 시트를 <b>${K.age}일째</b>(${sMD(K.sv)} 저장) 갱신하지 않았습니다. `:''}${L.length||F.length?`화입 계산이 실제와 다를 수 있는 곳 ${L.length+F.length}건`:''}
+    ${compact?'':`<div style="margin-top:4px">${K.out.map(x=>{ const no=x.g.no, ed=isEditor(), y=sISO(sT(C.today)-sDAY), b=(a,l)=>`<button class="mini-btn" data-cq="${no}|${a}">${l}</button>`;
+        const q=!ed?'':x.k==='late'?b('s|'+C.today,'오늘 착수')+b('s|'+y,'어제 착수')+b('f|'+C.today,'오늘 완료')+b('x','✂ 취소(없어진 공정)')+`<span style="font-size:.66rem">착수 <input type="date" class="cp-in" data-cqd="${no}|s" max="${C.today}"> 완료 <input type="date" class="cp-in" data-cqd="${no}|f" max="${C.today}"></span>`:b('ok','✓ 실제 날짜 맞음');
+        return `<div style="margin:3px 0">· ${esc(x.t)} <small style="color:var(--steel)">→ ${esc(x.fix)}</small>${q?`<div class="cp-q">${q}</div>`:''}</div>`; }).join('')}
+      ${isEditor()&&C.cur&&C.cur.st==='run'?`<div style="margin:3px 0">· 진행 중 No.${C.cur.no} ${esc(C.cur.name)} <div class="cp-q"><button class="mini-btn" data-cq="${C.cur.no}|f|${C.today}">오늘 완료</button><button class="mini-btn" data-cq="${C.cur.no}|f|${sISO(sT(C.today)-sDAY)}">어제 완료</button></div></div>`:''}</div>`}
+    <div style="margin-top:4px;font-size:.68rem;color:var(--steel)">${isEditor()?'공정표 › 📋 CP 일정 › 액티비티를 펼쳐 ✎ 실적 입력 → 서버에 저장':'관리자 로그인 후 📋 CP 일정에서 실적을 입력하면 바로 바로잡힙니다'}</div></div>`; }
 function cpSafe(){ const X=sPlan&&sPlan.cpx; if(!X||!X.G) return null; try{ return cpCalc(X); }catch(e){ console.warn('[CP 시트]',e); return null; } }
 function cpOverlay(){ cpOv=null; cpIds=null; const C=cpSafe(); if(!C) return null; const o={}; cpIds=new Set(Object.values(C.M));
   C.G.forEach(g=>{ if(g.id&&(g.as||g.af)) o[g.id]={s:g.as||null,f:g.af||null,pct:g.af?100:null,note:`CP 일정관리 시트 No.${g.no}`,src:'cp'}; }); // v6.50 착수 칸이 비고 완료만 적힌 경우도 실적
@@ -6210,6 +6233,7 @@ function cpRender(){
       <div style="margin:4px 0">${DF.map(x=>`<div>· ${x.id} ${esc(sA(x.id).name)}: 공정표 ${x.s?sMD(x.s):'—'}~${x.f?sMD(x.f):x.s?'진행':'—'} → 시트 <b>${sMD(x.g.as)}~${x.g.af?sMD(x.g.af):'진행 중'}</b> <small>(No.${x.g.no})</small></div>`).join('')}</div>
       ${ed?`<button class="mini-btn" id="cpSync" style="font-weight:800">공정표에 반영 (${DF.length}건)</button>`:'<small>관리자 로그인 후 반영할 수 있습니다</small>'}</div>`;
   const un=G.filter(g=>!g.id); if(un.length) h+=`<div class="paste-hint" style="margin-top:6px">공정표 공정과 연결 안 된 액티비티: ${un.map(g=>`No.${g.no} ${esc(g.name)}`).join(', ')} <small>(계획 완료일이 같은 공정이 없음 — 종풍처럼 공정표 시작 전 항목은 정상)</small></div>`;
+  h+=cpCheckHTML(C);
   h+=`<div class="k-seg" id="cpSeg" style="margin-top:10px">${[['act','📋 액티비티'],['easy','📖 쉬운 설명'],['why','🔎 단축·지연 원인'],['lib','📚 공기 라이브러리'],['trend','📈 예측 추이']].map(x=>`<button data-cps="${x[0]}" class="${cpSub===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
   if(isEditor()) h+=`<div class="cp-savebar" id="cpSaveBar" style="display:${cpDirty?'':'none'}"><span>저장 안 한 변경이 있습니다</span><button class="mini-btn" id="cpMetaSave" style="font-weight:800">서버에 저장</button></div>`;
   if(cpSub==='easy') h+=cpStoryHTML(C); else if(cpSub==='why') h+=cpWhyHTML(C); else if(cpSub==='lib') h+=cpLibHTML(C); else if(cpSub==='trend') h+=cpTrendHTML(C); else {
@@ -6315,6 +6339,7 @@ function cpStory(C){ C=C||cpSafe(); if(!C) return null;
     const xs=ch.filter(x=>x.skip); if(xs.length) L4.push(`이 가운데 ${xs.reduce((a,x)=>a-x.dl,0)}일은 일이 통째로 없어져서(취소) 생긴 단축이에요.`); }
   L4.push(`남은 일들은 계획한 기간 그대로 한다고 보고 계산해요. 그래서 ${D<0?`당긴 ${-D}일`:D>0?`늦어진 ${D}일`:'차이'}${D?'이 그대로 뒤로 전해져서':'가 없어서'} 화입은 ${md(C.fire)}가 돼요.${D%1?' (반나절은 날짜로 칠 때 하루로 치지 않고, 안전하게 계산했어요)':''}`);
   L4.push(`이 설명은 CP 일정관리 시트(${String(C.saved||'').slice(5,16)} 갱신)의 계획·실적 날짜로 만들었어요. 새 실적을 넣으면 자동으로 다시 바뀌어요.`);
+  const K=cpCheck(C); if(K&&K.out.length) L4.push(`조심할 점: 시트에 아직 안 적힌 현장 소식이 ${K.out.length}건 있을 수 있어요. ${K.out.filter(x=>x.k==='late').map(x=>`No.${x.g.no}은 시작 기록이 없어서 하루 지날 때마다 화입이 하루씩 늦어지는 것으로 계산돼요. `).join('')}실적을 넣으면 바로 맞춰져요.`);
   S.push({h:'4단계 — 그래서 모두 합치면?',L:L4});
   const short=[S[0].L[0], ch.filter(x=>x.dl).length?`바뀐 곳은 ${ch.filter(x=>x.dl).length}군데예요: ${[...ch.filter(x=>x.dl)].sort((a,b)=>a.dl-b.dl).slice(0,4).map(x=>`${n(x.g)} ${x.dl<0?`${-x.dl}일 당김`:`${x.dl}일 늦음`}`).join(', ')}${ch.filter(x=>x.dl).length>4?` 외 ${ch.filter(x=>x.dl).length-4}곳`:''}.`:'지금까지 계획과 같은 날짜로 이어지고 있어요.',
     c?S[2].L[1]:null].filter(Boolean);
@@ -6414,6 +6439,15 @@ function cpTrendHTML(C){
 function cpSubBind(){
   document.querySelectorAll('#cpSeg [data-cps]').forEach(b=>b.onclick=()=>{ cpSub=b.dataset.cps; cpRender(); });
   cpStoryBind($('gvCp'));
+  // v6.51 🩺 빠른 실적 입력: 착수/완료/취소/날짜 확인 → 바로 재계산, 위 '서버에 저장'으로 확정
+  const cpQ=cq=>{ const [no,a,d]=cq.split('|'), g=sPlan.cpx.G.find(x=>x.no===+no); if(!g) return;
+    if(a==='x'){ cpMetaSet(+no,'x',{d:rToday(),r:''}); cpOpenG.add(+no); toast(`No.${no} 취소로 표시 — 액티비티에서 사유를 적고 '서버에 저장'`); }
+    else if(a==='s'){ g.items[0].as=d; cpEditX=true; cpDirty=true; toast(`No.${no} ${sMD(d)} 착수 — '서버에 저장'을 눌러 확정`); }
+    else if(a==='f'){ const L=g.items[g.items.length-1]; if(!g.items[0].as) g.items[0].as=null; L.af=d; cpEditX=true; cpDirty=true; toast(`No.${no} ${sMD(d)} 완료 — '서버에 저장'을 눌러 확정`); }
+    else if(a==='ok'){ cpEditX=true; cpDirty=true; toast(`'서버에 저장'을 누르면 확인된 실적으로 기록합니다`); }
+    sRenderAll(); cpRender(); };
+  document.querySelectorAll('#gvCp [data-cq]').forEach(b=>b.onclick=()=>cpQ(b.dataset.cq));
+  document.querySelectorAll('#gvCp [data-cqd]').forEach(e=>e.onchange=()=>{ if(e.value) cpQ(e.dataset.cqd+'|'+e.value); });
   document.querySelectorAll('#gvCp [data-cpg]').forEach(d=>d.ontoggle=()=>{ const n=+d.dataset.cpg; if(d.open) cpOpenG.add(n); else cpOpenG.delete(n); });
   document.querySelectorAll('#gvCp [data-ia]').forEach(e=>e.onchange=()=>{ const [no,k,f]=e.dataset.ia.split('|'), g=sPlan.cpx.G.find(x=>x.no===+no), it=g&&g.items[+k]; if(!it) return;
     it[f]=e.value||null; cpEditX=true; cpDirty=true; sRenderAll(); });
